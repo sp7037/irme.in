@@ -1,0 +1,532 @@
+/* responsive.css - Mobile and Tablet Responsive Styles */
+
+/* Lazy Loading Animation */
+.lazy-section {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.6s ease;
+}
+
+.lazy-section.loaded {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Course Cards Responsive */
+.course-card {
+    transition: all 0.3s ease;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    background: #ffffff;
+    height: 100%;
+}
+
+.course-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1) !important;
+    border-color: rgba(0, 74, 173, 0.2);
+}
+
+.course-image {
+    transition: transform 0.3s ease;
+}
+
+.course-card:hover .course-image {
+    transform: scale(1.05);
+}
+
+.course-content {
+    padding: 1.5rem;
+}
+
+.course-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 1rem;
+}
+
+.course-text {
+    color: #666;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+    font-size: 0.95rem;
+}
+
+.course-meta .badge {
+    margin-right: 0.5rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.8rem;
+}
+
+.course-features {
+    margin-top: 1rem;
+}
+
+.feature-item {
+    font-size: 0.9rem;
+    color: #28a745;
+    margin-bottom: 0.3rem;
+    font-weight: 500;
+}
+
+/* CTA Section */
+#cta-section {
+    background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+    padding: 4rem 0;
+    margin: 2rem 0;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+}
+
+#cta-section h2 {
+    color: #004aad;
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+#cta-section p {
+    color: #666;
+    font-size: 1.1rem;
+    margin-bottom: 2rem;
+}
+
+#cta-section .btn {
+    padding: 12px 30px;
+    font-weight: 600;
+    border-radius: 25px;
+    transition: all 0.3s ease;
+}
+
+#cta-section .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 74, 173, 0.3);
+}
+
+/* About Section Responsive */
+#about-part {
+    background: #f8f9fa;
+    padding: 4rem 0;
+}
+
+#about-part .section-title h5 {
+    color: #004aad;
+    font-size: 1rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 0.5rem;
+}
+
+#about-part .section-title h2 {
+    color: #333;
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    line-height: 1.2;
+}
+
+#about-part .about-cont p {
+    font-size: 1rem;
+    line-height: 1.7;
+    color: #666;
+    margin-bottom: 1.5rem;
+}
+
+/* Mission Highlights */
+.mission-highlights {
+    margin-top: 2rem;
+}
+
+.highlight-item {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 1.5rem;
+    padding: 1rem;
+    background: #ffffff;
+    border-radius: 10px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+}
+
+.highlight-item:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+.highlight-item i {
+    font-size: 2rem;
+    color: #004aad;
+    margin-right: 1rem;
+    margin-top: 0.25rem;
+}
+
+.highlight-item h4 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 0.5rem;
+}
+
+.highlight-item p {
+    font-size: 0.9rem;
+    color: #666;
+    margin: 0;
+    line-height: 1.5;
+}
+
+/* Course List in About Section */
+.course-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.course-list li {
+    margin-bottom: 0.75rem;
+    transition: all 0.2s ease;
+}
+
+.course-list li:hover {
+    transform: translateX(5px);
+}
+
+.course-list li a {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem;
+    background: #ffffff;
+    border-radius: 8px;
+    color: #333;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.course-list li a:hover {
+    background: linear-gradient(135deg, #f8f9ff, #e8f2ff);
+    color: #004aad;
+    text-decoration: none;
+    box-shadow: 0 3px 10px rgba(0, 74, 173, 0.1);
+}
+
+.course-icon {
+    font-size: 1.2rem;
+    margin-right: 0.75rem;
+    width: 25px;
+    text-align: center;
+}
+
+/* Back to Top Button */
+.back-to-top {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: #004aad;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    z-index: 1000;
+    box-shadow: 0 5px 15px rgba(0, 74, 173, 0.3);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.back-to-top:hover {
+    background: #002966;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0, 74, 173, 0.4);
+    color: white;
+    text-decoration: none;
+}
+
+/* Tablet Responsive - iPad */
+@media (max-width: 1024px) {
+    .container {
+        padding: 0 20px;
+    }
+    
+    #about-part .section-title h2 {
+        font-size: 2rem;
+    }
+    
+    .course-card {
+        margin-bottom: 2rem;
+    }
+    
+    #cta-section {
+        padding: 3rem 0;
+        margin: 1.5rem 0;
+    }
+    
+    .highlight-item {
+        margin-bottom: 1rem;
+        padding: 0.75rem;
+    }
+    
+    .highlight-item i {
+        font-size: 1.75rem;
+        margin-right: 0.75rem;
+    }
+}
+
+/* Mobile Responsive - Large Phones */
+@media (max-width: 768px) {
+    .container {
+        padding: 0 15px;
+    }
+    
+    #about-part {
+        padding: 3rem 0;
+    }
+    
+    #about-part .section-title h2 {
+        font-size: 1.75rem;
+        text-align: center;
+    }
+    
+    #about-part .section-title h5 {
+        text-align: center;
+        font-size: 0.9rem;
+    }
+    
+    .about-cont {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+    
+    .about-cont p {
+        font-size: 0.95rem;
+    }
+    
+    .mission-highlights {
+        margin-top: 1.5rem;
+    }
+    
+    .highlight-item {
+        flex-direction: column;
+        text-align: center;
+        padding: 1.5rem 1rem;
+    }
+    
+    .highlight-item i {
+        margin-right: 0;
+        margin-bottom: 1rem;
+        font-size: 2.5rem;
+    }
+    
+    .course-list li a {
+        flex-direction: column;
+        text-align: center;
+        padding: 1rem;
+    }
+    
+    .course-icon {
+        margin-right: 0;
+        margin-bottom: 0.5rem;
+        font-size: 1.5rem;
+    }
+    
+    #cta-section {
+        padding: 2.5rem 0;
+        margin: 1rem 0;
+        text-align: center;
+    }
+    
+    #cta-section h2 {
+        font-size: 1.75rem;
+    }
+    
+    #cta-section p {
+        font-size: 1rem;
+    }
+    
+    .course-content {
+        padding: 1.25rem;
+    }
+    
+    .course-title {
+        font-size: 1.1rem;
+        text-align: center;
+    }
+    
+    .course-text {
+        font-size: 0.9rem;
+        text-align: center;
+    }
+    
+    .course-meta {
+        text-align: center;
+    }
+    
+    .course-features {
+        text-align: center;
+    }
+    
+    .back-to-top {
+        bottom: 20px;
+        right: 20px;
+        width: 45px;
+        height: 45px;
+        font-size: 1rem;
+    }
+}
+
+/* Mobile Responsive - Small Phones */
+@media (max-width: 576px) {
+    .container {
+        padding: 0 10px;
+    }
+    
+    #about-part {
+        padding: 2rem 0;
+    }
+    
+    #about-part .section-title h2 {
+        font-size: 1.5rem;
+    }
+    
+    .about-cont p {
+        font-size: 0.9rem;
+        line-height: 1.6;
+    }
+    
+    .highlight-item {
+        padding: 1rem 0.75rem;
+        margin-bottom: 1rem;
+    }
+    
+    .highlight-item h4 {
+        font-size: 1rem;
+    }
+    
+    .highlight-item p {
+        font-size: 0.85rem;
+    }
+    
+    .course-list li a {
+        padding: 0.75rem;
+        font-size: 0.9rem;
+    }
+    
+    #cta-section {
+        padding: 2rem 0;
+        margin: 0.75rem 0;
+    }
+    
+    #cta-section h2 {
+        font-size: 1.5rem;
+    }
+    
+    #cta-section p {
+        font-size: 0.95rem;
+    }
+    
+    .course-content {
+        padding: 1rem;
+    }
+    
+    .course-title {
+        font-size: 1rem;
+    }
+    
+    .course-text {
+        font-size: 0.85rem;
+    }
+    
+    .feature-item {
+        font-size: 0.8rem;
+    }
+    
+    .back-to-top {
+        bottom: 15px;
+        right: 15px;
+        width: 40px;
+        height: 40px;
+        font-size: 0.9rem;
+    }
+}
+
+/* Extra Small Devices */
+@media (max-width: 375px) {
+    .container {
+        padding: 0 8px;
+    }
+    
+    #about-part .section-title h2 {
+        font-size: 1.3rem;
+    }
+    
+    .highlight-item {
+        padding: 0.75rem 0.5rem;
+    }
+    
+    .course-content {
+        padding: 0.75rem;
+    }
+    
+    .course-title {
+        font-size: 0.95rem;
+    }
+    
+    .course-text {
+        font-size: 0.8rem;
+    }
+    
+    #cta-section h2 {
+        font-size: 1.3rem;
+    }
+    
+    #cta-section p {
+        font-size: 0.9rem;
+    }
+}
+
+/* Performance Optimizations */
+.course-card,
+.highlight-item,
+.course-list li a {
+    will-change: transform;
+}
+
+/* Accessibility - Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+    .lazy-section,
+    .course-card,
+    .highlight-item,
+    .course-list li,
+    .back-to-top {
+        transition: none;
+    }
+    
+    .course-card:hover,
+    .highlight-item:hover,
+    .course-list li:hover {
+        transform: none;
+    }
+}
+
+/* Print Styles */
+@media print {
+    .back-to-top {
+        display: none;
+    }
+    
+    #cta-section,
+    .course-card,
+    .highlight-item {
+        box-shadow: none;
+        border: 1px solid #ccc;
+    }
+    
+    .course-card:hover,
+    .highlight-item:hover {
+        transform: none;
+    }
+}

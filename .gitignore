@@ -1,0 +1,57 @@
+# IRME.IN - Git ignore (custom ecommerce)
+# Large files and generated data excluded; folder structure kept where possible.
+
+# ----- Large media (leave out of repo; folders kept via .gitkeep) -----
+/videos/*
+!/videos/.gitkeep
+/simg/*
+!/simg/.gitkeep
+
+# ----- Large files (keep local only) -----
+*.zip
+school_db
+/docs/*.pdf
+/docs/*.PNG
+/docs/*.png
+/docs/*.jpg
+/docs/*.jpeg
+!/docs/.gitkeep
+!/docs/RAZORPAY_WEBHOOK_SETUP.md
+
+# ----- Logs and debug -----
+*.log
+/logs/*.log
+!/logs/.gitkeep
+/debug_log.txt
+/error_log
+**/error_log
+
+# ----- Third-party / vendor (large, reinstall if needed) -----
+/admin/vendors/*
+!/admin/vendors/.gitkeep
+/center/vendor/*
+!/center/vendor/.gitkeep
+/node_modules/
+
+# ----- IDE and OS -----
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ----- Backup and temp -----
+.htaccess.phpupgrader.*
+*.bak
+*.tmp
+*.temp
+/cache/
+/tmp/
+/temp/
+
+# ----- Optional: uncomment to exclude more -----
+# /students/vendor/
+# /school_fees/
+
+# Keep folder structure: add .gitkeep inside ignored dirs if you want them in repo

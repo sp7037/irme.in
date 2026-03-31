@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+  <rect width="400" height="300" fill="#e9ecef"/>
+  <rect x="10" y="10" width="380" height="280" fill="none" stroke="#dee2e6" stroke-width="2" rx="5"/>
+  <text x="200" y="150" font-family="Arial, sans-serif" font-size="16" text-anchor="middle" dominant-baseline="middle" fill="#6c757d" font-weight="bold">About Image 3.3</text>
+</svg>

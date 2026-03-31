@@ -1,0 +1,289 @@
+<?php 
+session_start();
+
+// Check admin session
+if(!isset($_SESSION['aid']) || empty($_SESSION['aid'])) {
+    header('location:index.php');
+    exit();
+}
+
+// Admin info
+$adminid = $_SESSION['aid'];
+$admin_username = $_SESSION['username'] ?? 'Admin';
+$admin_type = $_SESSION['type'] ?? '1';
+
+// Include config
+if (file_exists("include/config.php")) {
+    include("include/config.php");
+}
+
+// Safe stats defaults
+$stats = [
+    'students' => 0,
+    'courses' => 0,
+    'centers' => 0,
+    'certificates' => 0,
+    'marksheets' => 0,
+    'exams' => 0
+];
+
+if (isset($conn) && $conn) {
+    // Students
+    $result = mysqli_query($conn, "SELECT COUNT(*) as total FROM students");
+    if ($result) {
+        $row = mysqli_fetch_assoc($result);
+        $stats['students'] = $row['total'] ?? 0;
+    }
+
+    // Courses
+    $result = mysqli_query($conn, "SELECT COUNT(*) as total FROM course");
+    if ($result) {
+        $row = mysqli_fetch_assoc($result);
+        $stats['courses'] = $row['total'] ?? 0;
+    }
+
+    // Centers
+    $result = mysqli_query($conn, "SELECT COUNT(*) as total FROM center");
+    if ($result) {
+        $row = mysqli_fetch_assoc($result);
+        $stats['centers'] = $row['total'] ?? 0;
+    }
+
+    // Optional tables (if exist)
+    // Shop stats
+    $check = mysqli_query($conn, "SHOW TABLES LIKE 'shop_products'");
+    if ($check && mysqli_num_rows($check) > 0) {
+        $r = mysqli_query($conn, "SELECT COUNT(*) as total FROM shop_products");
+        if ($r) { $row = mysqli_fetch_assoc($r); $stats['shop_products'] = $row['total'] ?? 0; }
+        $r = mysqli_query($conn, "SELECT COUNT(*) as total FROM shop_orders");
+        if ($r) { $row = mysqli_fetch_assoc($r); $stats['shop_orders'] = $row['total'] ?? 0; }
+    } else {
+        $stats['shop_products'] = 0;
+        $stats['shop_orders'] = 0;
+    }
+
+    $tables_to_check = [
+        'certificate' => 'certificates',
+        'marksheet_headers' => 'marksheets',
+        'exam' => 'exams'
+    ];
+
+    foreach ($tables_to_check as $table => $stat_key) {
+        $check = mysqli_query($conn, "SHOW TABLES LIKE '$table'");
+        if ($check && mysqli_num_rows($check) > 0) {
+            $count = mysqli_query($conn, "SELECT COUNT(*) as total FROM $table");
+            if ($count) {
+                $row = mysqli_fetch_assoc($count);
+                $stats[$stat_key] = $row['total'] ?? 0;
+            }
+        }
+    }
+}
+
+$currentDateTime = date('l, F j, Y - g:i A');
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Admin Dashboard - IRME Portal</title>
+    <meta name="description" content="Admin Dashboard">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap & FontAwesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/4.6.2/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Admin global CSS -->
+    <link rel="stylesheet" href="assets/admin.css">
+</head>
+
+<body>
+    <?php
+      $activeMenu = '';
+      include __DIR__ . '/partials/admin_sidebar.php';
+    ?>
+
+    <div class="main-content">
+        <!-- Header -->
+        <header class="header-section">
+            <div class="container-fluid">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="admin-profile">
+                        <div class="admin-avatar">
+                            <?= strtoupper(substr($admin_username, 0, 1)) ?>
+                        </div>
+                        <div class="admin-info">
+                            <h5>Welcome, <?= htmlspecialchars($admin_username) ?>!</h5>
+                            <p>Administrator • IRME Portal</p>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center" style="gap:12px;">
+                        <div class="datetime-display">
+                            <i class="fas fa-clock"></i> <?= htmlspecialchars($currentDateTime) ?>
+                        </div>
+                        <a href="logout.php" class="btn btn-outline-danger btn-sm"
+                           onclick="return confirm('Are you sure you want to logout?')">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Content -->
+        <main class="dashboard-content">
+            <div class="container-fluid">
+                <div class="welcome-banner fade-in">
+                    <h2>Admin Dashboard 🎓</h2>
+                    <p>Manage your educational institution efficiently with comprehensive tools and insights.</p>
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-4 col-md-6">
+                        <div class="dashboard-card fade-in">
+                            <div class="card-icon students"><i class="fas fa-user-graduate"></i></div>
+                            <div class="card-number"><?= (int)$stats['students'] ?></div>
+                            <div class="card-title">Total Students</div>
+                            <a href="students.php" class="card-link">
+                                <i class="fas fa-arrow-right"></i> Manage Students
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4 col-md-6">
+                        <div class="dashboard-card fade-in">
+                            <div class="card-icon courses"><i class="fas fa-book"></i></div>
+                            <div class="card-number"><?= (int)$stats['courses'] ?></div>
+                            <div class="card-title">Total Courses</div>
+                            <a href="courselist.php" class="card-link">
+                                <i class="fas fa-arrow-right"></i> Manage Courses
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4 col-md-6">
+                        <div class="dashboard-card fade-in">
+                            <div class="card-icon centers"><i class="fas fa-university"></i></div>
+                            <div class="card-number"><?= (int)$stats['centers'] ?></div>
+                            <div class="card-title">Total Centers</div>
+                            <a href="center.php" class="card-link">
+                                <i class="fas fa-arrow-right"></i> Manage Centers
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4 col-md-6">
+                        <div class="dashboard-card fade-in">
+                            <div class="card-icon certificates"><i class="fas fa-certificate"></i></div>
+                            <div class="card-number"><?= (int)$stats['certificates'] ?></div>
+                            <div class="card-title">Total Certificates</div>
+                            <a href="certificates/" class="card-link">
+                                <i class="fas fa-arrow-right"></i> Manage Certificates
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4 col-md-6">
+                        <div class="dashboard-card fade-in">
+                            <div class="card-icon marksheets"><i class="fas fa-file-alt"></i></div>
+                            <div class="card-number"><?= (int)$stats['marksheets'] ?></div>
+                            <div class="card-title">Total Marksheets</div>
+                            <a href="marksheets/" class="card-link">
+                                <i class="fas fa-arrow-right"></i> Manage Marksheets
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4 col-md-6">
+                        <div class="dashboard-card fade-in">
+                            <div class="card-icon exams"><i class="fas fa-edit"></i></div>
+                            <div class="card-number"><?= (int)$stats['exams'] ?></div>
+                            <div class="card-title">Total Exams</div>
+                            <a href="examlist.php" class="card-link">
+                                <i class="fas fa-arrow-right"></i> Manage Exams
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4 col-md-6">
+                        <div class="dashboard-card fade-in">
+                            <div class="card-icon" style="background:linear-gradient(135deg,#1e3a5f,#2c5282);color:#fff"><i class="fas fa-shopping-cart"></i></div>
+                            <div class="card-number"><?= (int)($stats['shop_products'] ?? 0) ?></div>
+                            <div class="card-title">Shop Products</div>
+                            <a href="shop/products.php" class="card-link">
+                                <i class="fas fa-arrow-right"></i> Manage Products
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4 col-md-6">
+                        <div class="dashboard-card fade-in">
+                            <div class="card-icon" style="background:linear-gradient(135deg,#059669,#10b981);color:#fff"><i class="fas fa-receipt"></i></div>
+                            <div class="card-number"><?= (int)($stats['shop_orders'] ?? 0) ?></div>
+                            <div class="card-title">Shop Orders</div>
+                            <a href="shop/orders.php" class="card-link">
+                                <i class="fas fa-arrow-right"></i> View Orders
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quick-actions fade-in">
+                    <h5><i class="fas fa-bolt"></i> Quick Actions</h5>
+                    <div class="text-center">
+                        <a href="add_course.php" class="action-btn">
+                            <i class="fas fa-plus"></i> Add Course
+                        </a>
+                        <a href="students.php" class="action-btn secondary">
+                            <i class="fas fa-user-plus"></i> Add Student
+                        </a>
+                        <a href="certificates/" class="action-btn success">
+                            <i class="fas fa-certificate"></i> Generate Certificate
+                        </a>
+                        <a href="marksheets/generate_marksheet.php" class="action-btn warning">
+                            <i class="fas fa-file-alt"></i> Generate Marksheet
+                        </a>
+                        <a href="shop/products.php" class="action-btn" style="background:#1e3a5f;color:#fff">
+                            <i class="fas fa-shopping-cart"></i> Shop Products
+                        </a>
+                        <a href="shop/orders.php" class="action-btn" style="background:#059669;color:#fff">
+                            <i class="fas fa-receipt"></i> Shop Orders
+                        </a>
+                        <a href="add_exam.php" class="action-btn danger">
+                            <i class="fas fa-plus"></i> Create Exam
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts: include ONCE -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/4.6.2/js/bootstrap.min.js"></script>
+
+    <!-- Sidebar behaviour -->
+    <script src="assets/admin.js"></script>
+
+    <!-- Dashboard small UX -->
+    <script>
+      $(function() {
+        $('.fade-in').each(function(index) {
+          $(this).css('animation-delay', (index * 0.08) + 's');
+        });
+
+        $('.dashboard-card').hover(
+          function() { $(this).find('.card-icon').css('transform', 'scale(1.07)'); },
+          function() { $(this).find('.card-icon').css('transform', 'scale(1)'); }
+        );
+      });
+    </script>
+</body>
+</html>

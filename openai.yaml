@@ -1,0 +1,35 @@
+openapi: 3.0.0
+info:
+  title: My PHP API
+  version: 1.0.0
+servers:
+  - url: https://api.irme.in
+paths:
+  /hello:
+    get:
+      summary: Returns a greeting
+      responses:
+        '200':
+          description: A JSON object containing a greeting
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Hello, World!
+  /goodbye:
+    get:
+      summary: Returns a farewell
+      responses:
+        '200':
+          description: A JSON object containing a farewell
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Goodbye, World!

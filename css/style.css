@@ -1,0 +1,1025 @@
+/*===========================
+    Theme Default Styles
+===========================*/
+
+@import url('https://fonts.googleapis.com/css?family=Montserrat:300,400,500,600,700|Roboto:300,400,500,700');
+
+body {
+    font-family: 'Roboto', sans-serif;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+img {
+    max-width: 100%;
+}
+
+a:focus,
+a:hover,
+input:focus,
+textarea:focus,
+button:focus {
+    text-decoration: none;
+    outline: none;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    color: #1d2025;
+    margin: 0;
+}
+
+h2 {
+    font-size: 36px;
+}
+
+h3 {
+    font-size: 28px;
+}
+
+h4 {
+    font-size: 22px;
+}
+
+p {
+    font-size: 16px;
+    line-height: 28px;
+    color: #505050;
+    margin: 0;
+}
+
+ul, ol {
+    margin: 0;
+    padding: 0;
+    list-style-type: none;
+}
+
+/*===========================
+    Button Styles
+===========================*/
+
+.main-btn {
+    display: inline-block;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    padding: 0 35px;
+    font-size: 16px;
+    line-height: 50px;
+    border-radius: 5px;
+    border: 1px solid #ffc600;
+    color: #07294d;
+    background-color: #ffc600;
+    cursor: pointer;
+    transition: 0.4s;
+}
+
+.main-btn:hover {
+    color: #ffc600;
+    border-color: #07294d;
+    background-color: #07294d;
+}
+.html {
+    scroll-behavior: smooth;
+}
+
+/*===========================
+    Top Header Styles
+===========================*/
+.header-logo-support {
+    background-size: cover; /* Ensures the background image covers the entire header */
+    color:#333333; 
+    padding: 10px 0;
+}
+.header-logo {
+    text-align: center; /* Center the logo in the container */
+}
+
+.header-logo img {
+    max-width: 150px; /* Increase the logo size */
+    height: auto;
+    transition: transform 0.3s ease;
+}
+
+.header-logo img:hover {
+    transform: scale(1.1); /* Hover effect to enlarge logo */
+}
+
+/* Responsive Logo Styling */
+@media (max-width: 768px) {
+    .header-logo-support {
+        text-align: center; /* Center the entire logo section */
+    }
+
+    .logo img {
+        width: 150px; /* Increase the size of the logo for better visibility */
+        height: auto; /* Maintain aspect ratio */
+        margin: 0 auto; /* Center the logo image */
+    }
+}
+
+
+.header-contact-info {
+    display: flex;
+    justify-content: center; /* Center the contact info for mobile */
+    align-items: center;
+    gap: 20px;
+}
+
+.contact-item {
+    color:#333333; /* English Blue for contact info text */
+    font-size: 16px;
+    text-decoration: none;
+    transition: color 0.3s;
+    display: flex;
+    align-items: center;
+}
+
+.contact-item img {
+    max-width: 20px;
+    margin-right: 8px; /* Space between icon and text */
+}
+
+.contact-item:hover {
+    color: #ffc600; /* Gold color on hover */
+}
+
+.whatsapp-contact {
+    color: #25d366 !important; /* WhatsApp default green color */
+}
+
+.whatsapp-contact:hover {
+    color: #1ed760 !important; /* Lighter green on hover */
+}
+
+
+/*===========================
+    Sticky Header Styles
+===========================*/
+
+.sticky-container {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background-color: #ffffff; /* White background for the sticky effect */
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); /* Subtle shadow for better visibility */
+}
+
+/*** Navbar Start ***/
+.nav-bar, 
+.navbar { 
+    background-color: #003399 !important; /* Force English blue dark background */
+}
+
+.navbar-light .navbar-nav .nav-link {
+    color: #ffffff !important; /* White text for main menu links */
+    position: relative;
+    margin-right: 25px;
+    padding: 35px 0;
+    letter-spacing: 1px;
+    font-size: 17px;
+    font-weight: 500;
+    outline: none;
+    transition: color 0.3s ease;
+}
+
+.sticky-top .navbar-light .navbar-nav .nav-link {
+    padding: 20px 0;
+    color: #ffffff !important; /* Ensure text remains white when sticky */
+}
+
+.navbar-light .navbar-nav .nav-link:hover,
+.navbar-light .navbar-nav .nav-link.active {
+    color: #ffcc00 !important; /* Golden yellow for hover and active states */
+}
+
+.navbar-light .navbar-brand img {
+    max-height: 60px;
+    transition: all 0.3s ease;
+}
+
+.sticky-top .navbar-light .navbar-brand img {
+    max-height: 50px;
+}
+
+.navbar .dropdown-toggle::after {
+    border: none;
+    content: "\f107";
+    font-family: "Font Awesome 5 Free";
+    font-weight: 600;
+    vertical-align: middle;
+    margin-left: 8px;
+    color: #ffffff !important; /* Ensure dropdown toggle arrow is white */
+}
+
+/* Preserve Dropdown Menu Colors */
+.navbar .nav-item:hover .dropdown-menu {
+    transform: rotateX(0deg);
+    visibility: visible;
+    margin-top: 8px !important;
+    background: #ffffff; /* White background for dropdown menu */
+    transition: all 0.3s ease-in-out;
+    opacity: 1;
+}
+
+@media (min-width: 992px) {
+    .navbar .nav-item .dropdown-menu {
+        display: block;
+        visibility: hidden;
+        top: 100%;
+        transform: rotateX(-75deg);
+        transform-origin: 0% 0%;
+        border: 0;
+        border-radius: 10px;
+        margin-top: 8px !important;
+        background: #ffffff; /* White dropdown menu background */
+        box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1); /* Subtle shadow */
+        transition: all 0.3s ease-in-out;
+        opacity: 0;
+    }
+}
+
+.dropdown-menu .dropdown-item {
+    color: #555555; /* Default text color for dropdown items */
+    padding: 10px 20px;
+    transition: all 0.3s ease;
+}
+
+.dropdown-menu .dropdown-item:hover {
+    color: #ffffff; /* White text on hover */
+    background-color: #007bff; /* Blue background on hover */
+}
+
+@media (max-width: 991px) {
+    .navbar.navbar-expand-lg .navbar-toggler {
+        padding: 8px 15px;
+        border: 1px solid #ffffff; /* White border for toggler */
+        color: #ffffff; /* White toggler icon */
+    }
+
+    .sticky-top .navbar-light .navbar-nav .nav-link {
+        padding: 12px 0;
+    }
+}
+/*** Navbar End ***/
+
+
+#cta-section {
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+#cta-section h {
+    font-size: 2rem;
+    color: #343a40;
+}
+
+#cta-section p {
+    font-size: 1.1rem;
+    color: #555;
+}
+
+#cta-section .btn {
+    border-radius: 25px;
+    font-size: 1.2rem;
+}
+
+#video-header,
+#telemedicine-section {
+    position: relative;
+    height: 100vh;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+.video-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    z-index: -1;
+}
+
+.video-background video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.overlay-content {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center; /* Vertically centers the text */
+    justify-content: flex-end; /* Moves the text box to the right */
+    padding: 20px; /* Add some padding if needed */
+    z-index: 1;
+}
+
+.text-content {
+    max-width: 40%;
+    background-color: rgba(255, 255, 255, 0.75);
+    padding: 30px;
+    border-radius: 8px;
+    color: #333;
+}
+
+.text-content h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.text-content p {
+    font-size: 16px;
+    line-height: 1.5;
+    margin-bottom: 20px;
+}
+
+.text-content .main-btn {
+    background-color: #003366;
+    color: #ffffff;
+    text-transform: uppercase;
+    padding: 10px 20px;
+    border-radius: 5px;
+    transition: background-color 0.3s;
+}
+
+.text-content .main-btn:hover {
+    background-color: #002244;
+}
+
+@media (max-width: 991px) {
+    .text-content {
+        max-width: 90%;
+        padding: 20px;
+    }
+
+    .text-content h1 {
+        font-size: 20px;
+    }
+
+    .text-content p {
+        font-size: 14px;
+    }
+}
+
+
+/*===========================
+    Login & Stats Section Styles
+===========================*/
+
+#login-stats-section {
+    padding: 60px 0;
+    background-color: #f4f4f4; /* Light background for contrast */
+}
+
+.card {
+    border: none;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.card-body {
+    padding: 30px;
+    background-color: #ffffff;
+}
+
+.card-body h4 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #990000; /* Dark Red for 
+    s */
+    margin-bottom: 20px;
+}
+
+.btn {
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 5px;
+    padding: 12px 20px;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+.btn-primary {
+    background-color: #990000; /* Dark Red button */
+    color: #ffffff;
+    border: none;
+}
+
+.btn-primary:hover {
+    background-color: #750000; /* Darker red on hover */
+}
+
+.btn-secondary {
+    background-color: #333333; /* Dark Grey button */
+    color: #ffffff;
+    border: none;
+}
+
+.btn-secondary:hover {
+    background-color: #000000; /* Black on hover */
+}
+/* Stats Section */
+.stats-container {
+    padding: 20px;
+    background-color: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.stats-container h3 {
+    font-size: 26px;
+    font-weight: 700;
+    color: #000000 !important; /* Force Black for the main heading */
+    margin-bottom: 20px;
+}
+
+.stat-box {
+    padding: 15px;
+    border-radius: 5px;
+    background-color: #f4f4f4;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    text-align: center; /* Center the text inside each stat box */
+    transition: transform 0.3s ease; /* Add a hover effect */
+}
+
+.stat-box:hover {
+    transform: translateY(-5px); /* Lift the box slightly on hover */
+}
+
+.stat-box h4 {
+    font-size: 28px;
+    font-weight: 800;
+    color: #990000 !important; /* Force Dark Red for numbers */
+    margin-bottom: 5px;
+}
+
+.stat-box p {
+    font-size: 14px;
+    font-weight: 500;
+    color: #333333 !important; /* Force Dark Grey for text */
+}
+
+/* Responsive Styles */
+@media (max-width: 768px) {
+    .stats-container {
+        text-align: center;
+        padding: 15px;
+    }
+
+    .stat-box {
+        margin-bottom: 15px;
+    }
+}
+
+/* Responsive Styles */
+@media (max-width: 768px) {
+    .stats-container {
+        text-align: center;
+        padding: 15px;
+    }
+
+    .stat-box {
+        margin-bottom: 20px; /* Increased margin for better spacing between boxes */
+        padding: 10px; /* Adjusted padding for a compact design */
+        background-color: #ffffff; /* Changed background color for better visibility */
+        border-radius: 8px; /* Added border-radius for a smoother look */
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); /* Subtle shadow for a clean effect */
+    }
+
+    .stat-box h4 {
+        font-size: 24px; /* Reduced font size for better fit on smaller screens */
+    }
+
+    .stat-box p {
+        font-size: 13px; /* Slightly reduced text size for better readability */
+    }
+}
+
+
+
+/*===========================
+    Contact Page Styles
+===========================*/
+
+.contact-from {
+    background-color: #fff;
+    padding: 50px;
+    border-radius: 5px;
+}
+
+.contact-from .main-form input,
+.contact-from .main-form textarea {
+    width: 100%;
+    height: 50px;
+    border-radius: 5px;
+    padding: 0 20px;
+    border: 1px solid #a1a1a1;
+    font-size: 15px;
+}
+
+.contact-address {
+    background-color: #fff;
+    padding: 20px 50px;
+    border-radius: 5px;
+}
+
+/*===========================
+    Responsive Styles
+===========================*/
+
+@media (max-width: 991px) {
+    .header-contact-info {
+        justify-content: center;
+        margin-top: 10px;
+    }
+
+    .logo {
+        text-align: center;
+        max-width: 100px; /* Responsive logo size */
+    }
+
+    .dropdown-menu {
+        position: static;
+        width: 100%;
+    }
+}
+Success!
+
+/*===========================
+    General Link Colors
+===========================*/
+
+a {
+    color: #505050; /* Set link color to body text color */
+    transition: 0.3s;
+}
+
+a:hover {
+    color: #ffc600; /* Hover color for links */
+}
+/*===========================
+    Approvals & Affiliations Section Styles
+===========================*/
+
+#approvals-affiliations {
+    padding: 5rem 0;
+    background-color: #f8f9fa;
+}
+
+#approvals-affiliations h2 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #07294d; /* English Blue */
+    margin-bottom: 0.5rem;
+    text-align: center;
+}
+
+#approvals-affiliations p {
+    font-size: 1rem;
+    color: #6c757d; /* Muted color for descriptions */
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.affiliation-logo {
+    width: 100px;
+    height: auto;
+    transition: transform 0.3s ease;
+}
+
+.affiliation-logo:hover {
+    transform: scale(1.1);
+}
+
+#approvals-affiliations .row .col-md-4 {
+    margin-bottom: 2rem;
+    display: flex;
+    justify-content: center;
+}
+
+#approvals-affiliations .university-card {
+    background-color: #ffffff;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 1.5rem;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+#approvals-affiliations .university-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+#approvals-affiliations h5 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #d32f2f; /* Dark Red for emphasis */
+    margin-top: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+#approvals-affiliations a {
+    color: #07294d; /* English Blue */
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.3s;
+}
+
+#approvals-affiliations a:hover {
+    color: #d32f2f; /* Dark Red on hover */
+}
+
+#approvals-affiliations .approval-card {
+    background-color: #ffffff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    color: #505050;
+    padding: 1.5rem;
+    text-align: left;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    transition: box-shadow 0.3s;
+}
+
+#approvals-affiliations .approval-card h5 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #07294d; /* English Blue */
+    margin-bottom: 0.75rem;
+}
+
+#approvals-affiliations .approval-card p {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: #6c757d;
+}
+
+#approvals-affiliations .approval-card:hover {
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+}
+
+#approvals-affiliations .text-muted {
+    font-size: 0.9rem;
+    color: #6c757d;
+    margin-top: 2rem;
+    text-align: center;
+}
+
+/* Responsive Styles */
+@media (max-width: 991px) {
+    #approvals-affiliations h2 {
+        font-size: 2rem;
+    }
+
+    .affiliation-logo {
+        width: 80px;
+    }
+
+    #approvals-affiliations .university-card {
+        padding: 1rem;
+    }
+}
+
+/* About Section 
+--------------------
+--------------------*/
+#about-part .section-title h5 {
+    font-size: 16px;
+    color: #07294d; /* English Blue */
+    text-transform: uppercase;
+    font-weight: 600;
+}
+
+#about-part .section-title h2 {
+    font-size: 36px;
+    color: #333333; /* Dark Grey */
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+#about-part .about-cont p {
+    font-size: 16px;
+    line-height: 1.8;
+    color: #505050; /* Body text color */
+}
+
+#about-part .about-event .event-title h3 {
+    font-size: 24px;
+    color: #07294d; /* English Blue */
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+
+#about-part .course-list {
+    list-style: none;
+    padding-left: 0;
+}
+
+#about-part .course-list li {
+    margin-bottom: 10px;
+    font-size: 15px;
+}
+
+#about-part .course-list li a {
+    color: #505050; /* Body text color */
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+#about-part .course-list li a:hover {
+    color: #990000; /* Dark Red on hover */
+}
+
+.icon-red {
+    color: #990000; /* Dark Red for icons */
+    margin-right: 10px;
+}
+
+.icon-blue {
+    color: #07294d; /* English Blue for icons */
+    margin-right: 10px;
+}
+
+.note {
+    font-size: 13px;
+    color: #666666; /* Grey color for the note */
+    margin-top: 15px;
+}
+
+/* Highlight Effect for Course Section */
+.course-highlight {
+    border: 2px solid #ffc600; /* Highlight border color */
+    background-color: rgba(255, 198, 0, 0.1); /* Light background color */
+    transition: background-color 0.3s, border 0.3s; /* Smooth transition effect */
+}
+
+/* Enhanced YouTube Videos Section Styles */
+#about-part {
+    background-color: #f8f9fa; /* Light background for the section */
+    padding: 65px 0;
+}
+
+.video-wrapper {
+    border-radius: 8px;
+    overflow: hidden;
+    background-color: #ffffff;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.video-wrapper:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+.video-description {
+    text-align: center;
+}
+
+.video-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 5px;
+    color: #333;
+}
+
+.text-muted {
+    font-size: 14px;
+    color: #6c757d;
+}
+
+/*===========================
+   icons color telemedicine
+===========================*/
+.icon-english-blue {
+    color: #3B5998; /* English Blue */
+}
+
+.icon-dark-red {
+    color: #8B0000; /* Dark Red */
+}
+
+.icon-green {
+    color: #25d366; /* WhatsApp Green */
+}
+
+
+/*===========================
+
+/* For English Blue headings */
+h2, h3 {
+    color: #3B5998; /* English Blue */
+}
+
+/* Or for Dark Red */
+h4 {
+    color:#006699; 
+}
+
+/*===========================
+   Footer Styles
+===========================*/
+#footer-part {
+    background-color: #07294d; /* Dark English Blue background for the footer */
+    color: #B0B0B0; /* Light grey text for better contrast */
+}
+
+.footer-top {
+    padding: 40px 0;
+}
+
+/* Important Links Section */
+.footer-important-links ul {
+    list-style: none;
+    padding-left: 0;
+    margin: 0;
+}
+
+.footer-important-links ul li {
+    margin-bottom: 10px;
+}
+
+.footer-important-links ul li a {
+    color: #B0B0B0; /* Light grey color for links */
+    font-size: 15px;
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+.footer-important-links ul li a:hover {
+    color: #FF9900; /* Gold color on hover */
+}
+
+.footer-title h6 {
+    font-size: 16px;
+    font-weight: 600;
+    color: #FFC107; /* Dark Yellow for the title */
+    text-transform: uppercase;
+    margin-bottom: 15px;
+}
+
+/* Social Links */
+.social-links {
+    display: flex;
+    justify-content: center; /* Center the social icons */
+    gap: 15px; /* Space between icons */
+    margin-top: 20px;
+}
+
+.social-links a {
+    color: #ffc600; /* Dark Yellow color for social icons */
+    font-size: 18px; /* Adjust the size as needed */
+    transition: color 0.3s; /* Smooth color transition on hover */
+}
+
+.social-links a:hover {
+    color: #ffb000; /* Slightly darker shade of yellow on hover */
+}
+
+/* Footer Link Styles */
+.footer-link {
+    margin-bottom: 30px;
+}
+
+.footer-link h6 {
+    font-size: 16px;
+    font-weight: 600;
+    color: #ffc600; /* Dark Yellow color for the headings */
+    margin-bottom: 15px;
+}
+
+.footer-link ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.footer-link ul li {
+    margin-bottom: 10px;
+}
+
+.footer-link ul li a {
+    color: #B0B0B0; /* Light grey color for links */
+    font-size: 14px;
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+.footer-link ul li a:hover {
+    color: #FF9900; /* Gold color on hover */
+}
+
+/* Support Section */
+.support {
+    text-align: center;
+}
+
+/* Responsive Footer Styles */
+@media (max-width: 768px) {
+    .footer-about {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .footer-link,
+    .support {
+        text-align: center;
+    }
+
+    .social-links {
+        justify-content: center;
+        margin-bottom: 20px;
+    }
+}
+
+/* Copyright Section */
+.copyright {
+    padding: 15px 0; /* Add some padding for better spacing */
+    color: #B0B0B0; /* Light grey text */
+    text-align: center; /* Center the text */
+}
+
+.copyright a {
+    color: #B0B0B0; /* Light grey color for the link */
+    font-weight: 600; /* Make the link text a bit bold */
+    text-decoration: none; /* Remove underline */
+    transition: color 0.3s; /* Smooth transition effect */
+}
+
+.copyright a:hover {
+    color: #FFCC00; /* Dark yellow color on hover */
+}
+
+.list-group-item a:hover {
+    color: #198754; /* Darker green on hover */
+}
+
+.collapse .list-group-item {
+    padding-left: 20px; /* Indent for sub-items */
+}
+
+.card-header {
+    font-size: 18px;
+    font-weight: bold;
+}
+/* Remove underline from all links in list-group */
+.list-group-item a {
+    text-decoration: none !important; /* Ensures no underline */
+    color: inherit; /* Retains the default text color */
+}
+
+/* Optional: Add underline and color change on hover */
+.list-group-item a:hover {
+    text-decoration: underline; /* Underline only on hover */
+    color: #28a745; /* Green color on hover */
+}
+
+.video-background { position: relative; width: 100%; height: 100vh; overflow: hidden; }
+.video-background video { width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 768px) {
+    .video-background video { display: none; }
+    .video-background { background-image: url('videos/Telemedicine04-poster.webp'); background-size: cover; background-position: center; }
+}
+
+/* Ensure lite-youtube component is styled correctly */
+lite-youtube {
+    display: block;
+    width: 100%;
+    max-width: 560px;
+    height: auto;
+    aspect-ratio: 16/9;
+    background-size: cover;
+    background-position: center;
+    cursor: pointer;
+}
+.video-wrapper {
+    position: relative;
+    overflow: hidden;
+}
+.video-description {
+    background: #fff;
+}
+@media (max-width: 768px) {
+    lite-youtube {
+        max-width: 100%;
+    }
+}
+
+
+
+
+
+

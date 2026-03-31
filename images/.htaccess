@@ -1,0 +1,16 @@
+# Enable proper MIME types for image files
+<IfModule mod_mime.c>
+    AddType image/svg+xml svg svgz
+    AddEncoding gzip svgz
+</IfModule>
+
+# Allow direct access to image files
+<Files *>
+    Allow from all
+</Files>
+
+# Cache images for 1 year
+<FilesMatch "\.(svg|png|jpg|jpeg|webp|gif|ico)$">
+    Header set Cache-Control "max-age=31536000, public"
+    Header set Expires "Thu, 31 Dec 2026 23:59:59 GMT"
+</FilesMatch>

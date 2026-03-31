@@ -1,0 +1,495 @@
+/* ========================================
+   IRME.IN - Performance & Mobile Optimizations
+   ========================================== */
+
+/* ===== Image Optimization ===== */
+img {
+	display: block;
+	max-width: 100%;
+	height: auto;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
+.about-image img,
+.singel-teachers .image img,
+.singel-news .news-thum img,
+.singel-course img {
+	width: 100%;
+	height: auto;
+	object-fit: cover;
+	object-position: center;
+}
+
+/* Responsive Video Container */
+.video-container {
+	position: relative;
+	width: 100%;
+	padding-bottom: 56.25%;
+	height: 0;
+	overflow: hidden;
+	margin-bottom: 30px;
+	border-radius: 8px;
+	box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.video-container iframe {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	border-radius: 8px;
+}
+
+/* ===== Mobile Optimization (320px - 767px) ===== */
+@media (max-width: 767.98px) {
+
+/* Typography Adjustments */
+h1 { 
+	font-size: 24px; 
+	line-height: 32px; 
+	margin-bottom: 15px;
+}
+h2 { 
+	font-size: 22px; 
+	line-height: 30px; 
+	margin-bottom: 15px;
+}
+h3 { 
+	font-size: 20px; 
+	line-height: 28px; 
+	margin-bottom: 12px;
+}
+h4 { 
+	font-size: 18px; 
+	line-height: 26px;
+}
+h5 { 
+	font-size: 16px; 
+	line-height: 24px;
+}
+
+p { 
+	font-size: 14px; 
+	line-height: 24px;
+	margin-bottom: 15px;
+}
+
+/* Container and Section Padding */
+.container {
+	padding-left: 15px;
+	padding-right: 15px;
+}
+
+/* Course Section Alignment */
+#about-page {
+	padding-top: 40px;
+	padding-bottom: 40px;
+}
+
+.about-cont {
+	padding: 20px 0;
+	text-align: left;
+}
+
+.section-title {
+	margin-bottom: 25px;
+	text-align: center;
+}
+
+.section-title h2 {
+	margin-bottom: 10px;
+}
+
+/* Button Full Width Mobile */
+.main-btn {
+	display: block;
+	width: 100%;
+	text-align: center;
+	padding: 12px 20px;
+	margin-top: 20px;
+	margin-left: 0;
+	margin-right: 0;
+	box-sizing: border-box;
+}
+
+.main-btn:hover {
+	transition: all 0.3s ease;
+}
+
+/* Apply Section Responsive */
+#apply-aprt {
+	padding-top: 40px;
+	padding-bottom: 40px;
+}
+
+#apply-aprt .row {
+	flex-direction: column;
+	gap: 0;
+}
+
+#apply-aprt .apply-cont {
+	padding: 30px 20px;
+	margin-bottom: 20px;
+	border-radius: 4px;
+}
+
+#apply-aprt .apply-cont h3 {
+	font-size: 18px;
+	margin-bottom: 15px;
+}
+
+/* Feature Section Alignment */
+.feature ul li {
+	margin-bottom: 20px;
+}
+
+.singel-feature {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+}
+
+.singel-feature .icon {
+	margin-bottom: 15px;
+	padding-right: 0;
+	margin-right: 0;
+}
+
+.singel-feature .icon img {
+	max-width: 60px;
+	width: 100%;
+	height: auto;
+}
+
+.singel-feature .cont {
+	width: 100%;
+	padding-left: 0;
+}
+
+.singel-feature .cont h4 {
+	font-size: 16px;
+	margin-bottom: 10px;
+}
+
+.singel-feature .cont p {
+	font-size: 13px;
+}
+
+/* Teachers/Recognition Section */
+.singel-teachers {
+	margin-bottom: 20px;
+}
+
+.singel-teachers .image img {
+	width: 100%;
+	height: auto;
+	max-height: 200px;
+	object-fit: cover;
+}
+
+.singel-teachers .cont {
+	padding-top: 15px;
+}
+
+/* News Section Layout */
+.singel-news {
+	margin-bottom: 20px;
+}
+
+.news-list .row {
+	display: flex;
+	flex-direction: column;
+	gap: 15px;
+}
+
+.news-list .col-sm-4 {
+	width: 100%;
+}
+
+.news-list .col-sm-8 {
+	width: 100%;
+}
+
+.news-thum {
+	margin-bottom: 15px;
+	max-height: 200px;
+	overflow: hidden;
+}
+
+.news-thum img {
+	width: 100%;
+	height: auto;
+	max-height: 200px;
+	object-fit: cover;
+}
+
+/* Footer Responsive */
+#footer-part {
+	padding-top: 30px;
+	padding-bottom: 30px;
+}
+
+.footer-about,
+.footer-link {
+	margin-bottom: 30px;
+	text-align: center;
+}
+
+.footer-link ul {
+	text-align: center;
+}
+
+.footer-link ul li {
+	margin-bottom: 8px;
+}
+
+/* Video Container Mobile */
+.video-container {
+	padding-bottom: 56.25%;
+	margin-bottom: 20px;
+}
+
+/* Navigation Mobile */
+.header-top {
+	display: none !important;
+}
+
+.navigation {
+	padding: 0;
+}
+
+.support-button {
+	display: flex;
+	flex-direction: column;
+	gap: 15px;
+	width: 100%;
+}
+
+.support,
+.button {
+	width: 100%;
+	text-align: center;
+}
+
+/* Slider Mobile */
+.slider-cont {
+	padding: 20px;
+	text-align: center;
+}
+
+.slider-cont h1 {
+	font-size: 22px;
+	margin-bottom: 10px;
+	line-height: 28px;
+}
+
+.slider-cont p {
+	font-size: 14px;
+	margin-bottom: 15px;
+}
+
+.single-slider {
+	padding-top: 80px;
+	padding-bottom: 80px;
+}
+
+/* Category Mobile */
+.category {
+	margin-top: 0;
+	padding: 20px 0;
+}
+
+/* About Items Mobile */
+.about-items {
+	padding-top: 30px;
+}
+
+.about-items .row {
+	flex-direction: column;
+	gap: 0;
+}
+
+.about-items .col-lg-4,
+.about-items .col-md-6,
+.about-items .col-sm-10 {
+	width: 100%;
+	margin-bottom: 20px;
+}
+
+/* Partner Logo Section Mobile */
+#patnar-logo {
+	padding-top: 30px;
+	padding-bottom: 40px;
+}
+
+#patnar-logo .singel-patnar img {
+	max-width: 100px;
+	height: auto;
+	margin: 15px auto;
+	display: block;
+}
+
+}
+
+/* ===== Extra Small Devices (320px - 480px) ===== */
+@media (max-width: 480px) {
+
+body {
+	font-size: 14px;
+}
+
+h1 { font-size: 20px; line-height: 28px; }
+h2 { font-size: 18px; line-height: 26px; }
+h3 { font-size: 16px; line-height: 24px; }
+h4 { font-size: 14px; line-height: 22px; }
+
+.container {
+	padding-left: 12px;
+	padding-right: 12px;
+}
+
+.main-btn {
+	font-size: 13px;
+	padding: 10px 15px;
+	border-radius: 4px;
+}
+
+#page-banner {
+	padding-top: 50px;
+	padding-bottom: 40px;
+}
+
+.page-banner-cont {
+	text-align: center;
+}
+
+.page-banner-cont h2 {
+	font-size: 20px;
+	margin-bottom: 10px;
+}
+
+/* Course Card Stacking */
+.about-items .col-lg-4,
+.about-items .col-md-6,
+.about-items .col-sm-10 {
+	margin-bottom: 20px;
+}
+
+}
+
+/* ===== Tablet Portrait (481px - 768px) ===== */
+@media (min-width: 481px) and (max-width: 767.98px) {
+
+h1 { font-size: 26px; line-height: 34px; }
+h2 { font-size: 26px; line-height: 34px; }
+h3 { font-size: 22px; line-height: 30px; }
+
+.container {
+	max-width: 540px;
+}
+
+/* Better spacing for tablets */
+.section-title {
+	margin-bottom: 35px;
+}
+
+#about-page {
+	padding-top: 50px;
+	padding-bottom: 50px;
+}
+
+.main-btn {
+	padding: 13px 25px;
+	font-size: 14px;
+}
+
+}
+
+/* ===== Mobile Landscape (481px - 640px) ===== */
+@media (max-width: 640px) and (orientation: landscape) {
+
+.slider-cont {
+	padding: 15px;
+}
+
+.slider-cont h1 {
+	font-size: 20px;
+	line-height: 26px;
+}
+
+.slider-cont p {
+	font-size: 13px;
+}
+
+.single-slider {
+	padding-top: 60px;
+	padding-bottom: 60px;
+}
+
+.singel-feature .icon img {
+	max-width: 50px;
+}
+
+.singel-feature .cont h4 {
+	font-size: 14px;
+}
+
+.singel-feature .cont p {
+	font-size: 12px;
+}
+
+}
+
+/* ===== Tablet Portrait (768px - 1024px) ===== */
+@media (min-width: 768px) and (max-width: 1024px) {
+
+/* Better text spacing */
+p {
+	line-height: 26px;
+}
+
+/* Course sections better aligned */
+#about-page {
+	padding-top: 60px;
+	padding-bottom: 60px;
+}
+
+/* Video container margin */
+.video-container {
+	margin-bottom: 40px;
+}
+
+}
+
+/* ===== Performance & Loading ===== */
+
+/* Lazy loading images */
+img[loading="lazy"] {
+	background: #f0f0f0;
+}
+
+/* Smooth transitions */
+a, button, .main-btn {
+	transition: all 0.3s ease;
+}
+
+/* Reduce motion for users who prefer it */
+@media (prefers-reduced-motion: reduce) {
+	* {
+		animation: none !important;
+		transition: none !important;
+	}
+}
+
+/* Print Styles */
+@media print {
+	.video-container,
+	.navigation,
+	#footer-part,
+	.main-btn {
+		display: none;
+	}
+}

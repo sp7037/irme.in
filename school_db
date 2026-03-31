@@ -1,0 +1,45 @@
+
+<?php 
+header('access-control-allow-origin: *');
+header('Access-Control-Allow-Headers: *');
+	$db = mysqli_connect('localhost','irmein_zhanghui','zhanghuis22','irmein_school_db');
+
+	$username = $_POST['username'];
+	$password = $_POST['password'];
+
+	$sql = "SELECT * FROM user WHERE username = '".$username."' AND password = '".$password."'";
+
+	$result = mysqli_query($db,$sql);
+	$count = mysqli_num_rows($result);
+
+	if ($count == 1) {
+		echo json_encode("Success");
+	}else{
+		echo json_encode("Error");
+	}
+	
+// 	$host = "localhost";
+//     $passwd = "zhanghuis22";
+//     $dbname = "irmein_school_db";
+    
+//     //Creating a connection
+//     $con = mysqli_connect($host,"irmein_zhanghui", $passwd, $dbname);
+
+    
+//     if (!mysqli_select_db($con, $dbname))
+//         echo 'database connection failed';
+//     else echo 'database connection success';
+    
+//     $query = "SELECT * FROM user WHERE username = '".$username."' AND password = '".$password."'";
+    
+//     $result = mysqli_query($con, $query);
+ 
+//     $count = mysqli_num_rows($result);
+
+// 	if ($count == 1) {
+// 		echo json_encode("Success");
+// 	}else{
+// 		echo json_encode("Error");
+// 	}
+	
+?>

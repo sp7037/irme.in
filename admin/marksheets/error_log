@@ -1,0 +1,47 @@
+[13-Jul-2025 09:06:26 Asia/Kolkata] PHP Fatal error:  Uncaught mysqli_sql_exception: Unknown column 'm.student_id' in 'on clause' in /home2/irmein/public_html/admin/marksheets/generate_marksheet.php:135
+Stack trace:
+#0 /home2/irmein/public_html/admin/marksheets/generate_marksheet.php(135): mysqli->query('\r\n    SELECT m....')
+#1 {main}
+  thrown in /home2/irmein/public_html/admin/marksheets/generate_marksheet.php on line 135
+[13-Jul-2025 09:18:41 Asia/Kolkata] PHP Fatal error:  Uncaught mysqli_sql_exception: Unknown column 'cid' in 'where clause' in /home2/irmein/public_html/admin/marksheets/get_students.php:22
+Stack trace:
+#0 /home2/irmein/public_html/admin/marksheets/get_students.php(22): mysqli->prepare('SELECT id, name...')
+#1 {main}
+  thrown in /home2/irmein/public_html/admin/marksheets/get_students.php on line 22
+[13-Jul-2025 09:24:20 Asia/Kolkata] PHP Fatal error:  Uncaught mysqli_sql_exception: Unknown column 'cid' in 'where clause' in /home2/irmein/public_html/admin/marksheets/get_students.php:22
+Stack trace:
+#0 /home2/irmein/public_html/admin/marksheets/get_students.php(22): mysqli->prepare('SELECT id, name...')
+#1 {main}
+  thrown in /home2/irmein/public_html/admin/marksheets/get_students.php on line 22
+[13-Jul-2025 09:27:04 Asia/Kolkata] PHP Fatal error:  Uncaught ArgumentCountError: The number of elements in the type definition string must match the number of bind variables in /home2/irmein/public_html/admin/marksheets/generate_marksheet.php:104
+Stack trace:
+#0 /home2/irmein/public_html/admin/marksheets/generate_marksheet.php(104): mysqli_stmt->bind_param('iisssssiidsssss', 149, 1, 'MS2014-25023', '3rd Semester', '2024-25', '2024-2025', '2024-03-10', 300, 256, 85.33, 'A', 'PASSED', '[{"name":"Demo ...', '2025-07-13')
+#1 {main}
+  thrown in /home2/irmein/public_html/admin/marksheets/generate_marksheet.php on line 104
+[13-Jul-2025 09:29:24 Asia/Kolkata] PHP Fatal error:  Uncaught ArgumentCountError: The number of elements in the type definition string must match the number of bind variables in /home2/irmein/public_html/admin/marksheets/generate_marksheet.php:104
+Stack trace:
+#0 /home2/irmein/public_html/admin/marksheets/generate_marksheet.php(104): mysqli_stmt->bind_param('iisssssiidsss', 149, 1, 'MS2014-25023', '3rd Semester', '2024-25', '2024-2025', '2024-03-07', 200, 177, 88.5, 'A', 'PASSED', '[{"name":"Demo ...', '2025-07-13')
+#1 {main}
+  thrown in /home2/irmein/public_html/admin/marksheets/generate_marksheet.php on line 104
+[13-Jul-2025 09:31:39 Asia/Kolkata] PHP Fatal error:  Uncaught ArgumentCountError: The number of elements in the type definition string must match the number of bind variables in /home2/irmein/public_html/admin/marksheets/generate_marksheet.php:104
+Stack trace:
+#0 /home2/irmein/public_html/admin/marksheets/generate_marksheet.php(104): mysqli_stmt->bind_param('iisssssiidsss', 149, 1, 'MS2014-25023', '3rd Semester', '2024-25', '2024-2025', '2024-10-10', 100, 90, 90.0, 'A+', 'PASSED', '[{"name":"Subjc...', '2025-07-13')
+#1 {main}
+  thrown in /home2/irmein/public_html/admin/marksheets/generate_marksheet.php on line 104
+[13-Jul-2025 04:08:46 UTC] PHP Warning:  include_once(include/config.php): Failed to open stream: No such file or directory in /home2/irmein/public_html/admin/marksheets/view_marksheet.php on line 14
+[13-Jul-2025 04:08:46 UTC] PHP Warning:  include_once(): Failed opening 'include/config.php' for inclusion (include_path='.:/opt/cpanel/ea-php82/root/usr/share/pear') in /home2/irmein/public_html/admin/marksheets/view_marksheet.php on line 14
+[13-Jul-2025 04:08:46 UTC] PHP Warning:  Undefined variable $conn in /home2/irmein/public_html/admin/marksheets/view_marksheet.php on line 18
+[13-Jul-2025 04:08:46 UTC] PHP Fatal error:  Uncaught Error: Call to a member function prepare() on null in /home2/irmein/public_html/admin/marksheets/view_marksheet.php:18
+Stack trace:
+#0 {main}
+  thrown in /home2/irmein/public_html/admin/marksheets/view_marksheet.php on line 18
+[13-Jul-2025 17:45:24 Asia/Kolkata] PHP Fatal error:  Uncaught ArgumentCountError: The number of elements in the type definition string must match the number of bind variables in /home2/irmein/public_html/admin/marksheets/edit_marksheet.php:147
+Stack trace:
+#0 /home2/irmein/public_html/admin/marksheets/edit_marksheet.php(147): mysqli_stmt->bind_param('iisssssidsssi', 149, 1, 'MS2014-25023', '3', '2024-25', '2024-2025', '2024-07-07', 800, 622, 77.75, 'B+', 'PASSED', '[{"name":"Anato...', 187)
+#1 {main}
+  thrown in /home2/irmein/public_html/admin/marksheets/edit_marksheet.php on line 147
+[13-Jul-2025 17:54:08 Asia/Kolkata] PHP Fatal error:  Uncaught ArgumentCountError: The number of elements in the type definition string must match the number of bind variables in /home2/irmein/public_html/admin/marksheets/edit_marksheet.php:149
+Stack trace:
+#0 /home2/irmein/public_html/admin/marksheets/edit_marksheet.php(149): mysqli_stmt->bind_param('iissssssidsssi', 149, 1, 'MS2014-25023', '3', '2024-25', '2024-25', '2024-07-07', '2025-07-15', 800, 622, 77.75, 'B+', 'PASSED', '[{"name":"Anato...', 187)
+#1 {main}
+  thrown in /home2/irmein/public_html/admin/marksheets/edit_marksheet.php on line 149

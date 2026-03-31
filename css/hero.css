@@ -1,0 +1,654 @@
+/* hero.css - Dedicated Hero Banner Styles */
+/* Optimized for IRME Institute Hero Section */
+
+/* Hero Banner Container */
+#video-header {
+    position: relative;
+    min-height: 100vh;
+    background: linear-gradient(135deg, var(--primary-color, #004aad) 0%, var(--secondary-color, #002966) 50%, var(--primary-color, #004aad) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 2rem 0;
+    contain: layout style paint;
+    will-change: transform;
+}
+
+/* Animated Background Pattern */
+#video-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+        radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 40% 40%, rgba(120, 119, 198, 0.2) 0%, transparent 50%);
+    animation: backgroundShift 20s ease-in-out infinite;
+    will-change: transform;
+}
+
+/* Medical Pattern Overlay - CSS Only (No External SVG) */
+#video-header::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: 
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0px, transparent 1px, transparent 49px, rgba(255,255,255,0.03) 50px),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0px, transparent 1px, transparent 49px, rgba(255,255,255,0.03) 50px);
+    opacity: 0.4;
+}
+
+/* Hide any video background */
+.video-background { 
+    display: none !important; 
+}
+
+/* Hero Content Container */
+.hero-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+    text-align: center;
+    position: relative;
+    z-index: 10;
+    color: #ffffff;
+    contain: layout style;
+}
+
+/* Hero Title */
+.hero-title {
+    font-family: 'Montserrat', sans-serif;
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 900;
+    color: #ffffff;
+    margin-bottom: 1.5rem;
+    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    animation: titleGlow 4s ease-in-out infinite;
+}
+
+/* Hero Subtitle */
+.hero-subtitle {
+    font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+    color: rgba(255, 255, 255, 0.95);
+    margin-bottom: 3rem;
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
+    font-weight: 300;
+    line-height: 1.6;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+/* Medical Icons Grid */
+.medical-icons {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1.5rem;
+    margin: 3rem 0;
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.medical-icon {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 20px;
+    padding: 1.8rem 1.2rem;
+    text-decoration: none;
+    color: #ffffff;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    will-change: transform;
+    contain: layout style;
+    min-height: 140px;
+    justify-content: center;
+}
+
+/* Medical Icon Shine Effect */
+.medical-icon::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.6s ease;
+}
+
+.medical-icon:hover::before {
+    left: 100%;
+}
+
+.medical-icon:hover {
+    transform: translateY(-10px) scale(1.02);
+    background: rgba(255, 255, 255, 0.2);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    color: #ffffff;
+    text-decoration: none;
+    border-color: rgba(255, 255, 255, 0.4);
+}
+
+.medical-icon i {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    color: var(--accent-color, #ffd700);
+    display: block;
+    transition: transform 0.3s ease;
+}
+
+.medical-icon:hover i {
+    transform: scale(1.1);
+}
+
+.medical-icon span {
+    font-size: 1.1rem;
+    font-weight: 600;
+    display: block;
+    line-height: 1.3;
+    text-align: center;
+    max-width: 130px;
+}
+
+/* CTA Buttons */
+.hero-cta {
+    display: flex;
+    gap: 1.5rem;
+    justify-content: center;
+    margin: 3rem 0;
+    flex-wrap: wrap;
+}
+
+.btn-hero-primary {
+    background: linear-gradient(135deg, var(--accent-color, #ffd700), #ffed4a);
+    color: var(--secondary-color, #002966);
+    padding: 1.2rem 2.8rem;
+    border: none;
+    border-radius: 50px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.4s ease;
+    box-shadow: 0 8px 25px rgba(255, 215, 0, 0.4);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-width: 200px;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    will-change: transform;
+}
+
+.btn-hero-primary::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    transition: left 0.5s ease;
+}
+
+.btn-hero-primary:hover::before {
+    left: 100%;
+}
+
+.btn-hero-primary:hover {
+    background: linear-gradient(135deg, #ffed4a, var(--accent-color, #ffd700));
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 15px 35px rgba(255, 215, 0, 0.6);
+    color: var(--secondary-color, #002966);
+    text-decoration: none;
+}
+
+.btn-hero-secondary {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    padding: 1.2rem 2.8rem;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.4s ease;
+    backdrop-filter: blur(10px);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-width: 200px;
+    justify-content: center;
+    will-change: transform;
+}
+
+.btn-hero-secondary:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.5);
+    transform: translateY(-3px) scale(1.02);
+    color: #ffffff;
+    text-decoration: none;
+    box-shadow: 0 10px 25px rgba(255, 255, 255, 0.1);
+}
+
+/* Floating Animation Elements */
+.floating-elements {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.floating-element {
+    position: absolute;
+    font-size: 2.5rem;
+    opacity: 0.15;
+    animation: float 12s ease-in-out infinite;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+}
+
+.floating-element:nth-child(1) { 
+    top: 15%; left: 10%; 
+    animation-delay: 0s; 
+    animation-duration: 10s;
+}
+.floating-element:nth-child(2) { 
+    top: 25%; right: 15%; 
+    animation-delay: 2s; 
+    animation-duration: 14s;
+}
+.floating-element:nth-child(3) { 
+    bottom: 30%; left: 5%; 
+    animation-delay: 4s; 
+    animation-duration: 11s;
+}
+.floating-element:nth-child(4) { 
+    bottom: 20%; right: 20%; 
+    animation-delay: 6s; 
+    animation-duration: 13s;
+}
+.floating-element:nth-child(5) { 
+    top: 60%; left: 15%; 
+    animation-delay: 1s; 
+    animation-duration: 12s;
+}
+.floating-element:nth-child(6) { 
+    top: 40%; right: 10%; 
+    animation-delay: 3s; 
+    animation-duration: 9s;
+}
+
+/* Hero Statistics */
+.hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 2.5rem;
+    margin: 4rem 0 2rem 0;
+    flex-wrap: wrap;
+}
+
+.stat-item {
+    text-align: center;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(15px);
+    border-radius: 20px;
+    padding: 2rem 1.8rem;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: all 0.4s ease;
+    min-width: 160px;
+    color: #ffffff;
+    will-change: transform;
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-item::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent-color, #ffd700), #ffed4a);
+    transform: scaleX(0);
+    transition: transform 0.4s ease;
+}
+
+.stat-item:hover::before {
+    transform: scaleX(1);
+}
+
+.stat-item:hover {
+    transform: translateY(-8px) scale(1.03);
+    background: rgba(255, 255, 255, 0.15);
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+}
+
+.stat-number {
+    font-size: 2.8rem;
+    font-weight: 900;
+    color: var(--accent-color, #ffd700);
+    display: block;
+    line-height: 1;
+    margin-bottom: 0.8rem;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    font-family: 'Montserrat', sans-serif;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-top: 0.5rem;
+    line-height: 1.2;
+}
+
+/* Animations */
+@keyframes backgroundShift {
+    0%, 100% { 
+        transform: scale(1) rotate(0deg); 
+        opacity: 1;
+    }
+    33% { 
+        transform: scale(1.02) rotate(0.5deg); 
+        opacity: 0.9;
+    }
+    66% { 
+        transform: scale(0.98) rotate(-0.3deg); 
+        opacity: 0.95;
+    }
+}
+
+@keyframes float {
+    0%, 100% { 
+        transform: translateY(0px) rotate(0deg) scale(1); 
+        opacity: 0.15;
+    }
+    25% { 
+        transform: translateY(-15px) rotate(5deg) scale(1.1); 
+        opacity: 0.25;
+    }
+    50% { 
+        transform: translateY(-25px) rotate(10deg) scale(0.9); 
+        opacity: 0.1;
+    }
+    75% { 
+        transform: translateY(-10px) rotate(-5deg) scale(1.05); 
+        opacity: 0.2;
+    }
+}
+
+@keyframes titleGlow {
+    0%, 100% { 
+        text-shadow: 0 4px 20px rgba(0, 0, 0, 0.5), 0 0 30px rgba(255, 215, 0, 0.1); 
+    }
+    50% { 
+        text-shadow: 0 4px 30px rgba(0, 0, 0, 0.7), 0 0 40px rgba(255, 215, 0, 0.3); 
+    }
+}
+
+/* Enhanced Mobile Responsive */
+@media (max-width: 1200px) {
+    .medical-icons {
+        grid-template-columns: repeat(3, 1fr);
+        max-width: 700px;
+    }
+    
+    .hero-stats {
+        gap: 2rem;
+    }
+}
+
+@media (max-width: 992px) {
+    #video-header {
+        min-height: 90vh;
+        padding: 1.5rem 0;
+    }
+
+    .medical-icons {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.2rem;
+        margin: 2.5rem 0;
+    }
+
+    .hero-stats {
+        gap: 1.5rem;
+        margin: 3rem 0 1.5rem 0;
+    }
+
+    .stat-item {
+        padding: 1.5rem 1.2rem;
+        min-width: 140px;
+    }
+
+    .stat-number {
+        font-size: 2.3rem;
+    }
+}
+
+@media (max-width: 768px) {
+    #video-header {
+        min-height: 100vh;
+        padding: 1rem;
+    }
+
+    .hero-container {
+        padding: 1rem;
+    }
+
+    .hero-title {
+        font-size: 2.8rem;
+        margin-bottom: 1.2rem;
+    }
+
+    .hero-subtitle {
+        font-size: 1.1rem;
+        margin-bottom: 2.5rem;
+    }
+
+    .medical-icons {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        margin: 2rem 0;
+        max-width: 300px;
+    }
+
+    .medical-icon {
+        padding: 1.5rem 1rem;
+        min-height: 120px;
+    }
+
+    .medical-icon i {
+        font-size: 2.2rem;
+        margin-bottom: 0.8rem;
+    }
+
+    .medical-icon span {
+        font-size: 1rem;
+    }
+
+    .hero-cta {
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+        margin: 2.5rem 0;
+    }
+
+    .btn-hero-primary,
+    .btn-hero-secondary {
+        width: 100%;
+        max-width: 320px;
+        padding: 1rem 2rem;
+        font-size: 1rem;
+        min-width: auto;
+    }
+
+    .hero-stats {
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+        margin: 2.5rem 0 1rem 0;
+    }
+
+    .stat-item {
+        width: 100%;
+        max-width: 220px;
+        padding: 1.2rem 1rem;
+    }
+
+    .stat-number {
+        font-size: 2rem;
+    }
+
+    .stat-label {
+        font-size: 0.8rem;
+    }
+
+    .floating-element {
+        font-size: 2rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .hero-container {
+        padding: 1rem 0.5rem;
+    }
+
+    .hero-title {
+        font-size: 2.2rem;
+    }
+
+    .hero-subtitle {
+        font-size: 1rem;
+    }
+
+    .medical-icon {
+        padding: 1.2rem 0.8rem;
+        min-height: 100px;
+    }
+
+    .medical-icon i {
+        font-size: 2rem;
+    }
+
+    .medical-icon span {
+        font-size: 0.9rem;
+    }
+
+    .btn-hero-primary,
+    .btn-hero-secondary {
+        padding: 0.9rem 1.5rem;
+        max-width: 280px;
+        gap: 0.5rem;
+    }
+
+    .stat-number {
+        font-size: 1.8rem;
+    }
+
+    .floating-element {
+        font-size: 1.5rem;
+        opacity: 0.1;
+    }
+}
+
+/* Performance Optimizations */
+.medical-icon,
+.btn-hero-primary,
+.btn-hero-secondary,
+.stat-item {
+    contain: layout style;
+}
+
+/* Accessibility - Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+    #video-header::before,
+    .floating-element,
+    .hero-title {
+        animation: none;
+    }
+    
+    .medical-icon,
+    .btn-hero-primary,
+    .btn-hero-secondary,
+    .stat-item {
+        transition: none;
+        will-change: auto;
+    }
+    
+    .medical-icon:hover,
+    .btn-hero-primary:hover,
+    .btn-hero-secondary:hover,
+    .stat-item:hover {
+        transform: none;
+    }
+}
+
+/* Focus States for Accessibility */
+.medical-icon:focus,
+.btn-hero-primary:focus,
+.btn-hero-secondary:focus {
+    outline: 3px solid var(--accent-color, #ffd700);
+    outline-offset: 3px;
+    background: rgba(255, 255, 255, 0.2);
+}
+
+/* High Contrast Mode Support */
+@media (prefers-contrast: high) {
+    .medical-icon,
+    .stat-item {
+        border-width: 2px;
+    }
+    
+    .btn-hero-primary,
+    .btn-hero-secondary {
+        border: 2px solid;
+    }
+}
+
+/* Print Styles */
+@media print {
+    #video-header {
+        background: #ffffff;
+        color: #000000;
+        min-height: auto;
+        padding: 2rem 0;
+    }
+    
+    .floating-elements {
+        display: none;
+    }
+    
+    .hero-title,
+    .hero-subtitle,
+    .medical-icon span,
+    .stat-label {
+        color: #000000;
+    }
+    
+    .medical-icon i,
+    .stat-number {
+        color: #004aad;
+    }
+}

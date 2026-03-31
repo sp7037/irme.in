@@ -1,0 +1,68 @@
+[12-Jul-2025 16:18:04 Asia/Kolkata] PHP Fatal error:  Uncaught mysqli_sql_exception: Unknown column 'co.course_code' in 'field list' in /home2/irmein/public_html/admin/certificates/view_certificate.php:94
+Stack trace:
+#0 /home2/irmein/public_html/admin/certificates/view_certificate.php(94): mysqli_query(Object(mysqli), '\r\n    SELECT c....')
+#1 {main}
+  thrown in /home2/irmein/public_html/admin/certificates/view_certificate.php on line 94
+[12-Jul-2025 16:18:17 Asia/Kolkata] PHP Fatal error:  Uncaught mysqli_sql_exception: Unknown column 'co.course_code' in 'field list' in /home2/irmein/public_html/admin/certificates/manage_certificates.php:94
+Stack trace:
+#0 /home2/irmein/public_html/admin/certificates/manage_certificates.php(94): mysqli_query(Object(mysqli), '\r\n    SELECT c....')
+#1 {main}
+  thrown in /home2/irmein/public_html/admin/certificates/manage_certificates.php on line 94
+[12-Jul-2025 16:23:06 Asia/Kolkata] PHP Fatal error:  Uncaught mysqli_sql_exception: Unknown column 'co.course_code' in 'field list' in /home2/irmein/public_html/admin/certificates/manage_certificates.php:94
+Stack trace:
+#0 /home2/irmein/public_html/admin/certificates/manage_certificates.php(94): mysqli_query(Object(mysqli), '\r\n    SELECT c....')
+#1 {main}
+  thrown in /home2/irmein/public_html/admin/certificates/manage_certificates.php on line 94
+[12-Jul-2025 16:29:39 Asia/Kolkata] PHP Fatal error:  Uncaught mysqli_sql_exception: Unknown column 'co.course_code' in 'field list' in /home2/irmein/public_html/admin/certificates/manage_certificates.php:94
+Stack trace:
+#0 /home2/irmein/public_html/admin/certificates/manage_certificates.php(94): mysqli_query(Object(mysqli), '\r\n    SELECT c....')
+#1 {main}
+  thrown in /home2/irmein/public_html/admin/certificates/manage_certificates.php on line 94
+[12-Jul-2025 16:29:45 Asia/Kolkata] PHP Fatal error:  Uncaught mysqli_sql_exception: Unknown column 'co.course_code' in 'field list' in /home2/irmein/public_html/admin/certificates/manage_certificates.php:94
+Stack trace:
+#0 /home2/irmein/public_html/admin/certificates/manage_certificates.php(94): mysqli_query(Object(mysqli), '\r\n    SELECT c....')
+#1 {main}
+  thrown in /home2/irmein/public_html/admin/certificates/manage_certificates.php on line 94
+[12-Jul-2025 16:31:08 Asia/Kolkata] PHP Fatal error:  Uncaught mysqli_sql_exception: Unknown column 'co.course_code' in 'field list' in /home2/irmein/public_html/admin/certificates/view_certificate.php:94
+Stack trace:
+#0 /home2/irmein/public_html/admin/certificates/view_certificate.php(94): mysqli_query(Object(mysqli), '\r\n    SELECT c....')
+#1 {main}
+  thrown in /home2/irmein/public_html/admin/certificates/view_certificate.php on line 94
+[12-Jul-2025 16:31:39 Asia/Kolkata] PHP Fatal error:  Uncaught mysqli_sql_exception: Unknown column 'co.course_code' in 'field list' in /home2/irmein/public_html/admin/certificates/manage_certificates.php:94
+Stack trace:
+#0 /home2/irmein/public_html/admin/certificates/manage_certificates.php(94): mysqli_query(Object(mysqli), '\r\n    SELECT c....')
+#1 {main}
+  thrown in /home2/irmein/public_html/admin/certificates/manage_certificates.php on line 94
+[12-Jul-2025 16:33:00 Asia/Kolkata] PHP Fatal error:  Uncaught mysqli_sql_exception: Unknown column 'co.course_code' in 'field list' in /home2/irmein/public_html/admin/certificates/manage_certificates.php:96
+Stack trace:
+#0 /home2/irmein/public_html/admin/certificates/manage_certificates.php(96): mysqli_query(Object(mysqli), '\r\n    SELECT c....')
+#1 {main}
+  thrown in /home2/irmein/public_html/admin/certificates/manage_certificates.php on line 96
+[12-Jul-2025 16:37:15 Asia/Kolkata] PHP Fatal error:  Uncaught mysqli_sql_exception: Unknown column 's.father_name' in 'field list' in /home2/irmein/public_html/admin/certificates/view_certificate.php:34
+Stack trace:
+#0 /home2/irmein/public_html/admin/certificates/view_certificate.php(34): mysqli_query(Object(mysqli), '\r\n    SELECT c....')
+#1 {main}
+  thrown in /home2/irmein/public_html/admin/certificates/view_certificate.php on line 34
+[12-Jul-2025 16:37:27 Asia/Kolkata] PHP Fatal error:  Uncaught mysqli_sql_exception: Unknown column 's.father_name' in 'field list' in /home2/irmein/public_html/admin/certificates/view_certificate.php:34
+Stack trace:
+#0 /home2/irmein/public_html/admin/certificates/view_certificate.php(34): mysqli_query(Object(mysqli), '\r\n    SELECT c....')
+#1 {main}
+  thrown in /home2/irmein/public_html/admin/certificates/view_certificate.php on line 34
+[12-Jul-2025 16:37:57 Asia/Kolkata] PHP Fatal error:  Uncaught mysqli_sql_exception: Unknown column 's.father_name' in 'field list' in /home2/irmein/public_html/admin/certificates/view_certificate.php:36
+Stack trace:
+#0 /home2/irmein/public_html/admin/certificates/view_certificate.php(36): mysqli_query(Object(mysqli), '\r\n    SELECT c....')
+#1 {main}
+  thrown in /home2/irmein/public_html/admin/certificates/view_certificate.php on line 36
+[12-Jul-2025 16:45:24 Asia/Kolkata] PHP Fatal error:  Uncaught mysqli_sql_exception: Unknown column 's.father_name' in 'field list' in /home2/irmein/public_html/admin/certificates/download_certificate.php:35
+Stack trace:
+#0 /home2/irmein/public_html/admin/certificates/download_certificate.php(35): mysqli_query(Object(mysqli), '\r\n    SELECT c....')
+#1 {main}
+  thrown in /home2/irmein/public_html/admin/certificates/download_certificate.php on line 35
+[12-Jul-2025 16:51:45 Asia/Kolkata] PHP Fatal error:  Uncaught mysqli_sql_exception: Unknown column 's.father_name' in 'field list' in /home2/irmein/public_html/admin/certificates/download_certificate.php:35
+Stack trace:
+#0 /home2/irmein/public_html/admin/certificates/download_certificate.php(35): mysqli_query(Object(mysqli), '\r\n    SELECT c....')
+#1 {main}
+  thrown in /home2/irmein/public_html/admin/certificates/download_certificate.php on line 35
+[13-Jul-2025 08:41:10 Asia/Kolkata] PHP Warning:  Cannot modify header information - headers already sent by (output started at /home2/irmein/public_html/admin/include/config.php:7) in /home2/irmein/public_html/admin/certificates/view_certificate.php on line 9
+[13-Jul-2025 08:43:33 Asia/Kolkata] PHP Warning:  Cannot modify header information - headers already sent by (output started at /home2/irmein/public_html/admin/include/config.php:7) in /home2/irmein/public_html/admin/certificates/view_certificate.php on line 9
+[13-Jul-2025 08:45:23 Asia/Kolkata] PHP Warning:  Cannot modify header information - headers already sent by (output started at /home2/irmein/public_html/admin/include/config.php:7) in /home2/irmein/public_html/admin/certificates/view_certificate.php on line 9

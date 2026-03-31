@@ -1,0 +1,44 @@
+/* Sidebar Background */
+.sidebar {
+    background-color: #1c1f2a !important;
+    background-image: linear-gradient(145deg, #1c1f2a, #2b3041);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+/* Sidebar Links and Hover Effects */
+.sidebar .nav-link {
+    color: #ffffff !important;
+    transition: all 0.3s ease;
+}
+
+.sidebar .nav-link:hover {
+    background-color: #2e3442 !important;
+    border-radius: 5px;
+    color: #ffffff !important;
+}
+
+/* Sidebar Collapse Inner Background */
+.collapse-inner {
+    background-color: #2b2f3a !important;
+}
+
+.collapse-item {
+    color: #ffffff !important;
+}
+
+.collapse-item:hover {
+    background-color: #3a3f51 !important;
+    color: #ffffff !important;
+}
+
+/* Active Link Background and Color */
+.sidebar .nav-item.active .nav-link {
+    background-color: #2e3442 !important;
+    color: #ffffff !important;
+    border-radius: 5px;
+}
+
+/* Icon Color */
+.sidebar .nav-link i {
+    color: #ffffff !important;
+}
