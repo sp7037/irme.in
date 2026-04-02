@@ -6,13 +6,94 @@ require_once __DIR__ . '/membership/includes/membership_constants.php';
 require_once __DIR__ . '/include/seo_helpers.php';
 
 $pageTitle = 'ALL INDIA PARAMEDICAL COUNCIL (I.R.M.E) Membership | IRME Institute';
-$pageDescription = 'Annual professional membership for CMS ED learners and practitioners: digital certificate, one-year validity, and member updates. Verified CMS ED book buyers: ₹999/year; standard fee ₹1590. Apply online.';
+$pageDescription = 'Annual professional membership for CMS ED learners and practitioners: digital certificate, one-year validity, and member updates. Verified CMS ED book buyers: ₹599/year; standard fee ₹999. Apply online.';
 $pageKeywords = 'IRME membership, All India Paramedical Council I.R.M.E, CMS ED membership, paramedical council membership India, IRME digital membership certificate';
 
 $canonicalUrl = seo_build_canonical_url('/membership.php');
 
-$feeRegular = (int) MEMBERSHIP_FEE_REGULAR_INR;
-$feeBook = (int) MEMBERSHIP_FEE_BOOK_BUYER_INR;
+$feeRegular = 999;
+$feeBook = 599;
+$feeRenewal = 599;
+$membershipBenefits = [
+    [
+        'icon' => 'fa fa-stethoscope',
+        'title' => 'Continuous Medical Updates & Guidance',
+        'summary' => 'Stay updated with the latest medical practices, treatment trends, essential drugs, and healthcare guidance relevant to daily practice in India.',
+        'points' => [
+            'Members receive regular updates on important developments in the healthcare and medical sector.',
+            'Guidance may include treatment trends, practical care approaches, and updates relevant to primary and rural healthcare.',
+            'Members are informed about essential drugs usage and practice-related awareness aligned with practical healthcare needs.',
+            'Updates help practitioners remain informed, more confident, and professionally prepared in day-to-day work.',
+            'This benefit is especially useful for those who want to remain connected with evolving medical awareness without losing focus on practical patient care.',
+        ],
+        'closing' => 'This benefit helps IRME members remain informed, updated, and professionally stronger in their practice.',
+    ],
+    [
+        'icon' => 'fa fa-shield-alt',
+        'title' => 'Legal Awareness & Practice Safety Guidance',
+        'summary' => 'Get practical legal awareness and safety guidance to reduce risks and handle medical practice more responsibly.',
+        'points' => [
+            'Medical practice requires awareness of legal boundaries, compliance sensitivity, and ethical responsibilities.',
+            'IRME membership helps members better understand safe practice expectations in different working conditions.',
+            'Members receive guidance to reduce avoidable legal complications arising from misunderstanding, overreach, or procedural issues.',
+            'This support is useful in handling day-to-day practical concerns, local authority pressure, notices, or confusion about professional scope.',
+            'The focus is on promoting safer, more responsible, and better-informed practice.',
+        ],
+        'closing' => 'This benefit supports members in serving patients with greater confidence, caution, and legal awareness.',
+    ],
+    [
+        'icon' => 'fa fa-certificate',
+        'title' => 'Digital Membership Certificate (Valid for 1 Year)',
+        'summary' => 'Receive a professional digital membership certificate that strengthens your credibility and reflects your association with IRME.',
+        'points' => [
+            'Every approved member receives a digitally generated membership certificate.',
+            'The certificate is valid for one year from the date of membership activation.',
+            'It can be downloaded, stored, and used as a professional identity document connected with IRME membership.',
+            'The certificate supports professional presentation and can be displayed at clinic, center, or workplace where appropriate.',
+            'It also reflects the member’s formal connection with IRME and commitment to responsible healthcare practice.',
+        ],
+        'closing' => 'A valid digital certificate adds professional value, identity, and visible trust to your membership.',
+    ],
+    [
+        'icon' => 'fa fa-user-md',
+        'title' => 'Practical Support in Daily Medical Practice',
+        'summary' => 'Receive practical guidance for real-life medical and clinic-level challenges faced during routine practice.',
+        'points' => [
+            'IRME membership is not only about registration or certification; it is also about ongoing practical support.',
+            'Members can benefit from guidance related to common practice challenges, patient handling, and responsible care approaches.',
+            'Support may include basic treatment understanding, practical suggestions, and awareness useful in day-to-day healthcare work.',
+            'Members may also receive helpful direction for improving patient trust, basic clinic management, and professional discipline.',
+            'This makes the membership meaningful in real working life, not just on paper.',
+        ],
+        'closing' => 'This benefit helps members improve patient handling, professional conduct, and practical working confidence.',
+    ],
+    [
+        'icon' => 'fa fa-bullhorn',
+        'title' => 'Regular Bulletins & Important Alerts',
+        'summary' => 'Receive important bulletins, notices, announcements, and updates directly from IRME.',
+        'points' => [
+            'Members receive regular communications containing important updates and alerts.',
+            'Bulletins may include healthcare awareness updates, regulatory developments, practical notices, and professional announcements.',
+            'Important member-specific communications can be shared through official channels such as email and related communication systems.',
+            'These updates help members avoid missing useful or time-sensitive information.',
+            'Regular alerts strengthen continuity between IRME and its members.',
+        ],
+        'closing' => 'This benefit keeps members connected to timely information, institutional communication, and important developments.',
+    ],
+    [
+        'icon' => 'fa fa-globe',
+        'title' => 'All India Professional Recognition',
+        'summary' => 'Be part of a wider professional identity connected with IRME’s all-India vision for rural medical education and healthcare awareness.',
+        'points' => [
+            'IRME works with an all-India perspective in the field of rural medical education and professional awareness.',
+            'Membership reflects association with a broader network and mission-driven identity.',
+            'It helps members feel connected to a larger professional movement focused on healthcare awareness and service.',
+            'The recognition value of membership supports professional identity beyond only local practice visibility.',
+            'This benefit is especially meaningful for those who value institutional association, national-level identity, and long-term professional belonging.',
+        ],
+        'closing' => 'This benefit gives members a broader identity and a stronger sense of professional connection across India.',
+    ],
+];
 
 $faqEntities = [
     [
@@ -115,6 +196,16 @@ $extraHeadTags = '<script type="application/ld+json">'
 include __DIR__ . '/include/head.php';
 include __DIR__ . '/include/header.php';
 ?>
+<style>
+.membership-benefits-section { background: linear-gradient(180deg, #f7f9fc 0%, #ffffff 100%); }
+.membership-benefit-card { border: 1px solid #dfe7f1; border-radius: 14px; box-shadow: 0 8px 22px rgba(15, 42, 74, 0.07); transition: transform .2s ease, box-shadow .2s ease; height: 100%; }
+.membership-benefit-card:hover { transform: translateY(-3px); box-shadow: 0 14px 28px rgba(15, 42, 74, 0.12); }
+.membership-benefit-icon { width: 52px; height: 52px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 1.35rem; color: #fff; background: #1f4c7a; margin-bottom: 10px; }
+.membership-benefit-summary { color: #3a4a5d; font-size: .95rem; }
+.membership-benefit-points li { margin-bottom: .45rem; color: #4b5d72; font-size: .92rem; }
+.membership-benefit-closing { border-top: 1px dashed #cfd9e6; margin-top: .85rem; padding-top: .75rem; color: #1f4c7a; font-weight: 600; font-size: .92rem; }
+.membership-benefits-cta { border: 1px solid #c8d7ea; border-radius: 14px; background: #eef5ff; }
+</style>
 
 <section class="gov-page-hero" aria-label="Council membership">
   <div class="container">
@@ -206,20 +297,35 @@ include __DIR__ . '/include/header.php';
   </div>
 </section>
 
-<section class="gov-section py-5 bg-light" id="benefits">
+<section class="gov-section py-5 membership-benefits-section" id="benefits">
   <div class="container">
-    <h2 class="h3 mb-3">Membership benefits</h2>
-    <p class="text-muted">Benefits are practical and informational — they support your professional journey without making statutory or legal guarantees.</p>
-    <ul class="text-muted">
-      <li><strong>Digital membership certificate</strong> for the active term (where issued).</li>
-      <li><strong>Unique membership number</strong> for your record and verification.</li>
-      <li><strong>One-year membership validity</strong> from the valid-from date on your certificate/record.</li>
-      <li><strong>Yearly renewal</strong> option while the programme is offered.</li>
-      <li><strong>Informational updates</strong> for members — bulletins, council notices, and useful communication.</li>
-      <li><strong>Practice-awareness and educational orientation</strong> — general guidance on day-to-day awareness, medicine/salt reference updates where appropriate, and seasonal health topics (informational only).</li>
-      <li>News about <strong>upcoming educational or telemedicine-related initiatives</strong> where IRME shares such updates with members.</li>
-      <li><strong>Continued educational / professional support orientation</strong> through IRME’s member channels, within the scope described at signup.</li>
-    </ul>
+    <h2 class="h3 mb-3">Benefits of IRME Membership</h2>
+    <p class="text-muted mb-4">IRME membership is designed to provide continuous professional support, guidance, recognition, and important updates for healthcare practitioners associated with rural medical education and primary healthcare practice. Every member receives practical, legal, educational, and professional value throughout the membership period.</p>
+    <div class="row g-4">
+      <?php foreach ($membershipBenefits as $benefit): ?>
+        <div class="col-12 col-md-6 col-lg-4">
+          <article class="membership-benefit-card p-4">
+            <div class="membership-benefit-icon">
+              <i class="<?= htmlspecialchars($benefit['icon']) ?>" aria-hidden="true"></i>
+            </div>
+            <h3 class="h5 mb-2"><?= htmlspecialchars($benefit['title']) ?></h3>
+            <p class="membership-benefit-summary mb-3"><?= htmlspecialchars($benefit['summary']) ?></p>
+            <ul class="membership-benefit-points ps-3 mb-0">
+              <?php foreach ($benefit['points'] as $point): ?>
+                <li><?= htmlspecialchars($point) ?></li>
+              <?php endforeach; ?>
+            </ul>
+            <p class="membership-benefit-closing mb-0"><?= htmlspecialchars($benefit['closing']) ?></p>
+          </article>
+        </div>
+      <?php endforeach; ?>
+    </div>
+    <div class="membership-benefits-cta mt-4 p-4 p-md-5">
+      <h3 class="h4 mb-2">Join IRME Membership Today</h3>
+      <p class="text-muted mb-3">Get your one-year digital membership, continuous professional support, important updates, and practical guidance from IRME. Members who purchase the CMS ED book may also avail special membership fee benefits as per current offer.</p>
+      <a class="btn btn-primary me-2 mb-2" href="<?= htmlspecialchars($BASE_URL . '/membership/apply.php', ENT_QUOTES, 'UTF-8') ?>">Apply for Membership</a>
+      <a class="btn btn-outline-primary mb-2" href="<?= htmlspecialchars($BASE_URL . '/shop/', ENT_QUOTES, 'UTF-8') ?>">Buy CMS ED Book</a>
+    </div>
   </div>
 </section>
 
@@ -233,7 +339,7 @@ include __DIR__ . '/include/header.php';
 <section class="gov-section py-5 bg-light" id="renewal">
   <div class="container">
     <h2 class="h3 mb-3">Renewal process</h2>
-    <p class="text-muted">Members can <strong>renew yearly</strong> through the online renewal flow linked from member communications and the application system. Early renewal windows and renewal fees are shown on the renewal page at the time of payment. Keeping your email and membership number up to date helps you receive reminders and updates.</p>
+    <p class="text-muted">Members can <strong>renew yearly</strong> through the online renewal flow linked from member communications and the application system. Current renewal fee is <strong>₹<?= $feeRenewal ?></strong> (subject to updates shown on the renewal page at payment time). Keeping your email and membership number up to date helps you receive reminders and updates.</p>
   </div>
 </section>
 

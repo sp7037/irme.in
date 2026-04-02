@@ -103,11 +103,10 @@ include dirname(__DIR__) . '/include/header.php';
         Your fee is determined automatically: verified CMS ED book buyers pay a reduced annual fee; others pay the standard fee.
         Membership supports association, updates, and records — it is not a substitute for statutory qualification, licensure, or specialist supervision.
       </p>
-
-      <?php
-      $sectionHeading = 'What your membership includes';
-      include __DIR__ . '/partials/benefits_section.php';
-      ?>
+      <div class="alert alert-info small">
+        Learn more about the <strong>6 key benefits of membership</strong>:
+        <a href="<?= htmlspecialchars($BASE_URL . '/membership.php#benefits', ENT_QUOTES, 'UTF-8') ?>">View membership benefits</a>
+      </div>
 
       <?php if ($errMsg): ?>
         <div class="alert alert-warning"><?= htmlspecialchars($errMsg) ?></div>
@@ -215,12 +214,11 @@ include dirname(__DIR__) . '/include/header.php';
         <div class="form-group" id="couponWrap" style="display:none;">
           <label for="coupon_code">Coupon code</label>
           <input type="text" class="form-control" id="coupon_code" name="coupon_code" maxlength="40" placeholder="Enter coupon code">
+          <div id="couponInputStatus" class="small mt-1" style="display:none;"></div>
           <small class="form-text text-muted">Flat coupon discount applies only on regular fee. It never applies when Book buyer discounted fee is used.</small>
         </div>
         <div class="alert alert-light border small" id="feePreviewBox">
           <div><strong>Regular membership fee:</strong> ₹<span id="regularFeeDisplay"><?= htmlspecialchars(number_format((float) $regularFee, 2)) ?></span></div>
-          <div><strong>Book buyer discounted fee:</strong> ₹<span id="bookFeeDisplay"><?= htmlspecialchars(number_format((float) $bookFee, 2)) ?></span></div>
-          <div id="couponPreviewLine" class="text-success" style="display:none;"></div>
           <div class="mt-1"><strong>Estimated payable now:</strong> ₹<span id="payableFeeDisplay"><?= htmlspecialchars(number_format((float) $regularFee, 2)) ?></span></div>
           <div id="feeReasonLine" class="text-muted"></div>
         </div>
@@ -285,7 +283,7 @@ include dirname(__DIR__) . '/include/header.php';
     var bookRefWrap = document.getElementById('bookRefWrap');
     var couponWrap = document.getElementById('couponWrap');
     var payableFeeDisplay = document.getElementById('payableFeeDisplay');
-    var couponPreviewLine = document.getElementById('couponPreviewLine');
+    var couponInputStatus = document.getElementById('couponInputStatus');
     var feeReasonLine = document.getElementById('feeReasonLine');
 
     function fmtInr(v) {
@@ -298,6 +296,7 @@ include dirname(__DIR__) . '/include/header.php';
         var payable = regularFee;
         var reason = 'Regular fee applies until a valid paid book order is matched.';
         var couponMsg = '';
+        var couponOk = false;
 
         if (hasBookRef) {
             payable = bookFee;
@@ -309,14 +308,21 @@ include dirname(__DIR__) . '/include/header.php';
             var disc = Math.min(activeCouponDiscount, regularFee);
             payable = Math.max(0, regularFee - disc);
             couponMsg = 'Coupon ' + activeCouponCode + ' applied: -₹' + fmtInr(disc) + ' on regular fee.';
+            couponOk = true;
         } else if (couponTyped !== '') {
             couponMsg = 'Coupon not valid/active. Regular fee shown.';
         }
 
         if (payableFeeDisplay) payableFeeDisplay.textContent = fmtInr(payable);
-        if (couponPreviewLine) {
-            couponPreviewLine.style.display = couponMsg ? 'block' : 'none';
-            couponPreviewLine.textContent = couponMsg;
+        if (couponInputStatus) {
+            var showStatus = !!(hasCouponCheck && hasCouponCheck.checked && couponTyped !== '');
+            couponInputStatus.style.display = showStatus ? 'block' : 'none';
+            if (showStatus) {
+                couponInputStatus.className = 'small mt-1 ' + (couponOk ? 'text-success' : 'text-danger');
+                couponInputStatus.textContent = (couponOk ? '✓ ' : '✗ ') + couponMsg;
+            } else {
+                couponInputStatus.textContent = '';
+            }
         }
         if (feeReasonLine) feeReasonLine.textContent = reason;
     }
