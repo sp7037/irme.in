@@ -1,21 +1,14 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Advanced Telemedicine Section</title>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
+<?php
+require_once __DIR__ . '/irme_icons.php';
+?>
+<div class="irme-telemedicine-root">
+<style>
+        .irme-telemedicine-root * {
             box-sizing: border-box;
         }
 
-        body {
+        .irme-telemedicine-root {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: #f8f9fa;
-            padding: 2rem 0;
         }
 
         /* Main Section - Optimized Horizontal Layout */
@@ -438,15 +431,27 @@
 
         /* Reduce motion for accessibility */
         @media (prefers-reduced-motion: reduce) {
-            * {
+            .irme-telemedicine-root * {
                 animation-duration: 0.01ms !important;
                 animation-iteration-count: 1 !important;
                 transition-duration: 0.01ms !important;
             }
         }
+
+        .telemedicine-title .tm-title-ico {
+            width: 1.15em;
+            height: 1.15em;
+            vertical-align: -0.18em;
+            margin-right: 0.45rem;
+            display: inline-block;
+        }
+
+        .feature-icon.irme-inline-svg {
+            width: 1.35em;
+            height: 1.35em;
+            flex-shrink: 0;
+        }
     </style>
-</head>
-<body>
     <div class="container" style="max-width: 1400px; margin: 0 auto; padding: 0 1rem;">
         <section id="telemedicine-section">
             <!-- Animated Background -->
@@ -475,7 +480,7 @@
                     <!-- Header Section -->
                     <div class="telemedicine-header">
                         <h1 class="telemedicine-title">
-                            <i class="fas fa-laptop-medical"></i>
+                            <?= irme_tm_laptop_title() ?>
                             Telemedicine Program
                         </h1>
                         <p class="telemedicine-subtitle">
@@ -488,7 +493,7 @@
                         <!-- Program Highlights -->
                         <div class="feature-card">
                             <h3 class="feature-title">
-                                <i class="fas fa-video feature-icon"></i>
+                                <?= irme_tm_video() ?>
                                 Program Highlights
                             </h3>
                             <ul class="feature-list">
@@ -502,7 +507,7 @@
                         <!-- Provider Benefits -->
                         <div class="feature-card">
                             <h3 class="feature-title">
-                                <i class="fas fa-user-md feature-icon"></i>
+                                <?= irme_tm_user_doctor() ?>
                                 Provider Benefits
                             </h3>
                             <ul class="feature-list">
@@ -516,7 +521,7 @@
                         <!-- Technology Features -->
                         <div class="feature-card">
                             <h3 class="feature-title">
-                                <i class="fas fa-mobile-alt feature-icon"></i>
+                                <?= irme_tm_mobile() ?>
                                 Technology
                             </h3>
                             <ul class="feature-list">
@@ -530,7 +535,7 @@
                         <!-- Training & Support -->
                         <div class="feature-card">
                             <h3 class="feature-title">
-                                <i class="fas fa-graduation-cap feature-icon"></i>
+                                <?= irme_tm_graduation() ?>
                                 Training & Support
                             </h3>
                             <ul class="feature-list">
@@ -567,11 +572,11 @@
                         <!-- Call-to-Action Buttons -->
                         <div class="cta-buttons">
                             <a href="#" class="btn-telemedicine">
-                                <i class="fas fa-arrow-right"></i>
+                                <?= irme_tm_arrow_right() ?>
                                 Learn More
                             </a>
                             <a href="#" class="btn-telemedicine btn-outline">
-                                <i class="fas fa-list"></i>
+                                <?= irme_tm_list() ?>
                                 All Courses
                             </a>
                         </div>
@@ -582,221 +587,78 @@
     </div>
 
     <script>
-        // Highly optimized telemedicine section with performance focus
-        (function() {
+        /* Telemedicine: scoped stats animation only — no global scroll listeners (perf).
+           Deferred via requestIdleCallback after DOM ready. */
+        (function () {
             'use strict';
-            
-            // Performance optimizations
-            const THROTTLE_DELAY = 16; // 60fps
-            let animationFrameId;
-            let isScrolling = false;
-            
-            // Intersection Observer for animations
-            const observerOptions = {
-                threshold: [0.1, 0.3, 0.5],
-                rootMargin: '50px 0px'
-            };
-            
-            // Initialize telemedicine section
-            function initTelemedicineSection() {
-                // Feature cards animation observer
-                const featureObserver = new IntersectionObserver((entries) => {
-                    entries.forEach((entry, index) => {
-                        if (entry.isIntersecting) {
-                            // Stagger animation for better visual effect
-                            setTimeout(() => {
-                                entry.target.style.opacity = '1';
-                                entry.target.style.transform = 'translateY(0)';
-                            }, index * 150);
-                            featureObserver.unobserve(entry.target);
-                        }
-                    });
-                }, observerOptions);
-                
-                // Stats animation observer
-                const statsObserver = new IntersectionObserver((entries) => {
-                    entries.forEach(entry => {
-                        if (entry.isIntersecting) {
-                            animateStats(entry.target);
-                            statsObserver.unobserve(entry.target);
-                        }
-                    });
-                }, observerOptions);
-                
-                // Initialize feature cards
-                const featureCards = document.querySelectorAll('.feature-card');
-                featureCards.forEach(card => {
-                    card.style.opacity = '0';
-                    card.style.transform = 'translateY(30px)';
-                    card.style.transition = 'all 0.8s cubic-bezier(0.4, 0, 0.2, 1)';
-                    featureObserver.observe(card);
-                });
-                
-                // Initialize stats animation
-                const statsItems = document.querySelectorAll('.stat-item');
-                statsItems.forEach(item => {
-                    statsObserver.observe(item);
-                });
-                
-                // Enhanced button interactions
-                initButtonInteractions();
-                
-                // Parallax effect for tech icons (throttled)
-                initParallaxEffect();
-                
-                // Enhanced hover effects
-                initHoverEffects();
-            }
-            
-            // Animate statistics numbers
-            function animateStats(statItem) {
-                const numberElement = statItem.querySelector('.stat-number');
-                const finalValue = numberElement.textContent;
-                const isNumeric = /^\d+/.test(finalValue);
-                
-                if (isNumeric) {
-                    const targetNumber = parseInt(finalValue);
-                    let currentNumber = 0;
-                    const increment = targetNumber / 50;
-                    const suffix = finalValue.replace(/^\d+/, '');
-                    
-                    const timer = setInterval(() => {
-                        currentNumber += increment;
-                        if (currentNumber >= targetNumber) {
-                            numberElement.textContent = targetNumber + suffix;
-                            clearInterval(timer);
-                        } else {
-                            numberElement.textContent = Math.floor(currentNumber) + suffix;
-                        }
-                    }, 30);
+
+            function animateStatNumber(el) {
+                var raw = (el.textContent || '').trim();
+                var mPlus = raw.match(/^(\d+)\+$/);
+                if (mPlus) {
+                    runCount(el, parseInt(mPlus[1], 10), '+', 45);
+                    return;
                 }
+                var mPct = raw.match(/^(\d+)%$/);
+                if (mPct) {
+                    runCount(el, parseInt(mPct[1], 10), '%', 40);
+                    return;
+                }
+                /* Skip labels like "24/7" — avoids bad parseInt / layout churn */
             }
-            
-            // Enhanced button interactions
-            function initButtonInteractions() {
-                const buttons = document.querySelectorAll('.btn-telemedicine');
-                
-                buttons.forEach(button => {
-                    button.addEventListener('click', function(e) {
-                        // Create ripple effect
-                        const ripple = document.createElement('span');
-                        const rect = this.getBoundingClientRect();
-                        const size = Math.max(rect.width, rect.height);
-                        const x = e.clientX - rect.left - size / 2;
-                        const y = e.clientY - rect.top - size / 2;
-                        
-                        ripple.style.cssText = `
-                            position: absolute;
-                            width: ${size}px;
-                            height: ${size}px;
-                            left: ${x}px;
-                            top: ${y}px;
-                            border-radius: 50%;
-                            background: rgba(255,255,255,0.3);
-                            transform: scale(0);
-                            animation: ripple 0.6s linear;
-                            pointer-events: none;
-                            z-index: 1;
-                        `;
-                        
-                        this.style.position = 'relative';
-                        this.style.overflow = 'hidden';
-                        this.appendChild(ripple);
-                        
-                        setTimeout(() => ripple.remove(), 600);
-                    });
-                });
-            }
-            
-            // Optimized parallax effect
-            function initParallaxEffect() {
-                const techIcons = document.querySelectorAll('.tech-icon');
-                const section = document.getElementById('telemedicine-section');
-                
-                function handleScroll() {
-                    if (!isScrolling) {
-                        isScrolling = true;
-                        
-                        animationFrameId = requestAnimationFrame(() => {
-                            const scrolled = window.pageYOffset;
-                            const sectionTop = section.offsetTop;
-                            const sectionHeight = section.offsetHeight;
-                            const windowHeight = window.innerHeight;
-                            
-                            // Check if section is in viewport
-                            if (scrolled + windowHeight > sectionTop && scrolled < sectionTop + sectionHeight) {
-                                const parallaxSpeed = (scrolled - sectionTop) * 0.05;
-                                
-                                techIcons.forEach((icon, index) => {
-                                    const speed = (index + 1) * 0.01;
-                                    const rotation = parallaxSpeed * 0.05;
-                                    icon.style.transform = `translateY(${parallaxSpeed * speed}px) rotate(${rotation}deg)`;
-                                });
-                            }
-                            
-                            isScrolling = false;
-                        });
+
+            function runCount(el, target, suffix, steps) {
+                var n = 0;
+                var step = 0;
+                var id = window.setInterval(function () {
+                    step += 1;
+                    n = Math.round((target * step) / steps);
+                    if (step >= steps) {
+                        el.textContent = String(target) + suffix;
+                        window.clearInterval(id);
+                    } else {
+                        el.textContent = String(n) + suffix;
                     }
-                }
-                
-                // Throttled scroll listener
-                let scrollTimer;
-                window.addEventListener('scroll', () => {
-                    if (!scrollTimer) {
-                        scrollTimer = setTimeout(() => {
-                            handleScroll();
-                            scrollTimer = null;
-                        }, THROTTLE_DELAY);
-                    }
-                }, { passive: true });
+                }, 22);
             }
-            
-            // Enhanced hover effects
-            function initHoverEffects() {
-                const featureCards = document.querySelectorAll('.feature-card');
-                
-                featureCards.forEach(card => {
-                    card.addEventListener('mouseenter', function() {
-                        this.style.background = 'rgba(255,255,255,0.95)';
-                        this.style.transform = 'translateY(-5px) scale(1.02)';
+
+            function boot() {
+                var root = document.getElementById('telemedicine-section');
+                if (!root || !('IntersectionObserver' in window)) {
+                    return;
+                }
+                var stats = root.querySelectorAll('.stat-item');
+                if (!stats.length) {
+                    return;
+                }
+                var io = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (entry) {
+                        if (!entry.isIntersecting) return;
+                        io.unobserve(entry.target);
+                        var numEl = entry.target.querySelector('.stat-number');
+                        if (numEl) {
+                            animateStatNumber(numEl);
+                        }
                     });
-                    
-                    card.addEventListener('mouseleave', function() {
-                        this.style.background = 'rgba(255,255,255,0.8)';
-                        this.style.transform = 'translateY(0) scale(1)';
-                    });
+                }, { root: null, rootMargin: '100px 0px 40px 0px', threshold: 0.12 });
+                stats.forEach(function (node) {
+                    io.observe(node);
                 });
             }
-            
-            // Cleanup function
-            function cleanup() {
-                if (animationFrameId) {
-                    cancelAnimationFrame(animationFrameId);
+
+            function schedule() {
+                if (typeof requestIdleCallback === 'function') {
+                    requestIdleCallback(boot, { timeout: 2800 });
+                } else {
+                    setTimeout(boot, 1);
                 }
             }
-            
-            // Initialize when DOM is ready
+
             if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', initTelemedicineSection);
+                document.addEventListener('DOMContentLoaded', schedule, { once: true });
             } else {
-                initTelemedicineSection();
+                schedule();
             }
-            
-            // Cleanup on page unload
-            window.addEventListener('beforeunload', cleanup);
-            
-            // CSS animations
-            const style = document.createElement('style');
-            style.textContent = `
-                @keyframes ripple {
-                    to {
-                        transform: scale(4);
-                        opacity: 0;
-                    }
-                }
-            `;
-            document.head.appendChild(style);
         })();
     </script>
-</body>
-</html>
+</div>

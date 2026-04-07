@@ -51,7 +51,13 @@
                 </div> <!-- about cont -->
                 <div class="col-lg-7">
                     <div class="about-image mt-50">
-                        <img src="images/about/about-4.png" alt="About" width="600" height="400" loading="lazy">
+                        <img src="images/about/about-4.webp"
+                             srcset="images/about/about-4-small.webp 400w, images/about/about-4.webp 670w"
+                             sizes="(max-width: 600px) 400px, 670px"
+                             alt="About"
+                             width="670"
+                             height="450"
+                             loading="lazy">
                     </div>  <!-- about imag -->
                 </div> 
             </div> <!-- row -->
@@ -136,32 +142,32 @@
             <div class="row patnar-slied">
                 <div class="col-lg-12">
                     <div class="singel-patnar text-center mt-40">
-                        <img src="images/patnar-logo/p-1.png" alt="Logo" width="120" height="80" loading="lazy">
+                        <img src="images/patnar-logo/p-1.webp" alt="Logo" width="178" height="178" loading="lazy">
                     </div>
                 </div>
                 <div class="col-lg-12">
                     <div class="singel-patnar text-center mt-40">
-                        <img src="images/patnar-logo/p-2.png" alt="Logo" width="120" height="80" loading="lazy">
+                        <img src="images/patnar-logo/p-2.webp" alt="Logo" width="178" height="178" loading="lazy">
                     </div>
                 </div>
                 <div class="col-lg-12">
                     <div class="singel-patnar text-center mt-40">
-                        <img src="images/patnar-logo/p-3.png" alt="Logo" width="120" height="80" loading="lazy">
+                        <img src="images/patnar-logo/p-3.webp" alt="Logo" width="178" height="178" loading="lazy">
                     </div>
                 </div>
                 <div class="col-lg-12">
                     <div class="singel-patnar text-center mt-40">
-                        <img src="images/patnar-logo/p-4.png" alt="Logo" width="120" height="80" loading="lazy">
+                        <img src="images/patnar-logo/p-4.webp" alt="Logo" width="178" height="178" loading="lazy">
                     </div>
                 </div>
                 <div class="col-lg-12">
                     <div class="singel-patnar text-center mt-40">
-                        <img src="images/patnar-logo/p-2.png" alt="Logo" width="120" height="80" loading="lazy">
+                        <img src="images/patnar-logo/p-2.webp" alt="Logo" width="178" height="178" loading="lazy">
                     </div>
                 </div>
                 <div class="col-lg-12">
                     <div class="singel-patnar text-center mt-40">
-                        <img src="images/patnar-logo/p-3.png" alt="Logo" width="120" height="80" loading="lazy">
+                        <img src="images/patnar-logo/p-3.webp" alt="Logo" width="178" height="178" loading="lazy">
                     </div>
                 </div>
             </div> <!-- row -->

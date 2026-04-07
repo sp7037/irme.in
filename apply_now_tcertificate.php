@@ -35,7 +35,8 @@ include('include/header.php');
     <div class="d-flex align-items-center justify-content-between flex-wrap mb-4 p-3"
          style="background:#0b3d91;border-radius:10px;">
       <div class="d-flex align-items-center gap-3">
-        <img src="images/logos/IRME_Telemedicine_Logo.png" alt="IRME Telemedicine Logo"
+        <img src="images/logos/IRME_Telemedicine_Logo.webp" alt="IRME Telemedicine Logo"
+             width="200" height="124"
              style="height:56px;width:auto;background:#fff;padding:6px;border-radius:8px;">
         <div class="text-white">
           <h1 class="h4 mb-1">Certificate in Telemedicine Assistant</h1>

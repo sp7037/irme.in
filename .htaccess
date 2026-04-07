@@ -73,6 +73,7 @@ FileETag None
     RewriteRule ^sitemap-courses\.xml$ sitemap_courses.php [L,QSA,NC]
     RewriteRule ^sitemap-states\.xml$ sitemap_states.php [L,QSA,NC]
     RewriteRule ^sitemap-course-states\.xml$ sitemap_course_states.php [L,QSA,NC]
+    RewriteRule ^sitemap-course-cities\.xml$ sitemap_course_cities.php [L,QSA,NC]
 
     # Keep existing physical files/directories untouched
     RewriteCond %{REQUEST_FILENAME} -f [OR]

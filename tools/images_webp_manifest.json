@@ -1,0 +1,666 @@
+{
+  "Dr.S.S.with_Hon_Athawle.webp": {
+    "width": 800,
+    "height": 533,
+    "kind": "content",
+    "srcset": true,
+    "small_width": 400,
+    "small_height": 267
+  },
+  "IRME_LOGO.webp": {
+    "width": 200,
+    "height": 207,
+    "kind": "logo",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "IRME_New_Logo.webp": {
+    "width": 200,
+    "height": 200,
+    "kind": "logo",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "Logohd.webp": {
+    "width": 800,
+    "height": 720,
+    "kind": "content",
+    "srcset": true,
+    "small_width": 400,
+    "small_height": 360
+  },
+  "Teach_Smart Inspire_forever_Inspire_Method_1.0.webp": {
+    "width": 800,
+    "height": 1200,
+    "kind": "content",
+    "srcset": true,
+    "small_width": 400,
+    "small_height": 600
+  },
+  "bg-1.webp": {
+    "width": 800,
+    "height": 332,
+    "kind": "content",
+    "srcset": true,
+    "small_width": 400,
+    "small_height": 166
+  },
+  "favicon.webp": {
+    "width": 32,
+    "height": 32,
+    "kind": "logo",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "logo.webp": {
+    "width": 200,
+    "height": 54,
+    "kind": "logo",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "logo-2.webp": {
+    "width": 179,
+    "height": 49,
+    "kind": "logo",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "tarbiyat-logo.webp": {
+    "width": 131,
+    "height": 141,
+    "kind": "logo",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "who-logo.webp": {
+    "width": 200,
+    "height": 176,
+    "kind": "logo",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "about/BAMS.webp": {
+    "width": 800,
+    "height": 464,
+    "kind": "content",
+    "srcset": true,
+    "small_width": 400,
+    "small_height": 232
+  },
+  "about/Irme_Institute.webp": {
+    "width": 800,
+    "height": 517,
+    "kind": "content",
+    "srcset": true,
+    "small_width": 400,
+    "small_height": 258
+  },
+  "about/about-2.webp": {
+    "width": 670,
+    "height": 450,
+    "kind": "content",
+    "srcset": true,
+    "small_width": 400,
+    "small_height": 269
+  },
+  "about/about-3.webp": {
+    "width": 670,
+    "height": 450,
+    "kind": "content",
+    "srcset": true,
+    "small_width": 400,
+    "small_height": 269
+  },
+  "about/about-3.2.webp": {
+    "width": 670,
+    "height": 450,
+    "kind": "content",
+    "srcset": true,
+    "small_width": 400,
+    "small_height": 269
+  },
+  "about/about-3.3.webp": {
+    "width": 670,
+    "height": 450,
+    "kind": "content",
+    "srcset": true,
+    "small_width": 400,
+    "small_height": 269
+  },
+  "about/about-3.4.webp": {
+    "width": 670,
+    "height": 450,
+    "kind": "content",
+    "srcset": true,
+    "small_width": 400,
+    "small_height": 269
+  },
+  "about/about-4.webp": {
+    "width": 670,
+    "height": 450,
+    "kind": "content",
+    "srcset": true,
+    "small_width": 400,
+    "small_height": 269
+  },
+  "about/bg-1.webp": {
+    "width": 800,
+    "height": 633,
+    "kind": "content",
+    "srcset": true,
+    "small_width": 400,
+    "small_height": 316
+  },
+  "all-icon/book.webp": {
+    "width": 40,
+    "height": 41,
+    "kind": "content",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "all-icon/call.webp": {
+    "width": 16,
+    "height": 16,
+    "kind": "content",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "all-icon/ctg-1.webp": {
+    "width": 82,
+    "height": 82,
+    "kind": "content",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "all-icon/ctg-2.webp": {
+    "width": 77,
+    "height": 80,
+    "kind": "content",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "all-icon/ctg-3.webp": {
+    "width": 80,
+    "height": 81,
+    "kind": "content",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "all-icon/email.webp": {
+    "width": 25,
+    "height": 15,
+    "kind": "content",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "all-icon/expert.webp": {
+    "width": 40,
+    "height": 41,
+    "kind": "content",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "all-icon/f-1.webp": {
+    "width": 71,
+    "height": 89,
+    "kind": "content",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "all-icon/f-2.webp": {
+    "width": 71,
+    "height": 90,
+    "kind": "content",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "all-icon/f-3.webp": {
+    "width": 71,
+    "height": 61,
+    "kind": "content",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "all-icon/man.webp": {
+    "width": 41,
+    "height": 56,
+    "kind": "content",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "all-icon/map.webp": {
+    "width": 12,
+    "height": 18,
+    "kind": "content",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "all-icon/support.webp": {
+    "width": 37,
+    "height": 35,
+    "kind": "content",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "certificates/Certificate.webp": {
+    "width": 800,
+    "height": 571,
+    "kind": "content",
+    "srcset": true,
+    "small_width": 400,
+    "small_height": 286
+  },
+  "certificates/Council_registration.webp": {
+    "width": 528,
+    "height": 759,
+    "kind": "content",
+    "srcset": true,
+    "small_width": 400,
+    "small_height": 575
+  },
+  "certificates/Marksheet.webp": {
+    "width": 800,
+    "height": 1120,
+    "kind": "content",
+    "srcset": true,
+    "small_width": 400,
+    "small_height": 560
+  },
+  "course/BAMS.webp": {
+    "width": 370,
+    "height": 251,
+    "kind": "content",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "course/BEMS.webp": {
+    "width": 371,
+    "height": 251,
+    "kind": "content",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "course/BNYS.webp": {
+    "width": 371,
+    "height": 251,
+    "kind": "content",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "course/BPT.webp": {
+    "width": 368,
+    "height": 251,
+    "kind": "content",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "course/Cupping_Therapy.webp": {
+    "width": 370,
+    "height": 251,
+    "kind": "content",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "course/DNYS.webp": {
+    "width": 368,
+    "height": 251,
+    "kind": "content",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "course/EMT.webp": {
+    "width": 370,
+    "height": 251,
+    "kind": "content",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "course/First_Aid.webp": {
+    "width": 370,
+    "height": 251,
+    "kind": "content",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "hero/telemedicine-poster.webp": {
+    "width": 1200,
+    "height": 801,
+    "kind": "hero",
+    "srcset": true,
+    "small_width": 400,
+    "small_height": 267
+  },
+  "logos/Asian_International_University.webp": {
+    "width": 200,
+    "height": 180,
+    "kind": "logo",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "logos/IRME_Telemedicine_Logo.webp": {
+    "width": 200,
+    "height": 124,
+    "kind": "logo",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "logos/Inspire-methods-logo.webp": {
+    "width": 200,
+    "height": 200,
+    "kind": "logo",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "logos/Irme_Stamp.webp": {
+    "width": 153,
+    "height": 155,
+    "kind": "logo",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "logos/Subharti_University_Logo.webp": {
+    "width": 200,
+    "height": 200,
+    "kind": "logo",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "logos/Sunrise_University.webp": {
+    "width": 200,
+    "height": 201,
+    "kind": "logo",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "logos/Tarbiyat_Sociotech_Foundation.webp": {
+    "width": 200,
+    "height": 200,
+    "kind": "logo",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "logos/irma-logo.webp": {
+    "width": 200,
+    "height": 200,
+    "kind": "logo",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "logos/irmalogo.webp": {
+    "width": 200,
+    "height": 200,
+    "kind": "logo",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "logos/irme_back.webp": {
+    "width": 200,
+    "height": 288,
+    "kind": "logo",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "logos/logo.webp": {
+    "width": 109,
+    "height": 95,
+    "kind": "logo",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "logos/prepared.webp": {
+    "width": 70,
+    "height": 46,
+    "kind": "logo",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "logos/qr.webp": {
+    "width": 200,
+    "height": 200,
+    "kind": "logo",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "logos/ragistrar.webp": {
+    "width": 100,
+    "height": 59,
+    "kind": "logo",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "logos/sikkim_skill_university.webp": {
+    "width": 200,
+    "height": 200,
+    "kind": "logo",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "logos/who-logo.webp": {
+    "width": 200,
+    "height": 150,
+    "kind": "logo",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "patnar-logo/p-1.webp": {
+    "width": 178,
+    "height": 178,
+    "kind": "logo",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "patnar-logo/p-2.webp": {
+    "width": 178,
+    "height": 178,
+    "kind": "logo",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "patnar-logo/p-3.webp": {
+    "width": 178,
+    "height": 178,
+    "kind": "logo",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "patnar-logo/p-4.webp": {
+    "width": 178,
+    "height": 178,
+    "kind": "logo",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "bg-1-small.webp": {
+    "width": 400,
+    "height": 166,
+    "kind": "content",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "Dr.S.S.with_Hon_Athawle-small.webp": {
+    "width": 400,
+    "height": 267,
+    "kind": "content",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "Logohd-small.webp": {
+    "width": 400,
+    "height": 360,
+    "kind": "content",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "Teach_Smart Inspire_forever_Inspire_Method_1.0-small.webp": {
+    "width": 400,
+    "height": 600,
+    "kind": "content",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "about/about-2-small.webp": {
+    "width": 400,
+    "height": 269,
+    "kind": "content",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "about/about-3-small.webp": {
+    "width": 400,
+    "height": 269,
+    "kind": "content",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "about/about-3.2-small.webp": {
+    "width": 400,
+    "height": 269,
+    "kind": "content",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "about/about-3.3-small.webp": {
+    "width": 400,
+    "height": 269,
+    "kind": "content",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "about/about-3.4-small.webp": {
+    "width": 400,
+    "height": 269,
+    "kind": "content",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "about/about-4-small.webp": {
+    "width": 400,
+    "height": 269,
+    "kind": "content",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "about/BAMS-small.webp": {
+    "width": 400,
+    "height": 232,
+    "kind": "content",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "about/bg-1-small.webp": {
+    "width": 400,
+    "height": 316,
+    "kind": "content",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "about/Irme_Institute-small.webp": {
+    "width": 400,
+    "height": 258,
+    "kind": "content",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "certificates/Certificate-small.webp": {
+    "width": 400,
+    "height": 286,
+    "kind": "content",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "certificates/Council_registration-small.webp": {
+    "width": 400,
+    "height": 575,
+    "kind": "content",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "certificates/Marksheet-small.webp": {
+    "width": 400,
+    "height": 560,
+    "kind": "content",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "course/CMS_ED.webp": {
+    "width": 368,
+    "height": 251,
+    "kind": "content",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  },
+  "hero/telemedicine-poster-small.webp": {
+    "width": 400,
+    "height": 267,
+    "kind": "content",
+    "srcset": false,
+    "small_width": null,
+    "small_height": null
+  }
+}

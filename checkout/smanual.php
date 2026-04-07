@@ -25,7 +25,7 @@ $type=$_SESSION['type']==1?'Full':'Half';
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
     
     <!--====== Favicon Icon ======-->
-    <link rel="shortcut icon" href="images/favicon.png" type="image/png">
+    <link rel="icon" href="images/favicon.webp" type="image/webp">
 
     <!--====== Slick css ======-->
     <link rel="stylesheet" href="./css/slick.css">

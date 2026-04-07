@@ -11,7 +11,7 @@
 // ======= Editable Settings (Update these) =======
 $mbbsPageUrl     = "https://mbbs.irme.in/";         // Your MBBS microsite
 $applyUrl        = "https://www.irme.in/enquiry.php"; // Or your /apply page
-$whatsAppUrl     = "https://wa.me/917037444888";    // Update if needed
+$whatsAppUrl     = "https://wa.me/917037444888?text=I%20want%20admission%20guidance";    // Update if needed
 $contactEmail    = "info@irme.in";                  // Update if needed
 $phoneDisplay    = "+91 70374 44888";               // Update if needed
 
@@ -122,7 +122,7 @@ function e($v){ return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
 
             <div class="d-flex flex-wrap gap-2 mt-4">
               <a class="btn btn-success" href="<?= e($applyUrl) ?>">Get Free Counselling</a>
-              <a class="btn btn-outline-primary" href="<?= e($whatsAppUrl) ?>" target="_blank" rel="noopener">WhatsApp Now</a>
+              <a class="btn btn-outline-primary" href="<?= e($whatsAppUrl) ?>" onclick="trackWhatsAppClick('seo_page')" target="_blank" rel="noopener">WhatsApp Now</a>
               <a class="btn btn-outline-secondary" href="mailto:<?= e($contactEmail) ?>">Email: <?= e($contactEmail) ?></a>
             </div>
 
@@ -171,17 +171,15 @@ function e($v){ return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
               Shortlisting depends on: budget, intake month, medium, city safety, hostel options, and academic fit.
             </div>
 
-            <div class="row g-2">
+            <div class="mbbs-destinations-grid">
               <?php foreach ($countries as $c): ?>
-                <div class="col-12">
-                  <div class="p-3 rounded border bg-light">
-                    <div class="fw-semibold mb-1"><?= e($c["name"]) ?></div>
-                    <ul class="mb-0 small text-muted">
-                      <?php foreach ($c["points"] as $p): ?>
-                        <li><?= e($p) ?></li>
-                      <?php endforeach; ?>
-                    </ul>
-                  </div>
+                <div class="mbbs-destinations-item p-3 rounded border bg-light">
+                  <div class="fw-semibold mb-1"><?= e($c["name"]) ?></div>
+                  <ul class="mb-0 small text-muted mbbs-destinations-points">
+                    <?php foreach ($c["points"] as $p): ?>
+                      <li><?= e($p) ?></li>
+                    <?php endforeach; ?>
+                  </ul>
                 </div>
               <?php endforeach; ?>
             </div>
@@ -273,6 +271,32 @@ function e($v){ return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
     #mbbs-abroad .card { border-radius: 14px; }
     #mbbs-abroad .badge { margin-right: 6px; }
     #mbbs-abroad ul { padding-left: 18px; }
+    /* Popular destinations: 2-up grid in sidebar (avoids one long vertical strip + empty width) */
+    #mbbs-abroad .mbbs-destinations-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.65rem;
+      align-items: stretch;
+    }
+    @media (min-width: 420px) {
+      #mbbs-abroad .mbbs-destinations-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    #mbbs-abroad .mbbs-destinations-item {
+      min-width: 0;
+    }
+    #mbbs-abroad .mbbs-destinations-points {
+      padding-left: 1rem;
+      margin: 0;
+      line-height: 1.35;
+    }
+    #mbbs-abroad .mbbs-destinations-points li {
+      margin-bottom: 0.2rem;
+    }
+    #mbbs-abroad .mbbs-destinations-points li:last-child {
+      margin-bottom: 0;
+    }
   </style>
 
   <!-- FAQ Schema (SEO) -->

@@ -2,136 +2,139 @@
 ob_start();
 include_once("include/config.php");
 
-// Redirect if session is not valid
-if ($_SESSION['username'] == '') {
+if (empty($_SESSION['username'])) {
     header("location:index.php");
     exit;
 }
 
-$userid = $_SESSION['userid'];
-$encodedUrl = str_rot13($_SESSION['username']);
+$userid = (int) ($_SESSION['userid'] ?? 0);
 
-// Fetch student data
 $ac_query = mysqli_query($conn, "SELECT * FROM students WHERE id = $userid");
 $ac = mysqli_fetch_array($ac_query);
+if (!$ac) {
+    header("location:logout.php");
+    exit;
+}
 
-// Fetch center data
-$cen_query = mysqli_query($conn, "SELECT * FROM center WHERE id = " . $ac['centerid']);
+$cen_query = mysqli_query($conn, "SELECT * FROM center WHERE id = " . (int) $ac['centerid']);
 $cen = mysqli_fetch_array($cen_query);
 
-// Fetch course data
-$cou_query = mysqli_query($conn, "SELECT * FROM course WHERE id = " . $ac['courseid']);
+$cou_query = mysqli_query($conn, "SELECT * FROM course WHERE id = " . (int) $ac['courseid']);
 $cou = mysqli_fetch_array($cou_query);
+
+$hasPhoto = !empty($ac['photo']);
+$photoPath = $hasPhoto ? "../simg/header/" . $ac['photo'] : '';
 ?>
 
-<!-- Include Header -->
 <?php include('include/header.php'); ?>
-<!-- ID Card Section -->
-<div class="id-card-container d-flex justify-content-center mt-4">
-    <div class="id-card">
-        <div class="id-card-header text-center">
-            <img src="images/logo.png" alt="IRME Logo" width="400">
-            <h5 class="mt-5">ID Card</h5>
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap mb-3">
+        <h4 class="mb-2 text-primary">Student Identity Card</h4>
+        <div>
+            <a href="profile.php" class="btn btn-outline-primary btn-sm">Update Photo</a>
+            <?php if ($ac['status'] == '1' && $hasPhoto) { ?>
+                <button class="btn btn-primary btn-sm" onclick="window.print();">Print ID Card</button>
+            <?php } ?>
         </div>
-        <div class="id-card-details d-flex justify-content-between align-items-center">
-            <div>
-                <p><strong>Reg. No.:</strong> <?= $ac['username']; ?></p>
-                <p><strong>Name:</strong> <?= $ac['name']; ?></p>
-                <p><strong>DOB:</strong> <?= date('d-m-Y', strtotime($ac['age'])); ?></p>
-                <p><strong>Course:</strong> <?= $cou['coursename']; ?></p>
-                <p><strong>Center:</strong> <?= $cen['traningpartner']; ?></p>
-                <p><strong>Session:</strong> <?= $ac['session'] ? $ac['session'] : date('Y', strtotime($ac['created'])); ?></p>
-                <p class="status <?= $ac['status'] ? 'active' : 'inactive'; ?>">
-                    <strong>Status:</strong> <?= $ac['status'] ? 'Active' : 'Not Active'; ?>
-                </p>
-            </div>
-            <div class="photo-container">
-                <img src="../simg/header/<?= $ac['photo']; ?>" alt="Student Photo" class="student-photo">
-            </div>
+    </div>
+
+    <?php if (!$hasPhoto) { ?>
+        <div class="alert alert-warning">
+            <strong>Photo required:</strong> You must upload your profile photo before ID card download/print.
+            <a href="profile.php" class="btn btn-warning btn-sm ml-2">Upload Photo</a>
         </div>
-        <div class="id-card-footer text-right">
-            <img src="images/auth.jpeg" alt="Auth Seal & Sign" height="80">
-            <p>Auth Seal & Sign</p>
+    <?php } ?>
+
+    <div class="id-card-wrap">
+        <div class="id-card-modern">
+            <div class="id-card-head">
+                <img src="../images/logo.webp" alt="IRME Logo" class="id-logo" width="200" height="54">
+                <div>
+                    <h5 class="mb-1">INSTITUTE OF RURAL MEDICAL EDUCATION</h5>
+                    <small>Official Student Identity Card</small>
+                </div>
+            </div>
+            <div class="id-body">
+                <div class="id-details">
+                    <p><span>Reg. No.</span><strong><?= htmlspecialchars($ac['username']); ?></strong></p>
+                    <p><span>Name</span><strong><?= htmlspecialchars($ac['name']); ?></strong></p>
+                    <p><span>DOB</span><strong><?= !empty($ac['age']) ? htmlspecialchars(date('d-m-Y', strtotime($ac['age']))) : 'N/A'; ?></strong></p>
+                    <p><span>Course</span><strong><?= htmlspecialchars($cou['coursename'] ?? 'N/A'); ?></strong></p>
+                    <p><span>Center</span><strong><?= htmlspecialchars($cen['traningpartner'] ?? 'N/A'); ?></strong></p>
+                    <p><span>Session</span><strong><?= htmlspecialchars($ac['session'] ? $ac['session'] : date('Y', strtotime($ac['created']))); ?></strong></p>
+                    <p><span>Status</span><strong class="<?= $ac['status'] ? 'active' : 'inactive'; ?>"><?= $ac['status'] ? 'Active' : 'Not Active'; ?></strong></p>
+                </div>
+                <div class="id-photo">
+                    <?php if ($hasPhoto) { ?>
+                        <img src="<?= htmlspecialchars($photoPath); ?>" alt="Student Photo" class="student-photo">
+                    <?php } else { ?>
+                        <div class="photo-placeholder">
+                            <div class="ph-icon">👤</div>
+                            <div class="ph-text">Photo Missing</div>
+                            <a href="profile.php" class="ph-link">Upload Image</a>
+                        </div>
+                    <?php } ?>
+                </div>
+            </div>
+            <div class="id-foot">
+                <span>This card is valid only with active IRME enrollment status.</span>
+                <img src="images/auth.jpeg" alt="Auth Seal & Sign">
+            </div>
         </div>
     </div>
 </div>
 
-<!-- Print Button -->
-<?php if ($ac['status'] == '1') { ?>
-    <div class="text-center mt-4">
-        <button class="btn btn-primary" onclick="window.print();">Print</button>
-    </div>
-<?php } ?>
-<br><br><br>
-<!-- Include Footer -->
 <?php include('include/footer.php'); ?>
 
 <style>
-    .id-card-container {
+    .id-card-wrap { display: flex; justify-content: center; }
+    .id-card-modern {
+        width: 820px;
+        background: #fff;
+        border-radius: 14px;
+        border: 1px solid #dce4f2;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        overflow: hidden;
+    }
+    .id-card-head {
+        background: linear-gradient(90deg, #0f4ea7, #1e6dd8);
+        color: #fff;
+        padding: 16px 20px;
         display: flex;
-        justify-content: center;
-        margin-top: 20px;
-    }
-    .id-card {
-        position: relative;
-        border: 1px solid #1B6CD5;
-        width: 540px;
-        padding: 20px;
-        background-color: #fff;
-        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-    }
-    .id-card-header {
-        text-align: center;
-        margin-bottom: 20px;
-    }
-    .id-card-header img {
-        width: 400px;
-        height: auto;
-    }
-    .id-card-details {
-        display: flex;
-        justify-content: space-between;
         align-items: center;
-        position: relative;
+        gap: 14px;
     }
-.photo-container {
-    position: relative;
-    width: 180px; /* Increased width */
-    height: 240px; /* Increased height */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    border-radius: 5px;
-    background-color: #fff;
-}
-
-.student-photo {
-    width: 100%;
-    height: 100%;
-    object-fit: contain; /* Ensures full visibility without cropping */
-    border: 0px solid #ddd;
-    border-radius: 0px;
-    
-    transform: scale(1.3); /* Further enlarges the photo */
-}
-
-
-    .id-card-footer {
-        text-align: right;
-        margin-top: 20px;
+    .id-logo { height: 52px; width: auto; background: #fff; border-radius: 6px; padding: 4px; }
+    .id-body { display: flex; justify-content: space-between; gap: 20px; padding: 20px; }
+    .id-details { flex: 1; }
+    .id-details p { display: flex; justify-content: space-between; border-bottom: 1px dashed #d6deee; margin-bottom: 10px; padding-bottom: 6px; }
+    .id-details span { color: #3e4d66; font-weight: 600; }
+    .id-details strong { color: #0f2d57; font-weight: 700; text-align: right; max-width: 60%; }
+    .id-photo { width: 210px; min-height: 250px; border: 2px solid #d6deee; border-radius: 10px; overflow: hidden; background: #f8faff; }
+    .student-photo { width: 100%; height: 100%; object-fit: cover; }
+    .photo-placeholder { height: 100%; display: flex; align-items: center; justify-content: center; flex-direction: column; color: #5a6b86; }
+    .ph-icon { font-size: 44px; margin-bottom: 8px; }
+    .ph-text { font-size: 14px; margin-bottom: 6px; font-weight: 600; }
+    .ph-link { font-size: 13px; color: #0f4ea7; font-weight: 600; text-decoration: underline; }
+    .id-foot {
+        border-top: 1px solid #e7ecf7;
+        padding: 12px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: #4b5f80;
+        font-size: 12px;
     }
-    .id-card-footer img {
-        height: 80px;
-        width: auto;
+    .id-foot img { height: 48px; width: auto; }
+    .active { color: #067647; }
+    .inactive { color: #b42318; }
+    @media print {
+        .btn, nav, footer, .alert, .navbar { display: none !important; }
+        .id-card-modern { box-shadow: none; border: 1px solid #bbb; }
     }
-    .status {
-        font-weight: bold;
-    }
-    .status.active {
-        color: green;
-    }
-    .status.inactive {
-        color: red;
+    @media (max-width: 991px) {
+        .id-card-modern { width: 100%; }
+        .id-body { flex-direction: column; }
+        .id-photo { width: 100%; height: 280px; }
     }
 </style>

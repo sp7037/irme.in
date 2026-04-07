@@ -16,7 +16,7 @@ session_start();
     <title>Edubin - LMS Education HTML Template</title>
     
     <!--====== Favicon Icon ======-->
-    <link rel="shortcut icon" href="images/favicon.png" type="image/png">
+    <link rel="icon" href="images/favicon.webp" type="image/webp">
 
     <!--====== Slick css ======-->
     <link rel="stylesheet" href="css/slick.css">

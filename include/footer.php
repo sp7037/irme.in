@@ -1,5 +1,6 @@
 <?php
 // footer.php - Optimized Mobile-Responsive Footer Component
+require_once __DIR__ . '/irme_icons.php';
 if (!isset($BASE_URL)) {
     $host = $_SERVER['HTTP_HOST'] ?? '';
     $BASE_URL = (stripos($host, 'localhost') !== false || stripos($host, '127.0.0.1') !== false) ? '/irme.in' : '';
@@ -17,25 +18,25 @@ if (!isset($BASE_URL)) {
                         </div>
                         <ul>
                             <li><a href="https://www.mca.gov.in/" target="_blank" rel="noopener">
-                                <i class="fa fa-angle-right" aria-hidden="true"></i> Ministry of Corporate Affairs
+                                <?= irme_chevron_right() ?> Ministry of Corporate Affairs
                             </a></li>
                             <li><a href="https://www.who.int/" target="_blank" rel="noopener">
-                                <i class="fa fa-angle-right" aria-hidden="true"></i> World Health Organization (W.H.O.)
+                                <?= irme_chevron_right() ?> World Health Organization (W.H.O.)
                             </a></li>
                             <li><a href="https://www.ayush.gov.in/" target="_blank" rel="noopener">
-                                <i class="fa fa-angle-right" aria-hidden="true"></i> Ministry of AYUSH
+                                <?= irme_chevron_right() ?> Ministry of AYUSH
                             </a></li>
                             <li><a href="https://www.nhp.gov.in/" target="_blank" rel="noopener">
-                                <i class="fa fa-angle-right" aria-hidden="true"></i> National Health Portal of India
+                                <?= irme_chevron_right() ?> National Health Portal of India
                             </a></li>
                             <li><a href="https://www.irma.org.in/" target="_blank" rel="noopener">
-                                <i class="fa fa-angle-right" aria-hidden="true"></i> Institute of Rural Management (IRMA)
+                                <?= irme_chevron_right() ?> Institute of Rural Management (IRMA)
                             </a></li>
                             <li><a href="https://main.mohfw.gov.in/" target="_blank" rel="noopener">
-                                <i class="fa fa-angle-right" aria-hidden="true"></i> Ministry of Health and Family Welfare
+                                <?= irme_chevron_right() ?> Ministry of Health and Family Welfare
                             </a></li>
                             <li><a href="https://www.nmc.org.in/" target="_blank" rel="noopener">
-                                <i class="fa fa-angle-right" aria-hidden="true"></i> National Medical Commission (Former MCI)
+                                <?= irme_chevron_right() ?> National Medical Commission (Former MCI)
                             </a></li>
                         </ul>
                     </div>
@@ -48,15 +49,15 @@ if (!isset($BASE_URL)) {
                             <h6>Sitemap</h6>
                         </div>
                         <ul>
-                            <li><a href="<?= $BASE_URL ?>/index.php"><i class="fa fa-angle-right" aria-hidden="true"></i> Home</a></li>
-                            <li><a href="<?= $BASE_URL ?>/about.php"><i class="fa fa-angle-right" aria-hidden="true"></i> About Us</a></li>
-                            <li><a href="<?= $BASE_URL ?>/courses.php"><i class="fa fa-angle-right" aria-hidden="true"></i> Courses</a></li>
-                            <li><a href="<?= $BASE_URL ?>/news-and-gallery.php"><i class="fa fa-angle-right" aria-hidden="true"></i> News & Gallery</a></li>
-                            <li><a href="<?= $BASE_URL ?>/reviews.php"><i class="fa fa-angle-right" aria-hidden="true"></i> Reviews</a></li>
-                            <li><a href="<?= $BASE_URL ?>/enquiry.php"><i class="fa fa-angle-right" aria-hidden="true"></i> Apply Now</a></li>
-                            <li><a href="<?= $BASE_URL ?>/shop"><i class="fa fa-angle-right" aria-hidden="true"></i> Buy CMS ED Book</a></li>
-                            <li><a href="<?= $BASE_URL ?>/membership.php"><i class="fa fa-angle-right" aria-hidden="true"></i> Council membership</a></li>
-                            <li><a href="<?= $BASE_URL ?>/contact.php"><i class="fa fa-angle-right" aria-hidden="true"></i> Contact</a></li>
+                            <li><a href="<?= $BASE_URL ?>/index.php"><?= irme_chevron_right() ?> Home</a></li>
+                            <li><a href="<?= $BASE_URL ?>/about.php"><?= irme_chevron_right() ?> About Us</a></li>
+                            <li><a href="<?= $BASE_URL ?>/courses.php"><?= irme_chevron_right() ?> Courses</a></li>
+                            <li><a href="<?= $BASE_URL ?>/news-and-gallery.php"><?= irme_chevron_right() ?> News & Gallery</a></li>
+                            <li><a href="<?= $BASE_URL ?>/reviews.php"><?= irme_chevron_right() ?> Reviews</a></li>
+                            <li><a href="<?= $BASE_URL ?>/enquiry.php"><?= irme_chevron_right() ?> Apply Now</a></li>
+                            <li><a href="<?= $BASE_URL ?>/shop"><?= irme_chevron_right() ?> Buy CMS ED Book</a></li>
+                            <li><a href="<?= $BASE_URL ?>/membership.php"><?= irme_chevron_right() ?> Council membership</a></li>
+                            <li><a href="<?= $BASE_URL ?>/contact.php"><?= irme_chevron_right() ?> Contact</a></li>
                         </ul>
                     </div>
                 </div>
@@ -68,16 +69,16 @@ if (!isset($BASE_URL)) {
                             <h6>Our Courses</h6>
                         </div>
                         <ul class="course-links">
-                            <li><a href="<?= $BASE_URL ?>/cms_ed.php"><i class="fa fa-angle-right" aria-hidden="true"></i> CMS ED</a></li>
-                            <li><a href="<?= $BASE_URL ?>/dnys.php"><i class="fa fa-angle-right" aria-hidden="true"></i> DNYS</a></li>
-                            <li><a href="<?= $BASE_URL ?>/first-aid.php"><i class="fa fa-angle-right" aria-hidden="true"></i> First Aid</a></li>
-                            <li><a href="<?= $BASE_URL ?>/cupping_therapy.php"><i class="fa fa-angle-right" aria-hidden="true"></i> Cupping Therapy</a></li>
-                            <li><a href="<?= $BASE_URL ?>/bnys.php"><i class="fa fa-angle-right" aria-hidden="true"></i> BNYS</a></li>
-                            <li><a href="<?= $BASE_URL ?>/bpt.php"><i class="fa fa-angle-right" aria-hidden="true"></i> BPT</a></li>
-                            <li><a href="<?= $BASE_URL ?>/bems.php"><i class="fa fa-angle-right" aria-hidden="true"></i> BEMS</a></li>
-                            <li><a href="<?= $BASE_URL ?>/bams.php"><i class="fa fa-angle-right" aria-hidden="true"></i> BAMS</a></li>
-                            <li><a href="<?= $BASE_URL ?>/telemedicine.php"><i class="fa fa-angle-right" aria-hidden="true"></i> Telemedicine</a></li>
-                            <li><a href="<?= $BASE_URL ?>/shop"><i class="fa fa-angle-right" aria-hidden="true"></i> Buy CMS ED Book</a></li>
+                            <li><a href="<?= $BASE_URL ?>/cms_ed.php"><?= irme_chevron_right() ?> CMS ED</a></li>
+                            <li><a href="<?= $BASE_URL ?>/dnys.php"><?= irme_chevron_right() ?> DNYS</a></li>
+                            <li><a href="<?= $BASE_URL ?>/first-aid.php"><?= irme_chevron_right() ?> First Aid</a></li>
+                            <li><a href="<?= $BASE_URL ?>/cupping_therapy.php"><?= irme_chevron_right() ?> Cupping Therapy</a></li>
+                            <li><a href="<?= $BASE_URL ?>/bnys.php"><?= irme_chevron_right() ?> BNYS</a></li>
+                            <li><a href="<?= $BASE_URL ?>/bpt.php"><?= irme_chevron_right() ?> BPT</a></li>
+                            <li><a href="<?= $BASE_URL ?>/bems.php"><?= irme_chevron_right() ?> BEMS</a></li>
+                            <li><a href="<?= $BASE_URL ?>/bams.php"><?= irme_chevron_right() ?> BAMS</a></li>
+                            <li><a href="<?= $BASE_URL ?>/telemedicine.php"><?= irme_chevron_right() ?> Telemedicine</a></li>
+                            <li><a href="<?= $BASE_URL ?>/shop"><?= irme_chevron_right() ?> Buy CMS ED Book</a></li>
                         </ul>
                     </div>
                 </div>
@@ -89,11 +90,11 @@ if (!isset($BASE_URL)) {
                             <h6>Support</h6>
                         </div>
                         <ul>
-                            <li><a href="<?= $BASE_URL ?>/knowledgebase.php"><i class="fa fa-angle-right" aria-hidden="true"></i> Knowledge Base</a></li>
-                            <li><a href="<?= $BASE_URL ?>/verify_student.php"><i class="fa fa-angle-right" aria-hidden="true"></i> Verify Certificate</a></li>
-                            <li><a href="<?= $BASE_URL ?>/Privacy_Policy.html"><i class="fa fa-angle-right" aria-hidden="true"></i> Privacy Policy</a></li>
-                            <li><a href="<?= $BASE_URL ?>/terms_conditions.html"><i class="fa fa-angle-right" aria-hidden="true"></i> Terms & Conditions</a></li>
-                            <li><a href="<?= $BASE_URL ?>/refund_policy.html"><i class="fa fa-angle-right" aria-hidden="true"></i> Refund & Cancellation</a></li>
+                            <li><a href="<?= $BASE_URL ?>/knowledgebase.php"><?= irme_chevron_right() ?> Knowledge Base</a></li>
+                            <li><a href="<?= $BASE_URL ?>/verify_student.php"><?= irme_chevron_right() ?> Verify Certificate</a></li>
+                            <li><a href="<?= $BASE_URL ?>/Privacy_Policy.html"><?= irme_chevron_right() ?> Privacy Policy</a></li>
+                            <li><a href="<?= $BASE_URL ?>/terms_conditions.html"><?= irme_chevron_right() ?> Terms & Conditions</a></li>
+                            <li><a href="<?= $BASE_URL ?>/refund_policy.html"><?= irme_chevron_right() ?> Refund & Cancellation</a></li>
                         </ul>
                     </div>
                 </div>
@@ -113,16 +114,16 @@ if (!isset($BASE_URL)) {
                 <div class="col-md-4 col-12 text-center text-md-end">
                     <div class="social-links pt-15">
                         <a href="#" class="social-link facebook" aria-label="Facebook" rel="noopener">
-                            <i class="fab fa-facebook-f" aria-hidden="true"></i>
+                            <?= irme_icon_facebook() ?>
                         </a>
                         <a href="#" class="social-link instagram" aria-label="Instagram" rel="noopener">
-                            <i class="fab fa-instagram" aria-hidden="true"></i>
+                            <?= irme_icon_instagram() ?>
                         </a>
                         <a href="#" class="social-link youtube" aria-label="YouTube" rel="noopener">
-                            <i class="fab fa-youtube" aria-hidden="true"></i>
+                            <?= irme_icon_youtube() ?>
                         </a>
                         <a href="#" class="social-link twitter" aria-label="Twitter" rel="noopener">
-                            <i class="fab fa-twitter" aria-hidden="true"></i>
+                            <?= irme_icon_twitter() ?>
                         </a>
                     </div>
                 </div>
@@ -130,6 +131,13 @@ if (!isset($BASE_URL)) {
         </div>
     </div>
 </footer>
+
+<?php
+if (!empty($seo_show_whatsapp_float)) {
+    require_once __DIR__ . '/seo_conversion_blocks.php';
+    render_seo_whatsapp_float();
+}
+?>
 
 <!-- Optimized Footer Styles - Critical Only -->
 <style>
@@ -200,7 +208,9 @@ if (!isset($BASE_URL)) {
 }
 
 .footer-link ul li a i,
-.footer-important-links ul li a i {
+.footer-important-links ul li a i,
+.footer-link ul li a .irme-chevron,
+.footer-important-links ul li a .irme-chevron {
     margin-right: 10px;
     color: #ffd700;
     font-size: 12px;
@@ -247,6 +257,11 @@ if (!isset($BASE_URL)) {
     border-radius: 50%;
     transition: transform 0.2s ease;
     will-change: transform;
+}
+
+.social-link .irme-inline-svg {
+    width: 18px;
+    height: 18px;
 }
 
 .social-link:hover {

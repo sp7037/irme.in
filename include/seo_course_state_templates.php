@@ -4,58 +4,172 @@
  * Outputs clean HTML for content_html; escaped for safe DB storage.
  */
 
+if (!function_exists('seo_admission_year')) {
+    function seo_admission_year(): string
+    {
+        return '2026';
+    }
+}
+
+if (!function_exists('seo_trunc_meta')) {
+    function seo_trunc_meta(string $text, int $max = 160): string
+    {
+        $text = trim($text);
+        if ($text === '') {
+            return '';
+        }
+        if (mb_strlen($text) <= $max) {
+            return $text;
+        }
+        return rtrim(mb_substr($text, 0, max(0, $max - 1))) . '…';
+    }
+}
+
+if (!function_exists('seo_trunc_title')) {
+    function seo_trunc_title(string $text, int $max = 72): string
+    {
+        $text = trim($text);
+        if ($text === '') {
+            return '';
+        }
+        if (mb_strlen($text) <= $max) {
+            return $text;
+        }
+        return rtrim(mb_substr($text, 0, max(0, $max - 1))) . '…';
+    }
+}
+
+if (!function_exists('seo_course_main_page_title')) {
+    function seo_course_main_page_title(string $courseDisplayName): string
+    {
+        $y = seo_admission_year();
+        $base = $courseDisplayName . ' Admission ' . $y . ' | Fees, Eligibility, Career Scope | IRME';
+        return seo_trunc_title($base, 72);
+    }
+}
+
+if (!function_exists('seo_course_main_page_h1')) {
+    function seo_course_main_page_h1(string $courseDisplayName): string
+    {
+        return $courseDisplayName . ' Admission ' . seo_admission_year();
+    }
+}
+
+if (!function_exists('seo_course_main_page_meta')) {
+    function seo_course_main_page_meta(string $courseDisplayName): string
+    {
+        $y = seo_admission_year();
+        $base = 'Explore ' . $courseDisplayName . ' admission ' . $y . ', fees, eligibility, syllabus overview, and career scope. Get trusted admission guidance with IRME.';
+        return seo_trunc_meta($base, 160);
+    }
+}
+
+if (!function_exists('seo_city_course_page_title')) {
+    function seo_city_course_page_title(string $courseDisplayName, string $cityName): string
+    {
+        $y = seo_admission_year();
+        $base = $courseDisplayName . ' Admission ' . $y . ' in ' . trim($cityName) . ' | Fees, Eligibility | IRME';
+        return seo_trunc_title($base, 72);
+    }
+}
+
+if (!function_exists('seo_city_course_page_h1')) {
+    function seo_city_course_page_h1(string $courseDisplayName, string $cityName): string
+    {
+        return $courseDisplayName . ' Admission ' . seo_admission_year() . ' in ' . trim($cityName);
+    }
+}
+
+if (!function_exists('seo_city_course_page_meta')) {
+    function seo_city_course_page_meta(string $courseDisplayName, string $cityName): string
+    {
+        $y = seo_admission_year();
+        $base = 'Explore ' . $courseDisplayName . ' admission ' . $y . ' in ' . trim($cityName)
+            . '. Get details about eligibility, fees, admission process, and career opportunities with IRME.';
+        return seo_trunc_meta($base, 160);
+    }
+}
+
+if (!function_exists('seo_city_course_meta_for_course_state')) {
+    /**
+     * Meta for /{state}/{course}-admission?city= — includes city + state for local relevance.
+     */
+    function seo_city_course_meta_for_course_state(string $courseDisplayName, string $cityName, string $stateName): string
+    {
+        $y = seo_admission_year();
+        $base = 'Explore ' . $courseDisplayName . ' admission ' . $y . ' in ' . trim($cityName) . ', ' . trim($stateName)
+            . '. Check eligibility, fees, admission guidance and career scope with IRME.';
+        return seo_trunc_meta($base, 160);
+    }
+}
+
+if (!function_exists('seo_city_course_page_intro')) {
+    function seo_city_course_page_intro(string $courseDisplayName, string $cityName, string $stateName): string
+    {
+        $y = seo_admission_year();
+        return 'Planning ' . $courseDisplayName . ' admission ' . $y . ' in ' . trim($cityName) . ', ' . trim($stateName)
+            . '? This page summarizes eligibility, fees, timelines, and career pathways—with IRME guidance for students in this city.';
+    }
+}
+
 if (!function_exists('seo_csp_page_title')) {
     function seo_csp_page_title(string $courseName, string $stateName): string
     {
-        return $courseName . ' Admission in ' . $stateName . ' | Eligibility, Fees Guidance & Process | IRME';
+        $y = seo_admission_year();
+        $base = trim($courseName) . ' Admission ' . $y . ' in ' . trim($stateName) . ' | Fees, Eligibility, Scope | IRME';
+        if (mb_strlen($base) > 72) {
+            $base = trim($courseName) . ' Admission ' . $y . ' in ' . trim($stateName) . ' | Fees, Eligibility | IRME';
+        }
+        return seo_trunc_title($base, 72);
     }
 }
 
 if (!function_exists('seo_csp_page_h1')) {
     function seo_csp_page_h1(string $courseName, string $stateName): string
     {
-        return $courseName . ' Admission in ' . $stateName;
+        return trim($courseName) . ' Admission ' . seo_admission_year() . ' in ' . trim($stateName);
     }
 }
 
 if (!function_exists('seo_csp_page_meta')) {
+    /**
+     * Course × state page meta (e.g. BNYS Admission 2026 in Karnataka — applies to all courses via DB name).
+     */
     function seo_csp_page_meta(string $courseName, string $stateName): string
     {
-        $base = 'Apply for ' . $courseName . ' in ' . $stateName . ': eligibility, fees overview, and admission steps with IRME guidance.';
-        if (mb_strlen($base) > 160) {
-            $base = mb_substr($base, 0, 157) . '…';
-        }
-        if (mb_strlen($base) < 140) {
-            $base .= ' Documentation and counseling support available.';
-            $base = mb_substr($base, 0, 160);
-        }
-        return trim($base);
+        $y = seo_admission_year();
+        $base = 'Explore ' . trim($courseName) . ' admission ' . $y . ' in ' . trim($stateName)
+            . '. Check eligibility, fees, admission guidance and career scope with IRME.';
+        return seo_trunc_meta($base, 160);
     }
 }
 
 if (!function_exists('seo_csp_faq_json')) {
     function seo_csp_faq_json(string $courseName, string $stateName): string
     {
+        $y = seo_admission_year();
+        $c = trim($courseName);
+        $s = trim($stateName);
         $faq = [
             [
-                'question' => "What is the eligibility for {$courseName} admission in {$stateName}?",
-                'answer' => "Eligibility depends on the current academic year, institution rules, and your prior qualifications. IRME helps you verify typical requirements and prepare documents before you apply.",
+                'question' => "What is the {$c} course?",
+                'answer' => "{$c} is a healthcare and allied-health program track students often explore for career-oriented training. Exact syllabus, duration, and recognition depend on the institution and intake—always confirm details on official notices.",
             ],
             [
-                'question' => "How can IRME help with {$courseName} admission in {$stateName}?",
-                'answer' => "IRME provides structured admission guidance: timeline planning, eligibility review, document checklist support, and clarity on common steps so you can move forward with confidence.",
+                'question' => "What is the eligibility for {$c} admission in {$s}?",
+                'answer' => "Eligibility for the {$y} intake depends on institution rules, your academic background, and any category or domicile requirements. IRME helps you verify typical criteria and prepare documents before you apply.",
             ],
             [
-                'question' => "Which documents are usually required for {$courseName} applications?",
-                'answer' => "Most processes ask for educational certificates, identity proof, photographs, and domicile or category documents where applicable. We help you organize copies and avoid common submission errors.",
+                'question' => "What is the duration and structure of {$c}?",
+                'answer' => "Duration and practical training structure vary by college and regulatory guidelines for the program. Compare official brochures and ask about clinical or field requirements during counseling.",
             ],
             [
-                'question' => "Can IRME advise on fees and college options in {$stateName}?",
-                'answer' => "Yes. IRME can outline typical fee ranges and selection factors, while reminding you that final fees and seat rules are decided by institutions and official notices.",
+                'question' => "What is the career scope after {$c}?",
+                'answer' => "Career options depend on the credential, practical training, and local demand. Many graduates pursue roles aligned with the program’s skill set or continue with higher studies where eligible.",
             ],
             [
-                'question' => "What should I do next if I want to apply this season?",
-                'answer' => "Share your basic details through the enquiry form. Our team will guide you on the next practical step for {$courseName} admission planning in {$stateName}.",
+                'question' => "How can students get admission guidance through IRME for {$s}?",
+                'answer' => "IRME provides structured guidance for {$c} in {$s}: timelines, document preparation, and clarity on common steps. Final admission decisions always rest with institutions and official processes.",
             ],
         ];
 
@@ -73,9 +187,11 @@ if (!function_exists('seo_csp_page_content_html')) {
         $s = htmlspecialchars($stateName, ENT_QUOTES, 'UTF-8');
         $slugNote = htmlspecialchars(str_replace('-', ' ', $courseSlug), ENT_QUOTES, 'UTF-8');
 
+        $y = htmlspecialchars(seo_admission_year(), ENT_QUOTES, 'UTF-8');
+
         return '<section>'
             . '<h2>Introduction</h2>'
-            . '<p>If you are exploring <strong>' . $c . '</strong> in <strong>' . $s . '</strong>, this page explains what students usually consider before applying: eligibility signals, documentation, realistic timelines, and how IRME can support a calm, organized admission journey. Healthcare and allied-health training pathways can differ by institution and session rules, so treat official notices as the final authority while using this guide for orientation.</p>'
+            . '<p>If you are exploring <strong>' . $c . '</strong> admission <strong>' . $y . '</strong> in <strong>' . $s . '</strong>, this page explains what students usually consider before applying: eligibility signals, documentation, realistic timelines, and how IRME can support a calm, organized admission journey. Healthcare and allied-health training pathways can differ by institution and session rules, so treat official notices as the final authority while using this guide for orientation.</p>'
             . '<p>Many candidates in ' . $s . ' prefer structured guidance because application steps can involve multiple forms, certificates, and counseling-related milestones. IRME focuses on clarity, preparation, and practical next steps—without promising outcomes that only an institution can confirm.</p>'
             . '</section>'
 

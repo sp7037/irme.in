@@ -177,19 +177,19 @@ include('include/header.php');
         <div class="statement-header text-center mb-4">
             <h3 class="d-flex justify-content-between align-items-center">
                 <!-- Logo -->
-                <img src="https://irme.in/images/logos/logo.png" alt="IRME Logo" style="max-height: 90px;" 
+                <img src="https://irme.in/images/logos/logo.webp" alt="IRME Logo" style="max-height: 90px;" 
                      onerror="this.outerHTML='<div class=\'logo-placeholder\' style=\'max-height: 90px; width: 90px;\'>IRME Logo</div>'">
                 
                 <span style="font-size: 28px; font-weight: 900;">INSTITUTE OF RURAL MEDICAL EDUCATION (IRME)</span>
                 
                 <!-- QR Code -->
-                <img src="https://irme.in/images/logos/qr.png" alt="QR Code" style="width:100px; max-height: 120px;" 
+                <img src="https://irme.in/images/logos/qr.webp" alt="QR Code" style="width:100px; max-height: 120px;" 
                      onerror="this.outerHTML='<div class=\'logo-placeholder\' style=\'width:100px; max-height: 120px;\'>QR Code</div>'">
             </h3>
             
             <div class="d-flex justify-content-center align-items-center">
                 <!-- Tarbiyat Logo -->
-                <img src="https://irme.in/images/logos/Tarbiyat_Sociotech_Foundation.png" alt="Tarbiyat Logo" style="max-height: 80px; margin-right: 40px;" 
+                <img src="https://irme.in/images/logos/Tarbiyat_Sociotech_Foundation.webp" alt="Tarbiyat Logo" style="max-height: 80px; margin-right: 40px;" 
                      onerror="this.outerHTML='<div class=\'logo-placeholder\' style=\'max-height: 80px; width: 80px; margin-right: 40px;\'>Tarbiyat</div>'">
                 
                 <div class="text-center logo-text">
@@ -201,7 +201,7 @@ include('include/header.php');
                 </div>
                 
                 <!-- WHO Logo -->
-                <img src="https://irme.in/images/logos/who-logo.png" alt="W.H.O. Logo" style="max-height: 80px; margin-left: 40px;" 
+                <img src="https://irme.in/images/logos/who-logo.webp" alt="W.H.O. Logo" style="max-height: 80px; margin-left: 40px;" 
                      onerror="this.outerHTML='<div class=\'logo-placeholder\' style=\'max-height: 80px; width: 80px; margin-left: 40px;\'>WHO</div>'">
             </div>
             
@@ -261,16 +261,16 @@ include('include/header.php');
             <tr>
                 <td>
                     <strong>Prepared By:</strong><br>
-                    <img src="https://irme.in/images/logos/prepared.png" alt="Prepared By" class="signature-img" 
+                    <img src="https://irme.in/images/logos/prepared.webp" alt="Prepared By" class="signature-img" 
                          onerror="this.outerHTML='<span class=\'logo-placeholder\'>Prepared Signature</span>'">
                 </td>
                 <td class="text-center">
-                    <img src="https://irme.in/images/logos/Irme_Stamp.png" alt="Official Stamp" class="stamp-img" style="width:90px; height:110px;" 
+                    <img src="https://irme.in/images/logos/Irme_Stamp.webp" alt="Official Stamp" class="stamp-img" style="width:90px; height:110px;" 
                          onerror="this.outerHTML='<div class=\'logo-placeholder\' style=\'width:90px; height:140px;\'>Official Stamp</div>'">
                 </td>
                 <td class="text-right">
                     <strong>Registrar Exam:</strong><br>
-                    <img src="https://irme.in/images/logos/ragistrar.png" alt="Registrar Signature" class="signature-img" 
+                    <img src="https://irme.in/images/logos/ragistrar.webp" alt="Registrar Signature" class="signature-img" 
                          onerror="this.outerHTML='<span class=\'logo-placeholder\'>Registrar Signature</span>'">
                 </td>
             </tr>

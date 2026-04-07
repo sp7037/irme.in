@@ -1,6 +1,7 @@
 <?php
 // include/head.php
 require_once __DIR__ . '/seo_helpers.php';
+require_once __DIR__ . '/head_assets.php';
 
 if (!isset($BASE_URL)) {
   $BASE_URL = seo_base_path();
@@ -16,6 +17,10 @@ $host = seo_detect_host();
 $scheme = seo_detect_scheme();
 // Default canonical when page did not set one (SEO dispatcher always sets $canonicalUrl).
 $canonicalUrl = $canonicalUrl ?? seo_build_canonical_url(strtok($_SERVER['REQUEST_URI'] ?? '/', '?'));
+// Absolute site origin for JSON-LD (seo_dispatcher sets this; plain index.php and other entrypoints may not).
+if (!isset($baseFullUrl) || $baseFullUrl === '') {
+  $baseFullUrl = rtrim(seo_site_base_url(), '/');
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -26,13 +31,15 @@ $canonicalUrl = $canonicalUrl ?? seo_build_canonical_url(strtok($_SERVER['REQUES
   <meta name="description" content="<?= htmlspecialchars($pageDescription, ENT_QUOTES, 'UTF-8') ?>">
   <meta name="keywords" content="<?= htmlspecialchars($pageKeywords, ENT_QUOTES, 'UTF-8') ?>">
   <link rel="canonical" href="<?= htmlspecialchars($canonicalUrl, ENT_QUOTES, 'UTF-8') ?>">
+  <?php if (!empty($preloadHeroLcpImage)): ?>
+  <link rel="preload" as="image" href="<?= htmlspecialchars($BASE_URL . '/images/hero/telemedicine-poster.webp', ENT_QUOTES, 'UTF-8') ?>" fetchpriority="high">
+  <?php endif; ?>
   <?php if (!empty($metaRobots)): ?>
   <meta name="robots" content="<?= htmlspecialchars($metaRobots, ENT_QUOTES, 'UTF-8') ?>">
   <?php endif; ?>
 
   <?php
-  $baseFullUrl = seo_site_base_url();
-  $ogImage = isset($pageImage) ? (strpos($pageImage, 'http') === 0 ? $pageImage : $baseFullUrl . (strpos($pageImage, '/') === 0 ? '' : '/') . $pageImage) : ($baseFullUrl . '/images/IRME_New_Logo.png');
+  $ogImage = seo_effective_og_image_url($pageImage ?? '');
   ?>
   <!-- Open Graph -->
   <meta property="og:title" content="<?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?>">
@@ -48,28 +55,58 @@ $canonicalUrl = $canonicalUrl ?? seo_build_canonical_url(strtok($_SERVER['REQUES
   <meta name="twitter:description" content="<?= htmlspecialchars($pageDescription, ENT_QUOTES, 'UTF-8') ?>">
   <meta name="twitter:image" content="<?= htmlspecialchars($ogImage, ENT_QUOTES, 'UTF-8') ?>">
 
-  <!-- Bootstrap -->
+  <?php irme_print_critical_above_fold_css(); ?>
+
+  <?php $irmeLoadGoogleFonts = $irmeLoadGoogleFonts ?? true; ?>
+  <?php if ($irmeLoadGoogleFonts): ?>
+  <!-- Google Fonts (non-blocking; display=swap — system fonts in critical CSS until applied) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <?php
+  $gf = 'https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap';
+  irme_async_stylesheet($gf);
+  ?>
+  <?php endif; ?>
+
+  <?php
+  $v = IRME_CSS_VER;
+  $bu = $BASE_URL;
+  $irmeLoadBootstrap = $irmeLoadBootstrap ?? true;
+  ?>
+  <?php if ($irmeLoadBootstrap): ?>
+  <!-- Bootstrap 5 (full — most pages) -->
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <?php irme_async_stylesheet('https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css'); ?>
+  <?php else: ?>
+  <!-- Homepage: minimal grid/components (no full bootstrap.min.css) -->
+  <?php irme_async_stylesheet($bu . '/css/home-bootstrap-lite.css?v=' . $v); ?>
+  <?php endif; ?>
 
-  <!-- Font Awesome -->
+  <?php
+  $irmeLoadFontAwesome = $irmeLoadFontAwesome ?? true;
+  if ($irmeLoadFontAwesome):
+  ?>
+  <!-- Font Awesome (optional — homepage uses inline SVGs; other pages may still load this) -->
   <link rel="preconnect" href="https://cdnjs.cloudflare.com">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <?php irme_async_stylesheet('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css'); ?>
+  <?php endif; ?>
 
-  <!-- Site CSS -->
-  <link rel="stylesheet" href="<?= $BASE_URL ?>/css/default.css?v=10">
-  <link rel="stylesheet" href="<?= $BASE_URL ?>/css/navigation.css?v=10">
-  <link rel="stylesheet" href="<?= $BASE_URL ?>/css/style.css?v=10">
-  <link rel="stylesheet" href="<?= $BASE_URL ?>/css/responsive.css?v=10">
-
-  <!-- Government theme overrides (non-critical, load async) -->
-  <link rel="stylesheet" href="<?= $BASE_URL ?>/css/gov-theme.css?v=10" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="<?= $BASE_URL ?>/css/gov-theme.css?v=10"></noscript>
+  <!-- Site CSS (full theme; async) -->
+  <?php
+  irme_async_stylesheet($bu . '/css/default.css?v=' . $v);
+  irme_async_stylesheet($bu . '/css/navigation.css?v=' . $v);
+  irme_async_stylesheet($bu . '/css/style.css?v=' . $v);
+  irme_async_stylesheet($bu . '/css/responsive.css?v=' . $v);
+  irme_async_stylesheet($bu . '/css/gov-theme.css?v=' . $v);
+  ?>
+  <?php if (!$irmeLoadGoogleFonts): ?>
+  <?php irme_async_stylesheet($bu . '/css/home-typography.css?v=' . $v); ?>
+  <?php endif; ?>
 
   <?php
   // JSON-LD: Organization + EducationalOrganization (all pages)
   $orgUrl = rtrim($baseFullUrl, '/') . '/';
-  $orgLogo = $baseFullUrl . '/images/IRME_New_Logo.png';
+  $orgLogo = $baseFullUrl . '/images/IRME_New_Logo.webp';
   $contactUrl = $baseFullUrl . '/contact.php';
   $schemaSameAs = $schemaSameAs ?? [];
   $orgSchema = [
@@ -109,4 +146,4 @@ $canonicalUrl = $canonicalUrl ?? seo_build_canonical_url(strtok($_SERVER['REQUES
   <?= $extraHeadTags . "\n" ?>
   <?php endif; ?>
 </head>
-<body class="gov-body">
+<body class="gov-body<?= $irmeLoadGoogleFonts ? '' : ' irme-fonts-system' ?>">

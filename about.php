@@ -49,7 +49,14 @@ include __DIR__ . '/include/header.php';
 
       <div class="col-lg-6">
         <div class="gov-media-card">
-          <img src="<?= $BASE_URL ?>/images/about/about-2.jpg" alt="IRME Institute" class="img-fluid gov-media-img" width="600" height="400" loading="lazy">
+          <img src="<?= $BASE_URL ?>/images/about/about-2.webp"
+               srcset="<?= $BASE_URL ?>/images/about/about-2-small.webp 400w, <?= $BASE_URL ?>/images/about/about-2.webp 670w"
+               sizes="(max-width: 600px) 400px, 670px"
+               alt="IRME Institute"
+               class="img-fluid gov-media-img"
+               width="670"
+               height="450"
+               loading="lazy">
         </div>
       </div>
     </div>

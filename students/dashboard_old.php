@@ -297,7 +297,7 @@ function printDiv()
   <div class="col-sm-6" style="border: 1px solid #1B6CD5;width:500px;">
     <div class="card">
       <div class="card-body"  style="background:#fff;color:#fff;height: 130px;">
-      <img src="images/logo.png" style="width:400px;height:100px;">
+      <img src="../images/logo.webp" alt="IRME" width="200" height="54" style="width:400px;height:100px;">
      <p style="margin-left: 120px;
     margin-top: -95px;"> <br><p>
      </div>

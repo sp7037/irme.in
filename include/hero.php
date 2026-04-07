@@ -5,24 +5,36 @@ if (!isset($BASE_URL)) {
         ? '/irme.in'
         : '';
 }
+$heroPoster = $BASE_URL . '/images/hero/telemedicine-poster.webp';
+$heroWebm = $BASE_URL . '/videos/hero/telemedicine.webm';
+$heroMp4 = $BASE_URL . '/videos/hero/telemedicine.mp4';
 ?>
 
 <section id="hero" class="gov-hero" role="banner" aria-label="IRME Institute hero banner">
-  <!-- Background video -->
+  <!-- LCP: full-bleed poster image (discoverable immediately; video loads later) -->
   <div class="gov-hero-bg" aria-hidden="true">
+    <img
+      class="gov-hero-lcp"
+      src="<?= htmlspecialchars($heroPoster, ENT_QUOTES, 'UTF-8') ?>"
+      alt=""
+      width="1200"
+      height="801"
+      fetchpriority="high"
+      decoding="sync"
+      sizes="100vw"
+    >
     <video
       class="gov-hero-video"
       muted
       playsinline
-      autoplay
       loop
-      preload="metadata"
-      poster="<?= $BASE_URL ?>/images/hero/telemedicine-poster.jpg"
-      data-fallback-poster="<?= $BASE_URL ?>/images/hero/telemedicine-poster.jpg"
-    >
-      <source src="<?= $BASE_URL ?>/videos/hero/telemedicine.webm" type="video/webm">
-      <source src="<?= $BASE_URL ?>/videos/hero/telemedicine.mp4" type="video/mp4">
-    </video>
+      preload="none"
+      poster="<?= htmlspecialchars($heroPoster, ENT_QUOTES, 'UTF-8') ?>"
+      data-fallback-poster="<?= htmlspecialchars($heroPoster, ENT_QUOTES, 'UTF-8') ?>"
+      data-src-webm="<?= htmlspecialchars($heroWebm, ENT_QUOTES, 'UTF-8') ?>"
+      data-src-mp4="<?= htmlspecialchars($heroMp4, ENT_QUOTES, 'UTF-8') ?>"
+      aria-hidden="true"
+    ></video>
   </div>
 
   <!-- Overlay -->
@@ -31,10 +43,10 @@ if (!isset($BASE_URL)) {
       <div class="gov-hero-card">
         <div class="gov-hero-logo">
   <img
-    src="<?= $BASE_URL ?>/images/logos/Inspire-methods-logo.png"
+    src="<?= $BASE_URL ?>/images/logos/Inspire-methods-logo.webp"
     alt="INSPIRE Methods Logo"
     width="200"
-    height="80"
+    height="200"
     loading="eager"
   >
 </div>

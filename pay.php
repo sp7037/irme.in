@@ -55,7 +55,7 @@ use Razorpay\Api\Api;
             "amount"            => $amount,
             "name"              => $traningpartner,
             "description"       => "Center Registration",
-            "image"             => "https://irme.in/images/logo.png",
+            "image"             => "https://irme.in/images/logo.webp",
             "prefill"           => [
             "name"              => $full_name,
             "email"             => $email,

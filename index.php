@@ -18,6 +18,18 @@ $pageTitle       = "IRME Institute - Primary Health Care & Telemedicine Educatio
 $pageDescription = "IRME Institute offers practical courses like CMS ED, BNYS, and Telemedicine for rural and semi-urban healthcare professionals.";
 $pageKeywords    = "IRME Institute, primary health care, CMS ED, BNYS, telemedicine course, paramedical institute, rural healthcare, health education India";
 
+/** Homepage only: hint LCP hero poster in &lt;head&gt; for early fetch */
+$preloadHeroLcpImage = true;
+
+/** Inline SVG icons in header/footer/sections — skip full Font Awesome CSS on homepage */
+$irmeLoadFontAwesome = false;
+
+/** Homepage: skip full Bootstrap CSS — use css/home-bootstrap-lite.css instead */
+$irmeLoadBootstrap = false;
+
+/** Homepage: skip Google Fonts — system stack via css/home-typography.css (see include/head.php) */
+$irmeLoadGoogleFonts = false;
+
 include __DIR__ . '/include/head.php';     // <html><head> + opens <body>
 include __DIR__ . '/include/header.php';   // top strip + logos row + centered menu
 

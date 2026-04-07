@@ -1,8 +1,16 @@
 <?php
 // approvals-affiliations.php - Clean version with separate CSS/JS
+require_once __DIR__ . '/head_assets.php';
+require_once __DIR__ . '/irme_icons.php';
+if (!isset($BASE_URL)) {
+    $host = $_SERVER['HTTP_HOST'] ?? '';
+    $BASE_URL = (stripos($host, 'localhost') !== false || stripos($host, '127.0.0.1') !== false)
+        ? '/irme.in'
+        : '';
+}
 ?>
-<!-- Load Approvals-specific CSS -->
-<link rel="stylesheet" href="css/approvals.min.css">
+<!-- Approvals section CSS: below-the-fold — load async (not render-blocking) -->
+<?php irme_async_stylesheet($BASE_URL . '/css/approvals.min.css?v=' . IRME_CSS_VER); ?>
 
 <section id="approvals-affiliations" class="pt-5 pb-5 bg-light">
     <div class="container">
@@ -18,11 +26,11 @@
                 <div class="university-card text-center p-4 shadow-sm rounded-4 h-100">
                     <div class="logo-container mb-3">
                         <!-- SVG Placeholder with fallback -->
-                        <img src="images/logos/who-logo.png"
+                        <img src="images/logos/who-logo.webp"
      alt="W.H.O. Logo"
      class="affiliation-logo lazy-logo"
-     width="120"
-     height="120"
+     width="200"
+     height="176"
      loading="lazy">
 
                     </div>
@@ -32,7 +40,7 @@
                     <p class="text-muted">Our courses align with W.H.O. guidelines, ensuring students are trained to meet international healthcare benchmarks.</p>
                     <div class="verification-badge">
                         <span class="badge bg-success bg-opacity-10 text-success">
-                            <i class="fas fa-check-circle me-1"></i>
+                            <?= irme_icon_check_circle() ?>
                             WHO Guidelines
                         </span>
                     </div>
@@ -41,11 +49,11 @@
             <div class="col-lg-4 col-md-6 affiliation-item" data-priority="1">
                 <div class="university-card text-center p-4 shadow-sm rounded-4 h-100">
                     <div class="logo-container mb-3">
-                        <img src="images/logos/irma-logo.jpg"
+                        <img src="images/logos/irma-logo.webp"
      alt="IRMA Logo"
      class="affiliation-logo lazy-logo"
-     width="120"
-     height="120"
+     width="200"
+     height="200"
      loading="lazy">
 
                     </div>
@@ -55,7 +63,7 @@
                     <p class="text-muted">IRMA, the first association to introduce rural primary healthcare courses as per the W.H.O. guidelines.</p>
                     <div class="verification-badge">
                         <span class="badge bg-primary bg-opacity-10 text-primary">
-                            <i class="fas fa-certificate me-1"></i>
+                            <?= irme_icon_certificate() ?>
                             Primary Healthcare
                         </span>
                     </div>
@@ -65,11 +73,11 @@
             <div class="col-lg-4 col-md-6 affiliation-item" data-priority="1">
                 <div class="university-card text-center p-4 shadow-sm rounded-4 h-100">
                     <div class="logo-container mb-3">
-                        <img src="images/logos/Tarbiyat_Sociotech_Foundation.png"
+                        <img src="images/logos/Tarbiyat_Sociotech_Foundation.webp"
      alt="Tarbiyat Sociotech Foundation"
      class="affiliation-logo lazy-logo"
-     width="120"
-     height="120"
+     width="200"
+     height="200"
      loading="lazy">
 
                     </div>
@@ -79,7 +87,7 @@
                     <p class="text-muted">The patron body of IRME Institute, registered with central government councils and ministries.</p>
                     <div class="verification-badge">
                         <span class="badge bg-warning bg-opacity-10 text-warning">
-                            <i class="fas fa-building me-1"></i>
+                            <?= irme_icon_building() ?>
                             Patron Body
                         </span>
                     </div>
@@ -90,11 +98,11 @@
             <div class="col-lg-4 col-md-6 affiliation-item" data-priority="2">
                 <div class="university-card text-center p-4 shadow-sm rounded-4 h-100">
                     <div class="logo-container mb-3">
-                    <img src="images/logos/Asian_International_University.png"
+                    <img src="images/logos/Asian_International_University.webp"
      alt="Asian International University"
      class="affiliation-logo lazy-logo"
-     width="120"
-     height="120"
+     width="200"
+     height="180"
      loading="lazy">
 
                     </div>
@@ -104,7 +112,7 @@
                     <p class="text-muted">Offering global standards of education, fostering recognized qualifications for our students.</p>
                     <div class="verification-badge">
                         <span class="badge bg-info bg-opacity-10 text-info">
-                            <i class="fas fa-globe me-1"></i>
+                            <?= irme_icon_globe() ?>
                             Global Standards
                         </span>
                     </div>
@@ -114,11 +122,11 @@
             <div class="col-lg-4 col-md-6 affiliation-item" data-priority="2">
                 <div class="university-card text-center p-4 shadow-sm rounded-4 h-100">
                     <div class="logo-container mb-3">
-                       <img src="images/logos/sikkim_skill_university.jfif"
+                       <img src="images/logos/sikkim_skill_university.webp"
      alt="Sikkim Skill University"
      class="affiliation-logo lazy-logo"
-     width="120"
-     height="120"
+     width="200"
+     height="200"
      loading="lazy">
 
                     </div>
@@ -128,7 +136,7 @@
                     <p class="text-muted">Equipping students with skills that cater to the healthcare industry, valued nationally and internationally.</p>
                     <div class="verification-badge">
                         <span class="badge bg-success bg-opacity-10 text-success">
-                            <i class="fas fa-tools me-1"></i>
+                            <?= irme_icon_screwdriver_wrench() ?>
                             Skills Development
                         </span>
                     </div>
@@ -138,11 +146,11 @@
             <div class="col-lg-4 col-md-6 affiliation-item" data-priority="2">
                 <div class="university-card text-center p-4 shadow-sm rounded-4 h-100">
                     <div class="logo-container mb-3">
-                      <img src="images/logos/Sunrise_University.jpg"
+                      <img src="images/logos/Sunrise_University.webp"
      alt="Sunrise University"
      class="affiliation-logo lazy-logo"
-     width="120"
-     height="120"
+     width="200"
+     height="201"
      loading="lazy">
 
                     </div>
@@ -152,7 +160,7 @@
                     <p class="text-muted">Providing recognized qualifications that open doors for better career prospects in healthcare.</p>
                     <div class="verification-badge">
                         <span class="badge bg-warning bg-opacity-10 text-warning">
-                            <i class="fas fa-award me-1"></i>
+                            <?= irme_icon_award() ?>
                             Recognized Degrees
                         </span>
                     </div>
@@ -165,7 +173,7 @@
             <div class="col-md-3 col-sm-6">
                 <div class="stat-card text-center p-4 rounded-4 bg-white shadow-sm">
                     <div class="stat-icon mb-3">
-                        <i class="fas fa-university text-primary" style="font-size: 2.5rem;"></i>
+                        <?= irme_icon_university_stat() ?>
                     </div>
                     <h3 class="text-primary mb-2">6+</h3>
                     <p class="text-muted mb-0">Affiliated Universities</p>
@@ -174,7 +182,7 @@
             <div class="col-md-3 col-sm-6">
                 <div class="stat-card text-center p-4 rounded-4 bg-white shadow-sm">
                     <div class="stat-icon mb-3">
-                        <i class="fas fa-globe text-success" style="font-size: 2.5rem;"></i>
+                        <?= irme_icon_globe_stat() ?>
                     </div>
                     <h3 class="text-success mb-2">WHO</h3>
                     <p class="text-muted mb-0">Guidelines Compliant</p>
@@ -183,7 +191,7 @@
             <div class="col-md-3 col-sm-6">
                 <div class="stat-card text-center p-4 rounded-4 bg-white shadow-sm">
                     <div class="stat-icon mb-3">
-                        <i class="fas fa-certificate text-warning" style="font-size: 2.5rem;"></i>
+                        <?= irme_icon_certificate_stat() ?>
                     </div>
                     <h3 class="text-warning mb-2">100%</h3>
                     <p class="text-muted mb-0">Recognized Certificates</p>
@@ -192,7 +200,7 @@
             <div class="col-md-3 col-sm-6">
                 <div class="stat-card text-center p-4 rounded-4 bg-white shadow-sm">
                     <div class="stat-icon mb-3">
-                        <i class="fas fa-handshake text-info" style="font-size: 2.5rem;"></i>
+                        <?= irme_icon_handshake_stat() ?>
                     </div>
                     <h3 class="text-info mb-2">10+</h3>
                     <p class="text-muted mb-0">Years of Trust</p>
@@ -217,7 +225,7 @@
                 <div class="approval-card p-4 shadow-sm rounded-4 h-100 bg-white">
                     <div class="d-flex align-items-center mb-3">
                         <div class="icon-wrapper bg-primary bg-opacity-10 rounded-circle p-3 me-3">
-                            <i class="fas fa-clipboard-check text-primary" style="font-size: 1.5rem;"></i>
+                            <?= irme_icon_clipboard_check() ?>
                         </div>
                         <h5 class="mb-0 text-primary">Paramedical Council Registration</h5>
                     </div>
@@ -235,7 +243,7 @@
                 <div class="approval-card p-4 shadow-sm rounded-4 h-100 bg-white">
                     <div class="d-flex align-items-center mb-3">
                         <div class="icon-wrapper bg-success bg-opacity-10 rounded-circle p-3 me-3">
-                            <i class="fas fa-building text-success" style="font-size: 1.5rem;"></i>
+                            <?= irme_icon_building_approval() ?>
                         </div>
                         <h5 class="mb-0 text-success">State-Level Registration</h5>
                     </div>
@@ -252,7 +260,7 @@
                 <div class="approval-card p-4 shadow-sm rounded-4 h-100 bg-white">
                     <div class="d-flex align-items-center mb-3">
                         <div class="icon-wrapper bg-info bg-opacity-10 rounded-circle p-3 me-3">
-                            <i class="fas fa-globe text-info" style="font-size: 1.5rem;"></i>
+                            <?= irme_icon_globe_approval() ?>
                         </div>
                         <h5 class="mb-0 text-info">Global Recognition</h5>
                     </div>
@@ -270,7 +278,7 @@
         <div class="text-center mt-5">
             <div class="recognition-banner p-4 rounded-4 bg-gradient">
                 <div class="d-flex align-items-center justify-content-center flex-wrap">
-                    <i class="fas fa-award text-warning me-3" style="font-size: 2rem;"></i>
+                    <?= irme_icon_award_banner() ?>
                     <div class="text-content">
                         <h6 class="mb-1 text-dark fw-bold">Nationwide Recognition</h6>
                         <p class="mb-0 text-muted">Our certifications are recognized across India, allowing graduates to apply for registration, seek jobs, and pursue self-employment in healthcare facilities nationwide.</p>
@@ -281,5 +289,5 @@
     </div>
 </section>
 
-<!-- Load Approvals-specific JavaScript -->
-<script src="js/approvals.min.js" defer></script>
+<!-- Approvals-specific JS: deferred + idle-scheduled (see js/approvals.min.js) -->
+<script src="<?= htmlspecialchars($BASE_URL . '/js/approvals.min.js?v=' . IRME_CSS_VER, ENT_QUOTES, 'UTF-8') ?>" defer></script>

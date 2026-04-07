@@ -1,0 +1,19 @@
+/**
+ * Homepage only: loaded when $irmeLoadGoogleFonts is false (index.php).
+ * Overrides style.css Roboto/Montserrat with a consistent system stack so no
+ * fonts.googleapis.com / fonts.gstatic.com requests on the homepage.
+ */
+body.irme-fonts-system {
+  font-family: system-ui, -apple-system, "Segoe UI", "Segoe UI Variable", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+body.irme-fonts-system h1,
+body.irme-fonts-system h2,
+body.irme-fonts-system h3,
+body.irme-fonts-system h4,
+body.irme-fonts-system h5,
+body.irme-fonts-system h6,
+body.irme-fonts-system .main-btn,
+body.irme-fonts-system .text-content .main-btn {
+  font-family: system-ui, -apple-system, "Segoe UI", "Segoe UI Variable", Roboto, "Helvetica Neue", Arial, sans-serif;
+}

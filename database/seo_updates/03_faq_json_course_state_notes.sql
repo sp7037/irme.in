@@ -1,0 +1,23 @@
+-- =============================================================================
+-- IRME.in — FAQ JSON (course_state_pages.faq_json) — manual / tool-recommended
+-- =============================================================================
+-- FAQ content is multi-sentence and JSON-escaped; bulk SQL updates are error-prone
+-- if course_name contains quotes or special characters.
+--
+-- Recommended approaches (pick one):
+-- A) Deploy updated PHP include/seo_course_state_templates.php (seo_csp_faq_json),
+--    then run tools/seo_phase4_seed.php --run --enrich-thin on LOCAL to refresh
+--    thin rows only (see tool header), or use admin SEO edit for priority pages.
+--
+-- B) Export course_state_pages, regenerate faq_json in a spreadsheet/script, re-import.
+--
+-- C) Example single-row UPDATE (replace IDs and JSON carefully):
+--
+-- UPDATE course_state_pages
+-- SET faq_json = '[{"question":"What is BNYS?","answer":"..."}]'
+-- WHERE id = 12345;
+--
+-- No default bulk UPDATE is shipped here to avoid accidental broken JSON on live.
+-- =============================================================================
+
+SELECT 'No-op: read comments in this file.' AS note;

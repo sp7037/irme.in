@@ -195,7 +195,7 @@ function printDiv()
       <div style="text-align:center;text-transform: uppercase;"><h3 style="color:blue;"><?=$ac['name'];?> PAYMENT RECEIPT</h3></div>
     <div class="card">
       <div class="card-body"  style="background:#fff;color:#fff;height: 130px;">
-      <img src="images/logo.png" style="width:400px;height:100px;">
+      <img src="../../images/logo.webp" alt="IRME" width="200" height="54" style="width:400px;height:100px;">
      <p style="margin-left: 120px;
     margin-top: -95px;"> <br><p>
      </div>

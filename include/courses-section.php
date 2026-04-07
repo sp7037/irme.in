@@ -25,8 +25,8 @@ if (!isset($BASE_URL)) {
           <img src="<?= $BASE_URL ?>/images/course/CMS_ED.webp"
                alt="Primary Health Care CMS ED"
                class="w-100"
-               width="400"
-               height="200"
+               width="368"
+               height="251"
                style="object-fit:cover;"
                loading="lazy">
           <div class="p-4">
@@ -43,11 +43,11 @@ if (!isset($BASE_URL)) {
       <!-- DNYS -->
       <div class="col-lg-4 col-md-6">
         <div class="course-card rounded-4 shadow-sm h-100 overflow-hidden">
-          <img src="<?= $BASE_URL ?>/images/course/DNYS.png"
+          <img src="<?= $BASE_URL ?>/images/course/DNYS.webp"
                alt="Diploma in Naturopathy DNYS"
                class="w-100"
-               width="400"
-               height="200"
+               width="368"
+               height="251"
                style="object-fit:cover;"
                loading="lazy">
           <div class="p-4">
@@ -63,11 +63,11 @@ if (!isset($BASE_URL)) {
       <!-- BPT -->
       <div class="col-lg-4 col-md-6">
         <div class="course-card rounded-4 shadow-sm h-100 overflow-hidden">
-          <img src="<?= $BASE_URL ?>/images/course/BPT.png"
+          <img src="<?= $BASE_URL ?>/images/course/BPT.webp"
                alt="Bachelor of Physiotherapy BPT"
                class="w-100"
-               width="400"
-               height="200"
+               width="368"
+               height="251"
                style="object-fit:cover;"
                loading="lazy">
           <div class="p-4">
@@ -88,11 +88,11 @@ if (!isset($BASE_URL)) {
       <!-- BNYS -->
       <div class="col-lg-4 col-md-6">
         <div class="course-card rounded-4 shadow-sm h-100 overflow-hidden">
-          <img src="<?= $BASE_URL ?>/images/course/BNYS.png"
+          <img src="<?= $BASE_URL ?>/images/course/BNYS.webp"
                alt="Bachelor of Naturopathy BNYS"
                class="w-100"
-               width="400"
-               height="200"
+               width="371"
+               height="251"
                style="object-fit:cover;"
                loading="lazy">
           <div class="p-4">
@@ -108,11 +108,11 @@ if (!isset($BASE_URL)) {
       <!-- BEMS -->
       <div class="col-lg-4 col-md-6">
         <div class="course-card rounded-4 shadow-sm h-100 overflow-hidden">
-          <img src="<?= $BASE_URL ?>/images/course/BEMS.png"
+          <img src="<?= $BASE_URL ?>/images/course/BEMS.webp"
                alt="Bachelor in Electropathy BEMS"
                class="w-100"
-               width="400"
-               height="200"
+               width="371"
+               height="251"
                style="object-fit:cover;"
                loading="lazy">
           <div class="p-4">
@@ -128,11 +128,11 @@ if (!isset($BASE_URL)) {
       <!-- BAMS -->
       <div class="col-lg-4 col-md-6">
         <div class="course-card rounded-4 shadow-sm h-100 overflow-hidden">
-          <img src="<?= $BASE_URL ?>/images/course/BAMS.png"
+          <img src="<?= $BASE_URL ?>/images/course/BAMS.webp"
                alt="Bachelor in Alternative Medicine BAMS"
                class="w-100"
-               width="400"
-               height="200"
+               width="370"
+               height="251"
                style="object-fit:cover;"
                loading="lazy">
           <div class="p-4">
@@ -153,11 +153,11 @@ if (!isset($BASE_URL)) {
       <!-- Cupping -->
       <div class="col-lg-4 col-md-6">
         <div class="course-card rounded-4 shadow-sm h-100 overflow-hidden">
-          <img src="<?= $BASE_URL ?>/images/course/Cupping_Therapy.png"
+          <img src="<?= $BASE_URL ?>/images/course/Cupping_Therapy.webp"
                alt="Diploma in Cupping Therapy"
                class="w-100"
-               width="400"
-               height="200"
+               width="370"
+               height="251"
                style="object-fit:cover;"
                loading="lazy">
           <div class="p-4">
@@ -173,11 +173,11 @@ if (!isset($BASE_URL)) {
       <!-- First Aid -->
       <div class="col-lg-4 col-md-6">
         <div class="course-card rounded-4 shadow-sm h-100 overflow-hidden">
-          <img src="<?= $BASE_URL ?>/images/course/First_Aid.png"
+          <img src="<?= $BASE_URL ?>/images/course/First_Aid.webp"
                alt="Diploma in First Aid"
                class="w-100"
-               width="400"
-               height="200"
+               width="370"
+               height="251"
                style="object-fit:cover;"
                loading="lazy">
           <div class="p-4">
@@ -193,11 +193,11 @@ if (!isset($BASE_URL)) {
       <!-- EMT -->
       <div class="col-lg-4 col-md-6">
         <div class="course-card rounded-4 shadow-sm h-100 overflow-hidden">
-          <img src="<?= $BASE_URL ?>/images/course/EMT.png"
+          <img src="<?= $BASE_URL ?>/images/course/EMT.webp"
                alt="Emergency Medical Technician EMT"
                class="w-100"
-               width="400"
-               height="200"
+               width="370"
+               height="251"
                style="object-fit:cover;"
                loading="lazy">
           <div class="p-4">

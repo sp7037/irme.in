@@ -31,7 +31,7 @@ include('process_telemedicine_aform.php'); // Include the PHP logic
             <div class="col-md-7">
                 <!-- Logo Placement -->
                 <div class="text-center mb-4">
-                    <img src="images/logos/IRME_Telemedicine_Logo.png" alt="IRME Telemedicine Logo" class="img-fluid" width="150" height="60" loading="lazy" style="max-width: 150px;">
+                    <img src="images/logos/IRME_Telemedicine_Logo.webp" alt="IRME Telemedicine Logo" class="img-fluid" width="200" height="124" loading="lazy" style="max-width: 150px;">
                 </div>
                 <div class="card shadow">
                     <div class="card-body">

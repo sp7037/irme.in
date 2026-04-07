@@ -30,7 +30,7 @@ $cou = mysqli_fetch_array($cou_query);
 <div class="id-card-container d-flex justify-content-center mt-4">
     <div class="id-card">
         <div class="id-card-header text-center">
-            <img src="images/logo.png" alt="IRME Logo" width="400">
+            <img src="../../images/logo.webp" alt="IRME Logo" width="400" height="108">
             <h5 class="mt-5">ID Card</h5>
         </div>
         <div class="id-card-details d-flex justify-content-between align-items-center">

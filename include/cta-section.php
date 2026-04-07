@@ -6,11 +6,13 @@
       <div class="col-lg-5 text-center">
         <div class="cta-image-wrap">
           <img
-            src="images/Dr.S.S.with_Hon_Athawle.jpeg"
+            src="images/Dr.S.S.with_Hon_Athawle.webp"
+            srcset="images/Dr.S.S.with_Hon_Athawle-small.webp 400w, images/Dr.S.S.with_Hon_Athawle.webp 800w"
+            sizes="(max-width: 600px) 400px, 800px"
             alt="Dr. S.S. presenting INSPIRE Method book to Hon Minister Shri Ramdas Athawle"
             class="img-fluid cta-image"
-            width="400"
-            height="500"
+            width="800"
+            height="533"
             loading="lazy"
           >
           <p class="cta-image-caption mt-2">

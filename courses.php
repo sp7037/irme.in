@@ -50,7 +50,13 @@ include(__DIR__ . '/include/head.php');
                 </div> <!-- about cont -->
                 <div class="col-lg-7">
                     <div class="about-image mt-50">
-                        <img src="images/about/about-3.png" alt="About">
+                        <img src="images/about/about-3.webp"
+                             srcset="images/about/about-3-small.webp 400w, images/about/about-3.webp 670w"
+                             sizes="(max-width: 600px) 400px, 670px"
+                             alt="About"
+                             width="670"
+                             height="450"
+                             loading="lazy">
                     </div>  <!-- about imag -->
                 </div> 
             </div>
@@ -107,7 +113,13 @@ Duration: 4 Years<br>
                 </div> <!-- about cont -->
                 <div class="col-lg-7">
                     <div class="about-image mt-50">
-                        <img src="images/about/BAMS.png" alt="BAMS-AM">
+                        <img src="images/about/BAMS.webp"
+                             srcset="images/about/BAMS-small.webp 400w, images/about/BAMS.webp 800w"
+                             sizes="(max-width: 600px) 400px, 800px"
+                             alt="BAMS-AM"
+                             width="800"
+                             height="464"
+                             loading="lazy">
                     </div>  <!-- about imag -->
                 </div> 
             </div>
@@ -147,7 +159,13 @@ Duration: 4 Years<br>
                 </div> <!-- about cont -->
                 <div class="col-lg-7">
                     <div class="about-image mt-50">
-                        <img src="images/about/about-3.2.png" alt="About">
+                        <img src="images/about/about-3.2.webp"
+                             srcset="images/about/about-3.2-small.webp 400w, images/about/about-3.2.webp 670w"
+                             sizes="(max-width: 600px) 400px, 670px"
+                             alt="About"
+                             width="670"
+                             height="450"
+                             loading="lazy">
                     </div>  <!-- about imag -->
                 </div> 
             </div>
@@ -188,7 +206,13 @@ Duration: 4 Years<br>
                 </div> <!-- about cont -->
                 <div class="col-lg-7">
                     <div class="about-image mt-50">
-                        <img src="images/about/about-3.3.png" alt="About">
+                        <img src="images/about/about-3.3.webp"
+                             srcset="images/about/about-3.3-small.webp 400w, images/about/about-3.3.webp 670w"
+                             sizes="(max-width: 600px) 400px, 670px"
+                             alt="About"
+                             width="670"
+                             height="450"
+                             loading="lazy">
                     </div>  <!-- about imag -->
                 </div> 
             </div>
@@ -229,7 +253,13 @@ Duration: 4 Years<br>
                 </div> <!-- about cont -->
                 <div class="col-lg-7">
                     <div class="about-image mt-50">
-                        <img src="images/about/about-3.4.png" alt="About">
+                        <img src="images/about/about-3.4.webp"
+                             srcset="images/about/about-3.4-small.webp 400w, images/about/about-3.4.webp 670w"
+                             sizes="(max-width: 600px) 400px, 670px"
+                             alt="About"
+                             width="670"
+                             height="450"
+                             loading="lazy">
                     </div>  <!-- about imag -->
                 </div> 
             </div>
@@ -304,32 +334,32 @@ Duration: 4 Years<br>
             <div class="row patnar-slied">
                 <div class="col-lg-12">
                     <div class="singel-patnar text-center mt-40">
-                        <img src="images/patnar-logo/p-1.png" alt="Logo">
+                        <img src="images/patnar-logo/p-1.webp" alt="Logo" width="178" height="178" loading="lazy">
                     </div>
                 </div>
                 <div class="col-lg-12">
                     <div class="singel-patnar text-center mt-40">
-                        <img src="images/patnar-logo/p-2.png" alt="Logo">
+                        <img src="images/patnar-logo/p-2.webp" alt="Logo" width="178" height="178" loading="lazy">
                     </div>
                 </div>
                 <div class="col-lg-12">
                     <div class="singel-patnar text-center mt-40">
-                        <img src="images/patnar-logo/p-3.png" alt="Logo">
+                        <img src="images/patnar-logo/p-3.webp" alt="Logo" width="178" height="178" loading="lazy">
                     </div>
                 </div>
                 <div class="col-lg-12">
                     <div class="singel-patnar text-center mt-40">
-                        <img src="images/patnar-logo/p-4.png" alt="Logo">
+                        <img src="images/patnar-logo/p-4.webp" alt="Logo" width="178" height="178" loading="lazy">
                     </div>
                 </div>
                 <div class="col-lg-12">
                     <div class="singel-patnar text-center mt-40">
-                        <img src="images/patnar-logo/p-2.png" alt="Logo">
+                        <img src="images/patnar-logo/p-2.webp" alt="Logo" width="178" height="178" loading="lazy">
                     </div>
                 </div>
                 <div class="col-lg-12">
                     <div class="singel-patnar text-center mt-40">
-                        <img src="images/patnar-logo/p-3.png" alt="Logo">
+                        <img src="images/patnar-logo/p-3.webp" alt="Logo" width="178" height="178" loading="lazy">
                     </div>
                 </div>
             </div> <!-- row -->

@@ -9,6 +9,7 @@ $entries = [
     ['loc' => seo_absolute_url('/sitemap-courses.xml'), 'lastmod' => $lastmod],
     ['loc' => seo_absolute_url('/sitemap-states.xml'), 'lastmod' => $lastmod],
     ['loc' => seo_absolute_url('/sitemap-course-states.xml'), 'lastmod' => $lastmod],
+    ['loc' => seo_absolute_url('/sitemap-course-cities.xml'), 'lastmod' => $lastmod],
 ];
 
 sitemap_render_index($entries);

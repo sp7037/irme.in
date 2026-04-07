@@ -7,6 +7,7 @@ declare(strict_types=1);
  */
 
 require_once __DIR__ . '/seo_helpers.php';
+require_once __DIR__ . '/seo_render.php';
 
 if (!function_exists('seo_scl_course_label')) {
     /** Human label when seo_render.php (seo_course_display_name) is not loaded — e.g. static *.php course pages. */
@@ -342,6 +343,105 @@ if (!function_exists('seo_static_fetch_course_city_link_rows')) {
                 'url' => $url,
                 'title' => $title,
             ];
+        }
+
+        return $out;
+    }
+}
+
+if (!function_exists('seo_fetch_course_city_links_for_course_state')) {
+    /**
+     * City links for one course × one state (course_city_pages + seo_cities), for dynamic
+     * course-state pages e.g. /karnataka/bnys-admission → ?city=bengaluru
+     *
+     * Filters match seo_static_fetch_course_city_link_rows (active/published/indexable only).
+     * Does not require canonical_url, content_html, quality_score, or source_page_path.
+     *
+     * @return list<array{title:string,url:string}>
+     */
+    function seo_fetch_course_city_links_for_course_state(string $stateSlug, string $courseSlug, int $limit = 16): array
+    {
+        $stateSlug = trim($stateSlug);
+        $courseSlug = trim($courseSlug);
+        if ($stateSlug === '' || $courseSlug === '' || !seo_table_exists('course_city_pages')) {
+            return [];
+        }
+        $cols = seo_static_course_city_table_columns();
+        if ($cols === [] || empty($cols['course_id']) || empty($cols['state_id'])) {
+            return [];
+        }
+        $lim = (int) max(1, min(50, $limit));
+
+        $excludedSql = '';
+        if (function_exists('seo_city_has_is_excluded_column') && seo_city_has_is_excluded_column()) {
+            $excludedSql = ' AND (ci.id IS NULL OR ci.is_excluded = 0)';
+        }
+
+        $cityJoin = '';
+        $citySelect = '';
+        if (!empty($cols['city_id']) && seo_table_exists('seo_cities')) {
+            $cityJoin = 'LEFT JOIN seo_cities ci ON ci.id = ccp.city_id';
+            $citySelect = "IFNULL(ci.city_slug, '') AS city_slug, IFNULL(ci.city_name, '') AS city_name";
+        } elseif (!empty($cols['seo_city_id']) && seo_table_exists('seo_cities')) {
+            $cityJoin = 'LEFT JOIN seo_cities ci ON ci.id = ccp.seo_city_id';
+            $citySelect = "IFNULL(ci.city_slug, '') AS city_slug, IFNULL(ci.city_name, '') AS city_name";
+        }
+
+        if ($cityJoin !== '' && $citySelect !== '') {
+            $sql = "SELECT ss.state_slug, ss.state_name, {$citySelect}
+                FROM course_city_pages ccp
+                INNER JOIN seo_courses sc ON sc.id = ccp.course_id
+                INNER JOIN seo_states ss ON ss.id = ccp.state_id
+                {$cityJoin}
+                WHERE ss.state_slug = ?
+                  AND sc.course_slug = ?
+                  AND ccp.is_active = 1 AND ccp.is_published = 1 AND ccp.is_indexable = 1
+                  AND sc.is_active = 1 AND sc.is_published = 1 AND sc.is_indexable = 1
+                  AND ss.is_active = 1 AND ss.is_excluded = 0
+                  AND (ci.id IS NULL OR ci.is_active = 1)
+                  {$excludedSql}
+                ORDER BY IFNULL(ci.city_name, '') ASC
+                LIMIT {$lim}";
+            $rows = seo_select_all($sql, 'ss', $stateSlug, $courseSlug);
+        } elseif (!empty($cols['city_slug'])) {
+            $nameExpr = !empty($cols['city_name']) ? 'ccp.city_name' : "''";
+            $sql = "SELECT ss.state_slug, ss.state_name,
+                    ccp.city_slug AS city_slug,
+                    {$nameExpr} AS city_name
+                FROM course_city_pages ccp
+                INNER JOIN seo_courses sc ON sc.id = ccp.course_id
+                INNER JOIN seo_states ss ON ss.id = ccp.state_id
+                WHERE ss.state_slug = ?
+                  AND sc.course_slug = ?
+                  AND ccp.is_active = 1 AND ccp.is_published = 1 AND ccp.is_indexable = 1
+                  AND sc.is_active = 1 AND sc.is_published = 1 AND sc.is_indexable = 1
+                  AND ss.is_active = 1 AND ss.is_excluded = 0
+                ORDER BY city_name ASC
+                LIMIT {$lim}";
+            $rows = seo_select_all($sql, 'ss', $stateSlug, $courseSlug);
+        } else {
+            return [];
+        }
+
+        $out = [];
+        $seen = [];
+        foreach ($rows as $row) {
+            $st = trim((string) ($row['state_slug'] ?? ''));
+            $citySlug = trim((string) ($row['city_slug'] ?? ''));
+            if ($st === '' || $citySlug === '') {
+                continue;
+            }
+            $url = seo_course_state_url($st, $courseSlug) . '?city=' . rawurlencode($citySlug);
+            if (isset($seen[$url])) {
+                continue;
+            }
+            $seen[$url] = true;
+            $cityName = trim((string) ($row['city_name'] ?? ''));
+            if ($cityName === '') {
+                $cityName = ucwords(str_replace('-', ' ', $citySlug));
+            }
+            $title = seo_link_course_admission_in_city('', $courseSlug, $cityName);
+            $out[] = ['title' => $title, 'url' => $url];
         }
 
         return $out;

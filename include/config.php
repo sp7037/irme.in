@@ -10,19 +10,21 @@ if (!$isSitemapMode) {
     }
 }
 
-// Caching headers for optimal browser caching
+// Caching headers for optimal browser caching (skip if HTML already started — e.g. config loaded after head output via seo_db()).
 $etag = md5(date('Y-m-d H:i'));
 $last_modified = time();
-header('Cache-Control: public, max-age=3600, must-revalidate');
-header('Expires: ' . gmdate('D, d M Y H:i:s', time() + 3600) . ' GMT');
-header('ETag: "' . $etag . '"');
-header('Last-Modified: ' . gmdate('D, d M Y H:i:s', $last_modified) . ' GMT');
+if (!headers_sent()) {
+    header('Cache-Control: public, max-age=3600, must-revalidate');
+    header('Expires: ' . gmdate('D, d M Y H:i:s', time() + 3600) . ' GMT');
+    header('ETag: "' . $etag . '"');
+    header('Last-Modified: ' . gmdate('D, d M Y H:i:s', $last_modified) . ' GMT');
 
-// Security headers
-header('X-Content-Type-Options: nosniff');
-header('X-Frame-Options: SAMEORIGIN');
-header('X-XSS-Protection: 1; mode=block');
-header('Referrer-Policy: strict-origin-when-cross-origin');
+    // Security headers
+    header('X-Content-Type-Options: nosniff');
+    header('X-Frame-Options: SAMEORIGIN');
+    header('X-XSS-Protection: 1; mode=block');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+}
 
 if (!$isSitemapMode && session_status() === PHP_SESSION_NONE) {
     @session_start();

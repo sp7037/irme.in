@@ -4,6 +4,7 @@
  */
 require_once __DIR__ . '/membership_constants.php';
 require_once __DIR__ . '/membership_mail_debug.php';
+require_once __DIR__ . '/member_id_card_render.php';
 
 // Load shop mail stack on EVERY include — must run BEFORE the early return below.
 // Otherwise a prior include can define membership_* mail functions and skip this block,
@@ -18,7 +19,9 @@ if (is_file($ml)) {
     require_once $ml;
 }
 
-if (function_exists('membership_send_paid_confirmation_to_applicant')) {
+// Use a define guard only — do NOT use function_exists(): another plugin/stub could define
+// membership_send_paid_confirmation_to_applicant and this entire file would be skipped (no ID card updates).
+if (defined('IRME_MEMBERSHIP_SEND_MEMBERSHIP_EMAILS_LOADED')) {
     return;
 }
 if (!defined('MEMBERSHIP_EMAIL_HELPERS')) {
@@ -161,6 +164,139 @@ function membership_email_activation_cert_paragraph_plain(): string
 function membership_email_activation_cert_fallback_plain(): string
 {
     return 'If you need your membership certificate as a file, please reply to this email or write to ' . membership_support_email_string() . '.';
+}
+
+/**
+ * Convert local file to data URI for robust HTML/PDF embedding.
+ */
+function membership_file_data_uri(string $absPath): ?string
+{
+    if (!is_file($absPath) || !is_readable($absPath)) {
+        return null;
+    }
+    $bytes = @file_get_contents($absPath);
+    if (!is_string($bytes) || $bytes === '') {
+        return null;
+    }
+    $ext = strtolower(pathinfo($absPath, PATHINFO_EXTENSION));
+    $mime = 'image/png';
+    if ($ext === 'jpg' || $ext === 'jpeg') {
+        $mime = 'image/jpeg';
+    } elseif ($ext === 'webp') {
+        $mime = 'image/webp';
+    }
+    return 'data:' . $mime . ';base64,' . base64_encode($bytes);
+}
+
+/**
+ * Return first existing file from ordered candidates.
+ */
+function membership_first_existing_path(array $paths): ?string
+{
+    foreach ($paths as $p) {
+        if (is_file($p)) {
+            return $p;
+        }
+    }
+    return null;
+}
+
+/**
+ * Try member-uploaded photo first, then matching student photo by email.
+ */
+function membership_member_photo_data_uri($conn, array $m): ?string
+{
+    $root = dirname(__DIR__, 2);
+    $mid = (int) ($m['id'] ?? 0);
+    $memberPhotoBase = $root . '/membership/uploads/photos/membership_' . $mid;
+    foreach (['jpg', 'jpeg', 'png', 'webp'] as $ext) {
+        $abs = $memberPhotoBase . '.' . $ext;
+        $uri = membership_file_data_uri($abs);
+        if ($uri !== null) {
+            return $uri;
+        }
+    }
+    if (!$conn) {
+        return null;
+    }
+    $email = strtolower(trim((string) ($m['email'] ?? '')));
+    if ($email === '') {
+        return null;
+    }
+    $eEsc = mysqli_real_escape_string($conn, $email);
+    $rs = mysqli_query($conn, "SELECT photo FROM students WHERE LOWER(TRIM(email))='$eEsc' ORDER BY id DESC LIMIT 1");
+    $st = ($rs && mysqli_num_rows($rs) > 0) ? mysqli_fetch_assoc($rs) : null;
+    $photo = (string) ($st['photo'] ?? '');
+    if ($photo === '') {
+        return null;
+    }
+    return membership_file_data_uri($root . '/simg/header/' . $photo);
+}
+
+/**
+ * Build membership ID card HTML suitable for PDF conversion and mail attachment.
+ * Uses shared renderer so dashboard/email/pdf stay visually in sync.
+ */
+function membership_build_member_id_card_html_for_mail($conn, array $m, string $verifyUrl): string
+{
+    $root = dirname(__DIR__, 2);
+    $memberName = (string) ($m['full_name'] ?? 'Member');
+    $membershipNo = (string) ($m['membership_no'] ?? '');
+    $memberStatus = ucfirst((string) ($m['membership_status'] ?? 'pending'));
+    $validUntilRaw = (string) ($m['valid_until'] ?? '');
+    $validUntil = $validUntilRaw !== '' ? date('d-m-Y', strtotime($validUntilRaw)) : 'Not available';
+    $email = (string) ($m['email'] ?? '');
+
+    $logoLeftPath = membership_first_existing_path([
+        $root . '/membership/assets/certificate/Logos/Tarbiyat_Logo.png',
+        $root . '/images/tarbiyat-logo.webp',
+        $root . '/images/tarbiyat-logo.png',
+    ]);
+    $logoRightPath = membership_first_existing_path([
+        $root . '/membership/assets/certificate/Logos/Certificate_IRME_Council_Logo.png',
+        $root . '/images/logo.webp',
+        $root . '/images/logo.png',
+    ]);
+    $logoWhoPath = membership_first_existing_path([
+        $root . '/membership/assets/certificate/Logos/W.H.O._Logo.png',
+        $root . '/images/who-logo.webp',
+        $root . '/images/who-logo.png',
+    ]);
+    $photoUri = membership_member_photo_data_uri($conn, $m);
+    $leftLogo = $logoLeftPath ? membership_file_data_uri($logoLeftPath) : null;
+    $rightLogo = $logoRightPath ? membership_file_data_uri($logoRightPath) : null;
+    $whoLogo = $logoWhoPath ? membership_file_data_uri($logoWhoPath) : null;
+
+    $qrDataUri = null;
+    $qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=' . rawurlencode($verifyUrl . '?no=' . rawurlencode($membershipNo));
+    $ctx = stream_context_create(['http' => ['timeout' => 8], 'https' => ['timeout' => 8]]);
+    $qrBytes = @file_get_contents($qrUrl, false, $ctx);
+    if (is_string($qrBytes) && $qrBytes !== '') {
+        $qrDataUri = 'data:image/png;base64,' . base64_encode($qrBytes);
+    }
+
+    $card = [
+        'member_name' => $memberName,
+        'membership_no' => $membershipNo,
+        'email' => $email,
+        'status' => $memberStatus,
+        'valid_upto' => $validUntil,
+        'tarbiyat_logo_src' => (string) ($leftLogo ?? ''),
+        'council_logo_src' => (string) ($rightLogo ?? ''),
+        'who_logo_src' => (string) ($whoLogo ?? ''),
+        'photo_src' => (string) ($photoUri ?? ''),
+        'qr_src' => (string) ($qrDataUri ?? ''),
+    ];
+
+    return membership_render_member_id_card_document($card, ['mode' => 'pdf', 'card_id' => 'memberIdCardMail']);
+}
+
+/**
+ * Paid confirmation always attaches the I.D. card PDF/HTML (placeholder if no photo).
+ */
+function membership_email_paid_confirmation_includes_id_card_attachment($conn, array $m, string $verifyUrl): bool
+{
+    return true;
 }
 
 /**
@@ -312,6 +448,12 @@ function membership_email_build_paid_confirmation_html(array $m, array $pay, str
         . '</p>'
         . '</td></tr></table>';
 
+    $idCardNoticeHtml = '';
+    if (membership_email_paid_confirmation_includes_id_card_attachment($conn, $m, $verifyUrl)) {
+        $idCardNoticeHtml = '<p style="margin:18px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.55;color:' . $cText . ';">'
+            . 'Membership I.D. card is also attached with this email.</p>';
+    }
+
     $disclaimer = '<p style="margin:26px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.6;color:' . $cMuted . ';">'
         . 'IRME membership represents a professional association record intended for educational and professional development purposes. '
         . 'It does not substitute statutory registration, licensure, or specialist supervision wherever applicable under law.</p>';
@@ -329,6 +471,7 @@ function membership_email_build_paid_confirmation_html(array $m, array $pay, str
         . $benefitsHtml
         . $ctaSection
         . membership_email_activation_cert_paragraph_html()
+        . $idCardNoticeHtml
         . $disclaimer
         . $closing;
 
@@ -422,6 +565,10 @@ function membership_email_build_paid_confirmation_plain(array $m, array $pay, st
     $lines[] = '  Member access (membership number + email on file): ' . $portalUrl;
     $lines[] = '';
     $lines[] = membership_email_activation_cert_paragraph_plain();
+    if (membership_email_paid_confirmation_includes_id_card_attachment($conn, $m, $verifyUrl)) {
+        $lines[] = '';
+        $lines[] = 'Membership I.D. card is also attached with this email.';
+    }
     $lines[] = '';
     $lines[] = 'LEGAL NOTICE';
     $lines[] = 'IRME membership represents a professional association record intended for educational and professional development purposes. It does not substitute statutory registration, licensure, or specialist supervision wherever applicable under law.';
@@ -517,6 +664,31 @@ function membership_send_paid_confirmation_to_applicant($conn, array $m, array $
     } catch (Throwable $e) {
         membership_mail_debug_log('cert_attachment_skip', ['message' => $e->getMessage()]);
         $attachments = [];
+    }
+
+    // I.D. card: separate try/catch so a failure here never drops the certificate attachment(s).
+    try {
+        require_once __DIR__ . '/certificate_helpers.php';
+        require_once __DIR__ . '/membership_certificate_pdf.php';
+        $idCardHtml = membership_build_member_id_card_html_for_mail($conn, $m, $verifyUrl);
+        $idPdf = membership_certificate_html_to_pdf_bytes($idCardHtml);
+        if ($idPdf !== null) {
+            $attachments[] = [
+                'name' => 'IRME-Membership-ID-Card-' . preg_replace('/[^A-Za-z0-9_-]/', '_', $no) . '.pdf',
+                'string' => $idPdf,
+                'mime' => 'application/pdf',
+            ];
+            membership_mail_debug_log('id_card_pdf_ok', ['bytes' => strlen($idPdf)]);
+        } else {
+            $attachments[] = [
+                'name' => 'IRME-Membership-ID-Card-' . preg_replace('/[^A-Za-z0-9_-]/', '_', $no) . '.html',
+                'string' => $idCardHtml,
+                'mime' => 'text/html',
+            ];
+            membership_mail_debug_log('id_card_pdf_skipped', ['reason' => 'Dompdf unavailable or render failed']);
+        }
+    } catch (Throwable $e) {
+        membership_mail_debug_log('id_card_attachment_skip', ['message' => $e->getMessage()]);
     }
 
     membership_mail_debug_log('attachments_ready', ['count' => count($attachments)]);
@@ -920,3 +1092,5 @@ function membership_mail_admin_delete_otp(string $otpPlain, array $m): bool
         . '<p>This code expires in 15 minutes. If you did not request this, ignore the email and review admin access.</p>';
     return shop_send_mail($to, 'Admin', 'IRME admin OTP — delete member #' . $mid, $body, null);
 }
+
+define('IRME_MEMBERSHIP_SEND_MEMBERSHIP_EMAILS_LOADED', true);

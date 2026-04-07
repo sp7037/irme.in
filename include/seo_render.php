@@ -22,14 +22,14 @@ if (!function_exists('seo_location_seo_fallbacks')) {
         $bareStateTitle = ($title === '' || $title === $stateName || ($slugTitle !== '' && $title === $slugTitle));
 
         if ($bareStateTitle) {
-            $title = $stateName . ' Medical & Paramedical Admission Guidance | IRME';
+            $title = $stateName . ' Medical & Paramedical Admission 2026 | IRME';
         }
         if ($h1 === '' || $h1 === $stateName || ($slugTitle !== '' && $h1 === $slugTitle)) {
-            $h1 = $stateName . ' – Courses & Admission Guidance';
+            $h1 = $stateName . ' – Courses & Admission Guidance 2026';
         }
         if ($metaDescription === '') {
             $metaDescription = 'Explore medical, paramedical and healthcare course admission guidance in ' . $stateName
-                . ' with IRME. Get eligibility, process and application support.';
+                . ' for 2026 with IRME. Get eligibility, process and application support.';
             $metaDescription = mb_substr($metaDescription, 0, 160);
         }
         if ($metaKeywords === '') {
@@ -41,13 +41,12 @@ if (!function_exists('seo_location_seo_fallbacks')) {
 }
 
 if (!function_exists('seo_render_meta_tags')) {
+    /**
+     * Extra head tags for SEO pages. Robots are output once in include/head.php via $metaRobots — do not duplicate here.
+     */
     function seo_render_meta_tags(array $seoData)
     {
-        $out = [];
-        if (!empty($seoData['robots'])) {
-            $out[] = '<meta name="robots" content="' . seo_safe_output($seoData['robots']) . '">';
-        }
-        return implode("\n", $out);
+        return '';
     }
 }
 
@@ -218,6 +217,168 @@ if (!function_exists('seo_course_display_name')) {
     }
 }
 
+if (!function_exists('seo_strip_trailing_admission_phrase')) {
+    /**
+     * Avoid "GNM Nursing Admission admission in City" when the display label already ends with "Admission".
+     */
+    function seo_strip_trailing_admission_phrase(string $label): string
+    {
+        return trim((string) preg_replace('/\s+Admission\s*$/iu', '', trim($label)));
+    }
+}
+
+if (!function_exists('seo_normalize_text_with_course')) {
+    /**
+     * Replace slug-like course tokens (e.g. cms-ed, cms ed) with the canonical display name in titles/meta.
+     */
+    function seo_normalize_text_with_course(string $text, string $displayName, string $courseSlug): string
+    {
+        $text = trim($text);
+        if ($text === '' || $displayName === '' || $courseSlug === '') {
+            return $text;
+        }
+        $slug = trim($courseSlug);
+        $variants = array_unique(array_filter([
+            $slug,
+            str_replace('-', ' ', $slug),
+            str_replace('-', '', $slug),
+        ], static function ($v) {
+            return $v !== null && $v !== '';
+        }));
+        $out = $text;
+        foreach ($variants as $v) {
+            if (mb_strlen($v) < 2) {
+                continue;
+            }
+            $out = preg_replace(
+                '/(?<![A-Za-z0-9])' . preg_quote($v, '/') . '(?![A-Za-z0-9])/iu',
+                $displayName,
+                $out
+            );
+        }
+        if (stripos($slug, 'cms') !== false && stripos($slug, 'ed') !== false) {
+            $out = preg_replace('/\bcms\s*ed\b/iu', $displayName, $out);
+            $out = preg_replace('/\bcms-ed\b/iu', $displayName, $out);
+        }
+
+        return $out;
+    }
+}
+
+if (!function_exists('seo_normalize_text_with_state_slug')) {
+    /**
+     * Replace state slug tokens in strings with the proper state display name.
+     */
+    function seo_normalize_text_with_state_slug(string $text, string $stateName, string $stateSlug): string
+    {
+        $text = trim($text);
+        if ($text === '' || $stateName === '' || $stateSlug === '') {
+            return $text;
+        }
+        $out = preg_replace('/\b' . preg_quote($stateSlug, '/') . '\b/iu', $stateName, $text);
+        $spaced = str_replace('-', ' ', $stateSlug);
+        if ($spaced !== '' && $spaced !== $stateSlug) {
+            $out = preg_replace('/\b' . preg_quote($spaced, '/') . '\b/iu', $stateName, $out);
+        }
+
+        return $out;
+    }
+}
+
+if (!function_exists('seo_finalize_seo_view')) {
+    /**
+     * Single pass: human-readable course names in title/H1/meta/OG/Twitter/schema inputs; duplicate-word cleanup.
+     */
+    function seo_finalize_seo_view(array $seoData): array
+    {
+        $type = (string) ($seoData['type'] ?? '');
+        $svc = trim((string) ($seoData['context']['service_slug'] ?? ''));
+        $raw = $seoData['raw'] ?? [];
+        $courseNameRaw = (string) ($raw['course_name'] ?? '');
+        $display = '';
+        if ($svc !== '') {
+            $display = seo_course_display_name($courseNameRaw, $svc);
+        }
+
+        $locSlug = trim((string) ($seoData['context']['location_slug'] ?? ''));
+        $stateName = trim((string) ($raw['state_name'] ?? $seoData['context']['state_name'] ?? ''));
+        if ($stateName === '' && $locSlug !== '') {
+            $stateName = ucwords(str_replace('-', ' ', $locSlug));
+        }
+
+        $fields = ['title', 'h1', 'meta_description', 'og_title', 'twitter_title', 'og_description', 'twitter_description'];
+        foreach ($fields as $f) {
+            if (empty($seoData[$f])) {
+                continue;
+            }
+            $v = (string) $seoData[$f];
+            if ($display !== '') {
+                $v = seo_normalize_text_with_course($v, $display, $svc);
+            }
+            if ($stateName !== '' && $locSlug !== '' && in_array($type, ['location', 'service_location', 'city'], true)) {
+                $v = seo_normalize_text_with_state_slug($v, $stateName, $locSlug);
+            }
+            $seoData[$f] = seo_clean_seo_phrase($v);
+        }
+
+        return $seoData;
+    }
+}
+
+if (!function_exists('seo_link_course_admission_in_city')) {
+    function seo_link_course_admission_in_city(string $courseName, string $courseSlug, string $cityName): string
+    {
+        $disp = seo_course_display_name($courseName, $courseSlug);
+        $base = seo_strip_trailing_admission_phrase($disp);
+
+        return trim($base) . ' admission in ' . trim($cityName);
+    }
+}
+
+if (!function_exists('seo_link_course_admission_in_state')) {
+    function seo_link_course_admission_in_state(string $courseName, string $courseSlug, string $stateName): string
+    {
+        $disp = seo_course_display_name($courseName, $courseSlug);
+        $base = seo_strip_trailing_admission_phrase($disp);
+
+        return trim($base) . ' admission in ' . trim($stateName);
+    }
+}
+
+if (!function_exists('seo_link_course_in_state')) {
+    /** "CMS ED in Karnataka" (no duplicate "admission"). */
+    function seo_link_course_in_state(string $courseName, string $courseSlug, string $stateName): string
+    {
+        $disp = seo_course_display_name($courseName, $courseSlug);
+        $base = seo_strip_trailing_admission_phrase($disp);
+
+        return trim($base) . ' in ' . trim($stateName);
+    }
+}
+
+if (!function_exists('seo_pretty_internal_link_title')) {
+    /**
+     * Prefer cleaned DB title; fallback must already be human-readable.
+     */
+    function seo_pretty_internal_link_title(?string $dbTitle, string $fallback, string $courseName, string $courseSlug, ?string $stateName = null, ?string $stateSlug = null): string
+    {
+        $disp = seo_course_display_name($courseName, $courseSlug);
+        $t = trim((string) $dbTitle);
+        if ($t !== '') {
+            $t = seo_normalize_text_with_course($t, $disp, $courseSlug);
+            if ($stateName !== null && $stateName !== '' && $stateSlug !== null && $stateSlug !== '') {
+                $t = seo_normalize_text_with_state_slug($t, $stateName, $stateSlug);
+            }
+            $t = seo_clean_seo_phrase($t);
+            if ($t !== '') {
+                return $t;
+            }
+        }
+
+        return $fallback;
+    }
+}
+
 if (!function_exists('seo_get_city_courses_for_state')) {
     function seo_get_city_courses_for_state(string $stateSlug, string $citySlug, string $cityName, ?string $excludeCourseSlug = null, int $limit = 8): array
     {
@@ -249,9 +410,8 @@ if (!function_exists('seo_get_city_courses_for_state')) {
             if ($courseSlug === '') {
                 continue;
             }
-            $label = seo_course_display_name((string) ($row['course_name'] ?? ''), $courseSlug);
             $links[] = [
-                'title' => $label . ' in ' . $cityName,
+                'title' => seo_link_course_admission_in_city((string) ($row['course_name'] ?? ''), $courseSlug, $cityName),
                 'url' => seo_build_city_course_url($stateSlug, $courseSlug, $citySlug),
             ];
         }
@@ -267,7 +427,6 @@ if (!function_exists('seo_get_related_cities_for_course_state')) {
         }
         $cities = seo_fetch_public_cities_by_state_slug($stateSlug);
         $links = [];
-        $courseLabel = seo_course_display_name('', $courseSlug);
         foreach ($cities as $city) {
             $citySlug = trim((string) ($city['city_slug'] ?? ''));
             $cityName = trim((string) ($city['city_name'] ?? ''));
@@ -275,7 +434,7 @@ if (!function_exists('seo_get_related_cities_for_course_state')) {
                 continue;
             }
             $links[] = [
-                'title' => $courseLabel . ' in ' . $cityName,
+                'title' => seo_link_course_admission_in_city('', $courseSlug, $cityName),
                 'url' => seo_build_city_course_url($stateSlug, $courseSlug, $citySlug),
             ];
             if (count($links) >= max(1, min(10, $limit))) {
@@ -321,6 +480,7 @@ if (!function_exists('seo_get_related_links')) {
             'state_courses' => [],
             'same_state_other_courses' => [],
             'same_course_other_states' => [],
+            'course_state_same_state_cities' => [],
             'parents' => [],
             'city_parent_state' => [],
             'city_popular_courses' => [],
@@ -335,6 +495,11 @@ if (!function_exists('seo_get_related_links')) {
         $isCityContext = seo_is_city_context_page($seoData);
         if ($cityName === '') {
             $cityName = ucwords(str_replace('-', ' ', $citySlug));
+        }
+
+        $stateName = trim((string) ($seoData['raw']['state_name'] ?? $seoData['context']['state_name'] ?? ''));
+        if ($stateName === '' && $locationSlug !== '') {
+            $stateName = ucwords(str_replace('-', ' ', $locationSlug));
         }
 
         if (!seo_table_exists('course_state_pages') || !seo_table_exists('seo_courses') || !seo_table_exists('seo_states')) {
@@ -381,8 +546,18 @@ if (!function_exists('seo_get_related_links')) {
                 $serviceSlug
             );
             foreach ($rows as $row) {
+                $st = trim((string) ($row['state_name'] ?? ''));
+                $stSlug = trim((string) ($row['state_slug'] ?? ''));
+                $fallback = seo_link_course_admission_in_state('', $serviceSlug, $st);
                 $links['course_by_state'][] = [
-                    'title' => (string) ($row['title'] ?: ($serviceSlug . ' Admission in ' . $row['state_name'])),
+                    'title' => seo_pretty_internal_link_title(
+                        isset($row['title']) ? (string) $row['title'] : null,
+                        $fallback,
+                        '',
+                        $serviceSlug,
+                        $st,
+                        $stSlug
+                    ),
                     'url' => seo_course_state_url($row['state_slug'], $serviceSlug),
                 ];
             }
@@ -402,19 +577,29 @@ if (!function_exists('seo_get_related_links')) {
                 $locationSlug
             );
             foreach ($rows as $row) {
+                $cslug = (string) ($row['course_slug'] ?? '');
+                $cname = (string) ($row['course_name'] ?? '');
+                $fallback = seo_link_course_in_state($cname, $cslug, $stateName);
                 $links['state_courses'][] = [
-                    'title' => (string) ($row['title'] ?: (seo_course_display_name((string) ($row['course_name'] ?? ''), (string) ($row['course_slug'] ?? '')) . ' in ' . ucwords(str_replace('-', ' ', $locationSlug)))),
+                    'title' => seo_pretty_internal_link_title(
+                        isset($row['title']) ? (string) $row['title'] : null,
+                        $fallback,
+                        $cname,
+                        $cslug,
+                        $stateName,
+                        $locationSlug
+                    ),
                     'url' => seo_course_state_url($locationSlug, $row['course_slug']),
                 ];
             }
         } elseif (($seoData['type'] ?? '') === 'service_location' && $serviceSlug !== '' && $locationSlug !== '') {
             $maybeAddStaticHub($serviceSlug);
             $links['parents'][] = [
-                'title' => 'View ' . ucwords(str_replace('-', ' ', $serviceSlug)) . ' Course Page',
+                'title' => seo_course_display_name('', $serviceSlug) . ' — course overview',
                 'url' => seo_course_url($serviceSlug),
             ];
             $links['parents'][] = [
-                'title' => 'Explore ' . ucwords(str_replace('-', ' ', $locationSlug)),
+                'title' => 'Explore ' . $stateName,
                 'url' => seo_state_url($locationSlug),
             ];
 
@@ -435,8 +620,18 @@ if (!function_exists('seo_get_related_links')) {
                 $serviceSlug
             );
             foreach ($sameState as $row) {
+                $cslug = (string) ($row['course_slug'] ?? '');
+                $cname = (string) ($row['course_name'] ?? '');
+                $fallback = seo_link_course_in_state($cname, $cslug, $stateName);
                 $links['same_state_other_courses'][] = [
-                    'title' => (string) ($row['title'] ?: (seo_course_display_name((string) ($row['course_name'] ?? ''), (string) ($row['course_slug'] ?? '')) . ' in ' . ucwords(str_replace('-', ' ', $locationSlug)))),
+                    'title' => seo_pretty_internal_link_title(
+                        isset($row['title']) ? (string) $row['title'] : null,
+                        $fallback,
+                        $cname,
+                        $cslug,
+                        $stateName,
+                        $locationSlug
+                    ),
                     'url' => seo_course_state_url($locationSlug, $row['course_slug']),
                 ];
             }
@@ -458,10 +653,26 @@ if (!function_exists('seo_get_related_links')) {
                 $locationSlug
             );
             foreach ($sameCourse as $row) {
+                $st = trim((string) ($row['state_name'] ?? ''));
+                $stSlug = trim((string) ($row['state_slug'] ?? ''));
+                $fallback = seo_link_course_in_state('', $serviceSlug, $st);
                 $links['same_course_other_states'][] = [
-                    'title' => (string) ($row['title'] ?: (seo_course_display_name('', $serviceSlug) . ' in ' . $row['state_name'])),
+                    'title' => seo_pretty_internal_link_title(
+                        isset($row['title']) ? (string) $row['title'] : null,
+                        $fallback,
+                        '',
+                        $serviceSlug,
+                        $st,
+                        $stSlug
+                    ),
                     'url' => seo_course_state_url($row['state_slug'], $serviceSlug),
                 ];
+            }
+
+            // Course-state page without ?city=: show in-state city links from course_city_pages (not seo_cities alone).
+            if (!$isCityContext) {
+                require_once __DIR__ . '/seo_static_course_links.php';
+                $links['course_state_same_state_cities'] = seo_fetch_course_city_links_for_course_state($locationSlug, $serviceSlug, 16);
             }
         }
 
@@ -469,7 +680,7 @@ if (!function_exists('seo_get_related_links')) {
             // Keep separate parent-state block only on state-city pages.
             if ($serviceSlug === '') {
                 $links['city_parent_state'][] = [
-                    'title' => 'Explore ' . ucwords(str_replace('-', ' ', $locationSlug)),
+                    'title' => 'Explore ' . $stateName,
                     'url' => seo_state_url($locationSlug),
                 ];
             }
@@ -478,11 +689,11 @@ if (!function_exists('seo_get_related_links')) {
                 // Course-state-city pages.
                 $maybeAddStaticHub($serviceSlug);
                 $links['parents'][] = [
-                    'title' => 'View ' . seo_course_display_name('', $serviceSlug) . ' Course Page',
+                    'title' => seo_course_display_name('', $serviceSlug) . ' — course overview',
                     'url' => seo_course_url($serviceSlug),
                 ];
                 $links['parents'][] = [
-                    'title' => 'Explore ' . ucwords(str_replace('-', ' ', $locationSlug)),
+                    'title' => 'Explore ' . $stateName,
                     'url' => seo_state_url($locationSlug),
                 ];
                 $links['city_other_courses'] = seo_get_city_courses_for_state($locationSlug, $citySlug, $cityName, $serviceSlug, 8);
@@ -515,10 +726,19 @@ if (!function_exists('seo_render_internal_links')) {
 
         $html = '<section class="py-4"><div class="container">';
 
+        $stateNameForCityHeading = trim((string) ($seoData['raw']['state_name'] ?? ''));
+        if ($stateNameForCityHeading === '') {
+            $stateNameForCityHeading = ucwords(str_replace('-', ' ', (string) ($seoData['context']['location_slug'] ?? '')));
+        }
+        if ($stateNameForCityHeading === '') {
+            $stateNameForCityHeading = 'This State';
+        }
+
         $sections = [
             'static_program_hub' => 'IRME program overview (static hub)',
             'city_parent_state' => 'Explore Parent State Page',
             'parents' => 'Explore Parent Pages',
+            'course_state_same_state_cities' => 'This Course in ' . $stateNameForCityHeading . ' Cities',
             'city_other_courses' => 'Other Courses In This City',
             'city_same_course_other_cities' => 'This Course In Other Cities Of This State',
             'city_popular_courses' => 'Explore Popular Courses In This City',
@@ -553,23 +773,60 @@ if (!function_exists('seo_build_breadcrumbs')) {
             ['name' => 'Home', 'url' => $homeUrl],
         ];
 
-        if (($seoData['type'] ?? '') === 'service') {
+        $type = (string) ($seoData['type'] ?? '');
+        $locSlug = trim((string) ($seoData['context']['location_slug'] ?? ''));
+        $stateName = trim((string) ($seoData['raw']['state_name'] ?? ''));
+        if ($stateName === '') {
+            $stateName = trim((string) ($seoData['context']['state_name'] ?? ''));
+        }
+        if ($stateName === '' && $locSlug !== '') {
+            $stateName = ucwords(str_replace('-', ' ', $locSlug));
+        }
+        $svc = trim((string) ($seoData['context']['service_slug'] ?? ''));
+
+        if ($type === 'service') {
             $list[] = ['name' => 'Courses', 'url' => seo_build_canonical_url('/courses')];
-        } elseif (($seoData['type'] ?? '') === 'location') {
+        } elseif ($type === 'location') {
             $list[] = ['name' => 'Locations', 'url' => seo_build_canonical_url('/locations')];
-            if (!empty($seoData['context']['city_slug']) && !empty($seoData['context']['location_slug'])) {
+            if (!empty($seoData['context']['city_slug']) && $locSlug !== '') {
                 $list[] = [
-                    'name' => ucwords(str_replace('-', ' ', (string) $seoData['context']['location_slug'])),
-                    'url' => seo_state_url((string) $seoData['context']['location_slug']),
+                    'name' => $stateName,
+                    'url' => seo_state_url($locSlug),
                 ];
             }
-        } elseif (($seoData['type'] ?? '') === 'service_location') {
-            if (!empty($seoData['context']['location_slug'])) {
+        } elseif ($type === 'service_location') {
+            if ($locSlug !== '') {
                 $list[] = [
-                    'name' => ucwords(str_replace('-', ' ', $seoData['context']['location_slug'])),
-                    'url' => seo_build_canonical_url('/' . $seoData['context']['location_slug']),
+                    'name' => $stateName,
+                    'url' => seo_state_url($locSlug),
                 ];
             }
+        } elseif ($type === 'city') {
+            $citySlug = trim((string) ($seoData['context']['city_slug'] ?? ''));
+            $cityName = trim((string) ($seoData['context']['city_name'] ?? ''));
+            if ($cityName === '') {
+                $cityName = ucwords(str_replace('-', ' ', $citySlug));
+            }
+            if ($locSlug !== '') {
+                $list[] = [
+                    'name' => $stateName,
+                    'url' => seo_state_url($locSlug),
+                ];
+            }
+            if ($svc !== '' && $locSlug !== '') {
+                $courseDisp = seo_course_display_name((string) ($seoData['raw']['course_name'] ?? ''), $svc);
+                $courseDisp = seo_strip_trailing_admission_phrase($courseDisp);
+                $list[] = [
+                    'name' => trim($courseDisp) . ' — ' . $stateName,
+                    'url' => seo_course_state_url($locSlug, $svc),
+                ];
+            }
+            $list[] = [
+                'name' => $seoData['h1'] ?? $seoData['title'] ?? 'Page',
+                'url' => $seoData['canonical'] ?? seo_build_canonical_url(),
+            ];
+
+            return $list;
         }
 
         $list[] = [

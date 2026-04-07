@@ -81,6 +81,24 @@ html, body {
 .gov-navbar .nav-link:hover{
   color: var(--gov-gold) !important;
 }
+
+/* Dropdown chevrons: style.css uses Font Awesome glyph \\f107 for .navbar .dropdown-toggle::after.
+   Homepage skips Font Awesome — glyph renders as a square. Use a plain CSS caret (Bootstrap-style). */
+.gov-navbar .dropdown-toggle::after {
+  content: "" !important;
+  font-family: inherit !important;
+  font-weight: 400 !important;
+  display: inline-block;
+  margin-left: 0.35em;
+  vertical-align: 0.2em;
+  border: 0;
+  border-top: 0.32em solid currentColor;
+  border-right: 0.28em solid transparent;
+  border-bottom: 0;
+  border-left: 0.28em solid transparent;
+  color: inherit;
+}
+
 .gov-cta-btn{
   background: var(--gov-gold);
   border: 0;
@@ -208,20 +226,39 @@ body { overflow-x: hidden; }
   padding: 0 !important;
 }
 
-/* Background video */
+/* Background: LCP poster image + video layered on top when activated */
 .gov-hero-bg{
   position: absolute;
   inset: 0;
   z-index: 0;
 }
 
+.gov-hero-lcp{
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  pointer-events: none;
+}
+
 .gov-hero-video{
+  position: absolute;
+  inset: 0;
+  z-index: 1;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center;
   display: block;
   filter: contrast(1.02) saturate(1.02);
+}
+
+.gov-hero-poster-only .gov-hero-video{
+  display: none;
 }
 
 .gov-hero-overlay{
@@ -362,4 +399,56 @@ body { overflow-x: hidden; }
   .cta-image-caption{
     font-size: 11px;
   }
+}
+
+/* Inline SVG helpers (homepage / shared layout when Font Awesome CSS is skipped) */
+.irme-inline-svg {
+  display: inline-block;
+  vertical-align: -0.125em;
+  width: 1em;
+  height: 1em;
+  fill: currentColor;
+}
+.irme-inline-svg--sm {
+  width: 0.875em;
+  height: 0.875em;
+}
+.irme-inline-svg--badge {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.15em;
+}
+.irme-stat-ico {
+  width: 2.5rem;
+  height: 2.5rem;
+  display: inline-block;
+}
+.irme-approval-ico {
+  width: 1.5rem;
+  height: 1.5rem;
+  display: inline-block;
+  vertical-align: middle;
+}
+.irme-award-banner {
+  width: 2rem;
+  height: 2rem;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.irme-about-ico {
+  width: 1.75rem;
+  height: 1.75rem;
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 0.5rem;
+}
+
+/* About section mission highlights (replaces former .highlight-item i Font Awesome rules) */
+.highlight-item .irme-about-ico {
+  width: 2rem;
+  height: 2rem;
+  color: #004aad;
+  margin-right: 1rem;
+  margin-top: 0.25rem;
+  flex-shrink: 0;
 }

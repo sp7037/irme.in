@@ -54,4 +54,7 @@ Thumbs.db
 # /students/vendor/
 # /school_fees/
 
+# Local Lighthouse CLI output (large JSON traces)
+/tools/lighthouse-home-*.json
+
 # Keep folder structure: add .gitkeep inside ignored dirs if you want them in repo

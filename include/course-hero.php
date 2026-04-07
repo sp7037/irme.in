@@ -36,6 +36,27 @@ if (!isset($BASE_URL)) {
                         <?php echo htmlspecialchars($courseName); ?>
                     </h1>
 
+                    <?php
+                    $showAtfConversionBlock = $showAtfConversionBlock ?? true;
+                    if ($showAtfConversionBlock) {
+                        require_once __DIR__ . '/seo_conversion_blocks.php';
+                        render_seo_conversion_styles();
+                        $atfPlaceLabel = isset($atfPlaceLabel) ? trim((string) $atfPlaceLabel) : IRME_ATF_DEFAULT_PLACE_LABEL;
+                        if ($atfPlaceLabel === '') {
+                            $atfPlaceLabel = IRME_ATF_DEFAULT_PLACE_LABEL;
+                        }
+                        if (!isset($atfCallbackHref)) {
+                            $atfCallbackHref = seo_conv_base_href('/enquiry.php');
+                        }
+                        render_seo_atf_conversion_block(
+                            $courseName,
+                            $atfPlaceLabel,
+                            $atfCallbackHref,
+                            ['show_apply_enquiry' => ($showAtfApplyEnquiry ?? true)]
+                        );
+                    }
+                    ?>
+
                     <p class="course-hero-lead mb-4">
                         <?php echo htmlspecialchars($courseDescription); ?>
                     </p>

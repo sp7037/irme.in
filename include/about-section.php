@@ -1,3 +1,6 @@
+<?php
+require_once __DIR__ . '/irme_icons.php';
+?>
 <section id="about-part" class="pt-65 pb-65">
     <div class="container">
         <div class="row align-items-top">
@@ -15,14 +18,14 @@
                     
                     <div class="mission-highlights">
                         <div class="highlight-item">
-                            <i class="fas fa-graduation-cap"></i>
+                            <?= irme_icon_graduation_cap_about() ?>
                             <div>
                                 <h4>Quality Education</h4>
                                 <p>Affiliated with W.H.O., I.R.M.A., U.G.C., and N.S.D.C. Delhi</p>
                             </div>
                         </div>
                         <div class="highlight-item">
-                            <i class="fas fa-laptop-medical"></i>
+                            <?= irme_icon_laptop_medical_about() ?>
                             <div>
                                 <h4>Flexible Learning</h4>
                                 <p>Online and in-center courses for maximum accessibility</p>

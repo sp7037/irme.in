@@ -21,6 +21,7 @@ $paths = [
     '/sitemap-courses.xml',
     '/sitemap-states.xml',
     '/sitemap-course-states.xml',
+    '/sitemap-course-cities.xml',
 ];
 
 function sitemap_test_fetch(string $url): array

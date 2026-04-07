@@ -24,7 +24,7 @@ include(__DIR__ . '/include/header.php');
            <div class="col-12 mb-5 text-center">
     <!-- Logo Placement -->
     <div class="mb-3">
-        <img src="<?= $BASE_URL ?>/images/logos/IRME_Telemedicine_Logo.png" alt="IRME Telemedicine Logo" class="img-fluid" width="150" height="60" loading="lazy" style="max-width: 150px;">
+        <img src="<?= $BASE_URL ?>/images/logos/IRME_Telemedicine_Logo.webp" alt="IRME Telemedicine Logo" class="img-fluid" width="200" height="124" loading="lazy" style="max-width: 150px;">
     </div>
     <h1 class="display-4 mb-3">Telemedicine Program</h1>
     <p class="lead mb-4">IRME Institute proudly offers a comprehensive Telemedicine Program, equipping you with both the knowledge and resources to establish your own Telemedicine Center and bridge healthcare gaps in rural and urban areas.</p>

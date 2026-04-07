@@ -85,19 +85,28 @@ include(__DIR__ . '/include/header.php');
                 <div class="row mt-4" id="certificatesSection" style="display: none;">
                     <!-- Diploma Certificate Thumbnail -->
                     <div class="col-md-4">
-                        <img src="images/certificates/Certificate.jpg" class="img-fluid rounded shadow-sm thumbnail" alt="Sample Diploma" width="400" height="300" loading="lazy" oncontextmenu="return false;" data-bs-toggle="modal" data-bs-target="#diplomaModal">
+                        <img src="images/certificates/Certificate.webp"
+                             srcset="images/certificates/Certificate-small.webp 400w, images/certificates/Certificate.webp 800w"
+                             sizes="(max-width: 600px) 400px, 800px"
+                             class="img-fluid rounded shadow-sm thumbnail" alt="Sample Diploma" width="800" height="571" loading="lazy" oncontextmenu="return false;" data-bs-toggle="modal" data-bs-target="#diplomaModal">
                         <p class="text-center mt-2 text-muted">Sample Diploma Certificate</p>
                     </div>
 
                     <!-- Marksheet Thumbnail -->
                     <div class="col-md-4">
-                        <img src="images/certificates/Marksheet.jpg" class="img-fluid rounded shadow-sm thumbnail" alt="Sample Marksheet" width="400" height="300" loading="lazy" oncontextmenu="return false;" data-bs-toggle="modal" data-bs-target="#marksheetModal">
+                        <img src="images/certificates/Marksheet.webp"
+                             srcset="images/certificates/Marksheet-small.webp 400w, images/certificates/Marksheet.webp 800w"
+                             sizes="(max-width: 600px) 400px, 800px"
+                             class="img-fluid rounded shadow-sm thumbnail" alt="Sample Marksheet" width="800" height="1120" loading="lazy" oncontextmenu="return false;" data-bs-toggle="modal" data-bs-target="#marksheetModal">
                         <p class="text-center mt-2 text-muted">Sample Marksheet</p>
                     </div>
 
                     <!-- Council Registration Thumbnail -->
                     <div class="col-md-4">
-                        <img src="images/certificates/Council_registration.jpg" class="img-fluid rounded shadow-sm thumbnail" alt="Sample Council Registration" width="400" height="300" loading="lazy" oncontextmenu="return false;" data-bs-toggle="modal" data-bs-target="#councilModal">
+                        <img src="images/certificates/Council_registration.webp"
+                             srcset="images/certificates/Council_registration-small.webp 400w, images/certificates/Council_registration.webp 528w"
+                             sizes="(max-width: 600px) 400px, 528px"
+                             class="img-fluid rounded shadow-sm thumbnail" alt="Sample Council Registration" width="528" height="759" loading="lazy" oncontextmenu="return false;" data-bs-toggle="modal" data-bs-target="#councilModal">
                         <p class="text-center mt-2 text-muted">Sample Council Registration</p>
                     </div>
                 </div>
@@ -109,7 +118,7 @@ include(__DIR__ . '/include/header.php');
                 <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content">
                         <div class="modal-body">
-                            <img src="images/sample-diploma.jpg" class="img-fluid rounded" alt="Sample Diploma" width="800" height="600" loading="lazy" oncontextmenu="return false;">
+                            <img src="images/certificates/Certificate.webp" class="img-fluid rounded" alt="Sample Diploma" width="800" height="571" loading="lazy" oncontextmenu="return false;">
                         </div>
                     </div>
                 </div>
@@ -120,7 +129,7 @@ include(__DIR__ . '/include/header.php');
                 <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content">
                         <div class="modal-body">
-                            <img src="images/sample-marksheet.jpg" class="img-fluid rounded" alt="Sample Marksheet" width="800" height="600" loading="lazy" oncontextmenu="return false;">
+                            <img src="images/certificates/Marksheet.webp" class="img-fluid rounded" alt="Sample Marksheet" width="800" height="1120" loading="lazy" oncontextmenu="return false;">
                         </div>
                     </div>
                 </div>
@@ -131,7 +140,7 @@ include(__DIR__ . '/include/header.php');
                 <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content">
                         <div class="modal-body">
-                            <img src="images/sample-council-registration.jpg" class="img-fluid rounded" alt="Sample Council Registration" width="800" height="600" loading="lazy" oncontextmenu="return false;">
+                            <img src="images/certificates/Council_registration.webp" class="img-fluid rounded" alt="Sample Council Registration" width="528" height="759" loading="lazy" oncontextmenu="return false;">
                         </div>
                     </div>
                 </div>

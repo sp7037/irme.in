@@ -2,6 +2,9 @@
 declare(strict_types=1);
 
 session_start();
+if (empty($_SESSION['seo_admin_csrf'])) {
+    $_SESSION['seo_admin_csrf'] = bin2hex(random_bytes(32));
+}
 if (!isset($_SESSION['aid']) || empty($_SESSION['aid'])) {
     header('location:../index.php');
     exit;
@@ -14,6 +17,7 @@ $activeMenu = 'seo_management';
 require_once __DIR__ . '/../../include/config.php';
 require_once __DIR__ . '/../../../include/seo_helpers.php';
 require_once __DIR__ . '/../../../include/seo_audit_service.php';
+require_once __DIR__ . '/../../../include/seo_leads_schema.php';
 
 $admin_base = (stripos($_SERVER['HTTP_HOST'] ?? '', 'localhost') !== false || stripos($_SERVER['HTTP_HOST'] ?? '', '127.0.0.1') !== false) ? '/irme.in/admin' : '/admin';
 $currentDateTime = date('l, F j, Y - g:i A');
@@ -38,6 +42,8 @@ if ($conn) {
         updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
         UNIQUE KEY uk_page_key (page_key)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+    @seo_leads_install_or_upgrade($conn);
 }
 
 function seo_admin_h(string $v): string

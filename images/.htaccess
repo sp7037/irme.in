@@ -1,5 +1,6 @@
 # Enable proper MIME types for image files
 <IfModule mod_mime.c>
+    AddType image/webp webp
     AddType image/svg+xml svg svgz
     AddEncoding gzip svgz
 </IfModule>

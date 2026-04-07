@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/irme_icons.php';
 if (!isset($BASE_URL)) {
   $host = $_SERVER['HTTP_HOST'] ?? '';
   $isLocal = stripos($host, 'localhost') !== false || stripos($host, '127.0.0.1') !== false;
@@ -6,9 +7,9 @@ if (!isset($BASE_URL)) {
 }
 
 // ✅ Put your files in /images/
-$logoIRME     = $BASE_URL . '/images/logo.png';
-$logoTarbiyat = $BASE_URL . '/images/tarbiyat-logo.png';  // create this file
-$logoWHO      = $BASE_URL . '/images/who-logo.png';       // create this file
+$logoIRME     = $BASE_URL . '/images/logo.webp';
+$logoTarbiyat = $BASE_URL . '/images/tarbiyat-logo.webp';
+$logoWHO      = $BASE_URL . '/images/who-logo.webp';
 ?>
 
 <header class="gov-header">
@@ -17,8 +18,8 @@ $logoWHO      = $BASE_URL . '/images/who-logo.png';       // create this file
   <div class="gov-topbar">
     <div class="container d-flex align-items-center justify-content-between py-1">
       <div class="d-flex align-items-center gap-3 small">
-        <span><i class="fa-solid fa-envelope me-1"></i> info@irme.in</span>
-        <span class="d-none d-md-inline"><i class="fa-solid fa-phone me-1"></i> +91 70374 44888</span>
+        <span><?= irme_icon_envelope() ?> info@irme.in</span>
+        <span class="d-none d-md-inline"><?= irme_icon_phone() ?> +91 70374 44888</span>
       </div>
 
       <div class="d-flex align-items-center gap-2 small">
@@ -35,7 +36,7 @@ $logoWHO      = $BASE_URL . '/images/who-logo.png';       // create this file
 
         <div class="col-6 col-md-3">
           <a href="<?= $BASE_URL ?>/index.php" class="d-inline-flex align-items-center gap-2 text-decoration-none">
-            <img src="<?= $logoIRME ?>" alt="IRME" class="gov-logo" width="180" height="60" loading="eager">
+            <img src="<?= $logoIRME ?>" alt="IRME" class="gov-logo" width="200" height="54" loading="eager">
           </a>
         </div>
 
@@ -52,15 +53,15 @@ $logoWHO      = $BASE_URL . '/images/who-logo.png';       // create this file
     <img src="<?= $logoTarbiyat ?>"
          alt="Tarbiyat Sociotech Foundation"
          class="gov-logo"
-         width="120"
-         height="60"
+         width="131"
+         height="141"
          loading="eager">
 
     <img src="<?= $logoWHO ?>"
          alt="World Health Organization"
          class="gov-logo gov-logo-who"
-         width="120"
-         height="60"
+         width="200"
+         height="176"
          loading="eager">
 
   </div>
@@ -104,7 +105,6 @@ $logoWHO      = $BASE_URL . '/images/who-logo.png';       // create this file
           </li>
 
           <li class="nav-item"><a class="nav-link" href="<?= $BASE_URL ?>/approvals.php">Approvals</a></li>
-          <li class="nav-item"><a class="nav-link" href="<?= $BASE_URL ?>/reviews.php">Reviews</a></li>
 
           <li class="nav-item dropdown">
             <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Students</a>
@@ -116,9 +116,17 @@ $logoWHO      = $BASE_URL . '/images/who-logo.png';       // create this file
           </li>
 
           <li class="nav-item"><a class="nav-link" href="<?= $BASE_URL ?>/contact.php">Contact</a></li>
-          <li class="nav-item"><a class="nav-link" href="<?= $BASE_URL ?>/shop">Buy CMS ED Book</a></li>
           <li class="nav-item"><a class="nav-link" href="<?= $BASE_URL ?>/membership.php">Membership</a></li>
-          <li class="nav-item"><a class="nav-link" href="<?= $BASE_URL ?>/enquiry.php">Apply Now</a></li>
+
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" id="nav-more-toggle">More</a>
+            <ul class="dropdown-menu" aria-labelledby="nav-more-toggle">
+              <li><a class="dropdown-item" href="<?= $BASE_URL ?>/reviews.php">Reviews</a></li>
+              <li><a class="dropdown-item" href="<?= $BASE_URL ?>/enquiry.php">Apply Now</a></li>
+              <li><a class="dropdown-item" href="<?= $BASE_URL ?>/shop">Buy CMS ED Book</a></li>
+            </ul>
+          </li>
+
           <li class="nav-item"><a class="nav-link" href="https://mbbs.irme.in" target="_blank" rel="noopener">MBBS Abroad</a></li>
 
         </ul>

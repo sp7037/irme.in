@@ -17,6 +17,20 @@ if (!$seoData) {
     seo_404('This SEO page is not published or does not exist.');
 }
 
+$seoData = seo_finalize_seo_view($seoData);
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+require_once __DIR__ . '/include/seo_conversion_blocks.php';
+$seoConvLabels = seo_conv_get_labels($seoData);
+$seoShowConversion = seo_conv_should_render($seoData);
+$seo_show_whatsapp_float = $seoShowConversion;
+if ($seoShowConversion && empty($_SESSION['lead_csrf_token'])) {
+    $_SESSION['lead_csrf_token'] = bin2hex(random_bytes(32));
+}
+
 $citySeoContext = null;
 if (($seoData['type'] ?? '') === 'city') {
     $citySeoContext = [
@@ -41,14 +55,32 @@ $pageDescription = $seoData['meta_description'];
 $pageKeywords = $seoData['meta_keywords'];
 $canonicalUrl = $seoData['canonical'];
 $pageImage = $seoData['image'];
+if (trim((string) $pageImage) === '' && in_array(($seoData['type'] ?? ''), ['service_location', 'city'], true)) {
+    $slug = trim((string) ($seoData['context']['service_slug'] ?? ''));
+    if ($slug !== '') {
+        $courseRow = seo_get_service_by_slug($slug);
+        if ($courseRow) {
+            $fromCourse = trim((string) ($courseRow['default_og_image'] ?? $courseRow['og_image'] ?? ''));
+            if ($fromCourse !== '') {
+                $pageImage = $fromCourse;
+                $seoData['image'] = $fromCourse;
+            }
+        }
+    }
+}
 $metaRobots = $seoData['robots'];
 
 $breadcrumbs = seo_build_breadcrumbs($seoData);
 $extraHeadTags = [];
-$extraHeadTags[] = seo_render_meta_tags($seoData);
 $extraHeadTags[] = seo_render_schema($seoData);
 $extraHeadTags[] = seo_render_breadcrumb_schema($breadcrumbs);
 $extraHeadTags[] = seo_render_faq_schema($seoData['faqs'] ?? []);
+
+if ($seoShowConversion) {
+    ob_start();
+    render_seo_conversion_styles();
+    $extraHeadTags[] = ob_get_clean();
+}
 $extraHeadTags = implode("\n", array_filter($extraHeadTags));
 
 $topCities = [];
@@ -63,8 +95,38 @@ include __DIR__ . '/include/head.php';
 include __DIR__ . '/include/header.php';
 ?>
 
-<main class="py-4">
+<main class="py-4 seo-landing-main<?= !empty($seo_show_whatsapp_float) ? ' seo-sticky-mobile' : '' ?>">
     <div class="container">
+        <?php if (!empty($_SESSION['lead_capture_flash'])) : ?>
+            <?php
+            $flash = $_SESSION['lead_capture_flash'];
+            unset($_SESSION['lead_capture_flash']);
+            $flashKind = (string) ($flash['type'] ?? '');
+            $flashType = $flashKind === 'error' ? 'danger' : 'success';
+            $isDuplicate = $flashKind === 'duplicate';
+            $flashRich = !empty($flash['rich']) && (($flashType === 'success') || $isDuplicate);
+            $flashWa = (string) ($flash['wa_url'] ?? '');
+            $flashMsg = (string) ($flash['msg'] ?? '');
+            ?>
+            <?php if ($flashRich && $flashWa !== '') : ?>
+                <div class="alert alert-success mb-3 border border-success shadow-sm" role="status">
+                    <?php if ($isDuplicate && $flashMsg !== '') : ?>
+                        <p class="mb-3"><?= seo_safe_output($flashMsg) ?></p>
+                    <?php else : ?>
+                        <p class="mb-2 fw-semibold">Thank you. Your request has been received.</p>
+                        <p class="mb-2">Our team will contact you shortly.</p>
+                        <p class="mb-3">For faster response, you may also WhatsApp us now.</p>
+                    <?php endif; ?>
+                    <a class="btn btn-success" href="<?= seo_safe_output($flashWa) ?>"
+                       onclick="<?= seo_safe_output("trackWhatsAppClick('seo_page')") ?>"
+                       target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
+                </div>
+            <?php else : ?>
+                <div class="alert alert-<?= $flashType ?> mb-3" role="alert">
+                    <?= seo_safe_output($flashMsg !== '' ? $flashMsg : 'Thank you — we will call you shortly.') ?>
+                </div>
+            <?php endif; ?>
+        <?php endif; ?>
         <nav aria-label="breadcrumb" class="mb-3">
             <ol class="breadcrumb">
                 <?php foreach ($breadcrumbs as $i => $crumb): ?>
@@ -80,8 +142,35 @@ include __DIR__ . '/include/header.php';
             </ol>
         </nav>
 
+        <?php
+        $isCityCourse = (($seoData['type'] ?? '') === 'city' && ($seoConvLabels['service_slug'] ?? '') !== '');
+        ?>
+
         <section class="mb-4">
             <h1 class="mb-3"><?= seo_safe_output($seoData['h1']) ?></h1>
+            <?php if ($seoShowConversion && trim((string) ($seoConvLabels['course'] ?? '')) !== '') : ?>
+                <?php
+                $atfOpts = [];
+                if ($isCityCourse) {
+                    $atfOpts['state_for_message'] = (string) ($seoConvLabels['state'] ?? '');
+                    $cn = $seoConvLabels['city'] ?? null;
+                    $atfOpts['city_for_message'] = ($cn !== null && trim((string) $cn) !== '') ? trim((string) $cn) : '';
+                }
+                render_seo_atf_conversion_block(
+                    (string) $seoConvLabels['course'],
+                    seo_atf_resolve_place($seoData),
+                    null,
+                    $atfOpts
+                );
+                ?>
+            <?php endif; ?>
+            <?php if ($seoShowConversion && $isCityCourse) : ?>
+                <?php render_urgency_block($seoConvLabels['course'], $seoConvLabels['state']); ?>
+            <?php endif; ?>
+            <?php if ($seoShowConversion && !$isCityCourse) : ?>
+                <?php render_trust_block(); ?>
+                <?php render_social_proof(); ?>
+            <?php endif; ?>
             <?php if (!empty($seoData['intro'])): ?>
                 <p class="lead"><?= nl2br(seo_safe_output($seoData['intro'])) ?></p>
             <?php endif; ?>
@@ -105,6 +194,11 @@ include __DIR__ . '/include/header.php';
                     <?php endif; ?>
                 </div>
             </section>
+        <?php endif; ?>
+
+        <?php if ($seoShowConversion && $isCityCourse) : ?>
+            <?php render_trust_block(); ?>
+            <?php render_social_proof(); ?>
         <?php endif; ?>
 
         <?php if (!empty($topCities)): ?>
@@ -165,6 +259,11 @@ include __DIR__ . '/include/header.php';
             </section>
         <?php endif; ?>
 
+        <?php if ($seoShowConversion && trim((string) ($seoConvLabels['course'] ?? '')) !== '') : ?>
+            <?php render_offer_block(); ?>
+            <?php render_seo_funnel_links($seoData); ?>
+        <?php endif; ?>
+
         <?php if (!empty($seoData['faqs'])): ?>
             <section class="mb-4">
                 <h2 class="h4">Frequently Asked Questions</h2>
@@ -185,15 +284,36 @@ include __DIR__ . '/include/header.php';
             </section>
         <?php endif; ?>
 
-        <section class="mb-4">
-            <a class="btn btn-primary" href="<?= seo_safe_output($seoData['cta_url']) ?>">
-                <?= seo_safe_output($seoData['cta_text']) ?>
-            </a>
-        </section>
+        <?php if ($seoShowConversion && trim((string) ($seoConvLabels['course'] ?? '')) !== '') : ?>
+            <?php
+            render_irme_cta(
+                $seoConvLabels['course'],
+                $seoConvLabels['state'],
+                $isCityCourse ? $seoConvLabels['city'] : null,
+                true,
+                'irme-seo-callback'
+            );
+            ?>
+            <section class="mb-4">
+                <a class="btn btn-outline-primary" href="<?= seo_safe_output($seoData['cta_url']) ?>">
+                    <?= seo_safe_output($seoData['cta_text']) ?>
+                </a>
+            </section>
+        <?php else : ?>
+            <section class="mb-4">
+                <a class="btn btn-primary" href="<?= seo_safe_output($seoData['cta_url']) ?>">
+                    <?= seo_safe_output($seoData['cta_text']) ?>
+                </a>
+            </section>
+        <?php endif; ?>
     </div>
 
     <?= seo_render_internal_links($seoData) ?>
 </main>
+
+<?php if (!empty($seo_show_whatsapp_float)) : ?>
+    <?php render_seo_sticky_mobile_cta(); ?>
+<?php endif; ?>
 
 <?= seo_debug_dump() ?>
 

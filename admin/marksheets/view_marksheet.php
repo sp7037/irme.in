@@ -528,19 +528,19 @@ $sr_no = $marksheet['id'];
                 <div class="statement-header text-center mb-4">
                     <h3 class="d-flex justify-content-between align-items-center">
                         <!-- Logo -->
-                        <img src="https://irme.in/images/logos/logo.png" alt="IRME Logo" style="max-height: 90px;" 
+                        <img src="https://irme.in/images/logos/logo.webp" alt="IRME Logo" style="max-height: 90px;" 
                              onerror="this.outerHTML='<div class=\'logo-placeholder\' style=\'max-height: 90px; width: 90px;\'>IRME Logo</div>'">
                         
                         <span style="font-size: 28px; font-weight: 900;">INSTITUTE OF RURAL MEDICAL EDUCATION (IRME)</span>
                         
                         <!-- QR Code -->
-                        <img src="https://irme.in/images/logos/qr.png" alt="QR Code" style="width:100px; max-height: 120px;" 
+                        <img src="https://irme.in/images/logos/qr.webp" alt="QR Code" style="width:100px; max-height: 120px;" 
                              onerror="this.outerHTML='<div class=\'logo-placeholder\' style=\'width:100px; max-height: 120px;\'>QR Code</div>'">
                     </h3>
                     
                     <div class="d-flex justify-content-center align-items-center">
                         <!-- Tarbiyat Logo -->
-                        <img src="https://irme.in/images/logos/Tarbiyat_Sociotech_Foundation.png" alt="Tarbiyat Logo" style="max-height: 80px; margin-right: 40px;" 
+                        <img src="https://irme.in/images/logos/Tarbiyat_Sociotech_Foundation.webp" alt="Tarbiyat Logo" style="max-height: 80px; margin-right: 40px;" 
                              onerror="this.outerHTML='<div class=\'logo-placeholder\' style=\'max-height: 80px; width: 80px; margin-right: 40px;\'>Tarbiyat</div>'">
                         
                         <div class="text-center logo-text">
@@ -552,7 +552,7 @@ $sr_no = $marksheet['id'];
                         </div>
                         
                         <!-- WHO Logo -->
-                        <img src="https://irme.in/images/logos/who-logo.png" alt="W.H.O. Logo" style="max-height: 80px; margin-left: 40px;" 
+                        <img src="https://irme.in/images/logos/who-logo.webp" alt="W.H.O. Logo" style="max-height: 80px; margin-left: 40px;" 
                              onerror="this.outerHTML='<div class=\'logo-placeholder\' style=\'max-height: 80px; width: 80px; margin-left: 40px;\'>WHO</div>'">
                     </div>
                     
@@ -616,7 +616,7 @@ $sr_no = $marksheet['id'];
                 <!-- Certificate Footer with Signatures -->
                 <div class="certificate-footer">
                     <div class="signature-section">
-                        <img src="https://irme.in/images/logos/prepared.png" alt="Director Signature" class="signature-image"
+                        <img src="https://irme.in/images/logos/prepared.webp" alt="Director Signature" class="signature-image"
                              onerror="this.outerHTML='<span class=\'logo-placeholder\'>Director Signature</span>'">
                         <div class="signature-line"></div>
                         <strong>Director</strong><br>
@@ -624,7 +624,7 @@ $sr_no = $marksheet['id'];
                     </div>
                     
                     <div class="signature-section seal-section">
-                        <img src="https://irme.in/images/logos/Irme_Stamp.png" alt="IRME Institute Seal" class="irme-seal"
+                        <img src="https://irme.in/images/logos/Irme_Stamp.webp" alt="IRME Institute Seal" class="irme-seal"
                              onerror="this.outerHTML='<div class=\'logo-placeholder\' style=\'width:100px; height:100px;\'>Official Seal</div>'">
                         <div style="text-align: center; margin-top: 5px;">
                             <strong>IRME Institute</strong><br>
@@ -633,7 +633,7 @@ $sr_no = $marksheet['id'];
                     </div>
                     
                     <div class="signature-section">
-                        <img src="https://irme.in/images/logos/ragistrar.png" alt="Registrar Signature" class="signature-image"
+                        <img src="https://irme.in/images/logos/ragistrar.webp" alt="Registrar Signature" class="signature-image"
                              onerror="this.outerHTML='<span class=\'logo-placeholder\'>Registrar Signature</span>'">
                         <div class="signature-line"></div>
                         <strong>Registrar</strong><br>

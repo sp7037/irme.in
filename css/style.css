@@ -2,7 +2,7 @@
     Theme Default Styles
 ===========================*/
 
-@import url('https://fonts.googleapis.com/css?family=Montserrat:300,400,500,600,700|Roboto:300,400,500,700');
+/* Google Fonts: non-blocking from include/head.php (display=swap); homepage may skip via $irmeLoadGoogleFonts + css/home-typography.css */
 
 body {
     font-family: 'Roboto', sans-serif;

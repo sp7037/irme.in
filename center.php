@@ -201,7 +201,7 @@ if(isset($_POST['submit']))
     <title>IRME</title>
     
     <!--====== Favicon Icon ======-->
-    <link rel="shortcut icon" href="images/favicon.png" type="image/png">
+    <link rel="icon" href="images/favicon.webp" type="image/webp">
 
     <!--====== Slick css ======-->
     <link rel="stylesheet" href="css/slick.css">

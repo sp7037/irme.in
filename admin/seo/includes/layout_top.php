@@ -42,5 +42,6 @@
                 <a class="btn btn-sm btn-outline-primary" href="<?= $admin_base ?>/seo/cities.php">Cities</a>
                 <a class="btn btn-sm btn-outline-primary" href="<?= $admin_base ?>/seo/insights.php">Insights</a>
                 <a class="btn btn-sm btn-outline-primary" href="<?= $admin_base ?>/seo/tools.php">Tools</a>
+                <a class="btn btn-sm btn-outline-success" href="<?= $admin_base ?>/seo_leads.php">SEO Leads</a>
             </div>
 
