@@ -300,21 +300,24 @@ function membership_email_paid_confirmation_includes_id_card_attachment($conn, a
 }
 
 /**
- * Up to 8 benefit headings for activation email (short_title or title only; no body HTML).
+ * Up to $maxLines benefit headings for activation email (short_title or title only; no body HTML).
  *
  * @return list<string> plain text lines (not HTML-escaped)
  */
-function membership_email_activation_benefit_headings($conn, array $m): array
+function membership_email_activation_benefit_headings($conn, array $m, int $maxLines = 8): array
 {
     if (!$conn) {
         return [];
+    }
+    if ($maxLines < 1) {
+        $maxLines = 8;
     }
     require_once __DIR__ . '/membership_benefits_helpers.php';
     require_once __DIR__ . '/membership_html_sanitize.php';
     $rows = membership_benefits_fetch_for_context($conn, 'success', (string) ($m['fee_type'] ?? ''));
     $out = [];
     foreach ($rows as $row) {
-        if (count($out) >= 8) {
+        if (count($out) >= $maxLines) {
             break;
         }
         $head = trim((string) ($row['short_title'] ?? ''));
@@ -345,7 +348,7 @@ function membership_email_activation_benefit_headings($conn, array $m): array
  * Rich HTML for paid membership confirmation (shared: payment verify + admin resend).
  * Email-safe tables / inline CSS only; no external assets or flexbox.
  */
-function membership_email_build_paid_confirmation_html(array $m, array $pay, string $verifyUrl, $conn): string
+function membership_email_build_paid_confirmation_html(array $m, array $pay, string $verifyUrl, $conn, string $emailVariant = 'annual'): string
 {
     $cPrimary = '#1a365d';
     $cPrimaryHi = '#234a7a';
@@ -380,6 +383,8 @@ function membership_email_build_paid_confirmation_html(array $m, array $pay, str
     $updatesEsc = htmlspecialchars($updatesUrl, ENT_QUOTES, 'UTF-8');
     $hubEsc = htmlspecialchars($hubUrl, ENT_QUOTES, 'UTF-8');
 
+    $isLegacyVariant = ($emailVariant === 'legacy');
+
     $logoUrl = membership_email_activation_logo_url();
     $logoBlock = '';
     if ($logoUrl !== '') {
@@ -388,12 +393,14 @@ function membership_email_build_paid_confirmation_html(array $m, array $pay, str
             . 'style="display:block;max-width:160px;height:auto;margin:0 0 16px 0;border:0;outline:none;text-decoration:none;">';
     }
 
-    $benefitLines = membership_email_activation_benefit_headings($conn, $m);
+    $benefitMax = $isLegacyVariant ? 6 : 8;
+    $benefitLines = membership_email_activation_benefit_headings($conn, $m, $benefitMax);
     $benefitsHtml = '';
     if (!empty($benefitLines)) {
+        $benefitsTitle = $isLegacyVariant ? 'Key membership benefits (summary of six)' : 'Your Membership Benefits';
         $benefitsHtml .= '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:28px 0 0;border:1px solid ' . $cBorder . ';border-radius:6px;background:' . $cSoftBg . ';">'
             . '<tr><td style="padding:20px 22px;">'
-            . '<p style="margin:0 0 12px;font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:bold;color:' . $cPrimary . ';text-transform:uppercase;letter-spacing:0.06em;">Your Membership Benefits</p>'
+            . '<p style="margin:0 0 12px;font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:bold;color:' . $cPrimary . ';text-transform:uppercase;letter-spacing:0.06em;">' . htmlspecialchars($benefitsTitle, ENT_QUOTES, 'UTF-8') . '</p>'
             . '<ul style="margin:0;padding:0 0 0 18px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.55;color:' . $cText . ';">';
         foreach ($benefitLines as $line) {
             $benefitsHtml .= '<li style="margin:0 0 8px;">' . htmlspecialchars($line, ENT_QUOTES, 'UTF-8') . '</li>';
@@ -426,6 +433,13 @@ function membership_email_build_paid_confirmation_html(array $m, array $pay, str
         . '<p style="margin:0 0 14px;font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:bold;color:' . $cPrimary . ';text-transform:uppercase;letter-spacing:0.06em;">Membership details</p>'
         . $detailsInner
         . '</td></tr></table>';
+
+    $headerSubtitle = $isLegacyVariant
+        ? 'Legacy membership — welcome'
+        : 'Annual Membership Activation Confirmation';
+    $headerLead = $isLegacyVariant
+        ? 'Your <strong style="color:#ffffff;">All India Paramedical Council (IRME)</strong> membership record is confirmed below, with your certificate and member benefits.'
+        : 'We are pleased to inform you that your <strong style="color:#ffffff;">IRME Annual Membership</strong> has been successfully activated.';
 
     $btnVerify = membership_email_cta_button($verifyUrl, 'Verify Membership', $cPrimary);
     $btnHub = membership_email_cta_button($hubUrl, 'Membership Information', $cPrimaryHi);
@@ -463,10 +477,25 @@ function membership_email_build_paid_confirmation_html(array $m, array $pay, str
         . '<p style="margin:14px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.55;color:' . $cText . ';">Regards,<br>'
         . '<strong>IRME Institute</strong></p>';
 
+    $legacyWelcomeHtml = '';
+    if ($isLegacyVariant) {
+        $legacyWelcomeHtml = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px;border:1px solid ' . $cBorder . ';border-radius:6px;background:#f8fafc;">'
+            . '<tr><td style="padding:18px 20px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.65;color:' . $cText . ';">'
+            . '<p style="margin:0 0 12px;">Thank you for your association with <strong>IRME Institute</strong>. We are pleased to confirm that you are now recorded as a member of the <strong>All India Paramedical Council (IRME)</strong> — the same professional body that recognises your course and membership credentials.</p>'
+            . '<p style="margin:0 0 12px;">As a member, you are entitled to the <strong>privileged benefits</strong> available to IRME members (fees, renewal, and updates are published on the membership hub). A concise summary of <strong>six key benefit headings</strong> appears below; the full list and ongoing updates are available through the membership information link in this email.</p>'
+            . '<p style="margin:0;">Please keep your membership number and certificate for verification and future renewals.</p>'
+            . '</td></tr></table>';
+    }
+
+    $introLine = $isLegacyVariant
+        ? 'Your membership details and official institute information are set out below.'
+        : 'Below are your membership details and official institute information for your reference.';
+
     $bodyInner = ''
         . '<p style="margin:0 0 14px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:' . $cText . ';">Dear ' . $firstName . ',</p>'
+        . $legacyWelcomeHtml
         . '<p style="margin:0 0 22px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:' . $cText . ';">'
-        . 'Below are your membership details and official institute information for your reference.</p>'
+        . htmlspecialchars($introLine, ENT_QUOTES, 'UTF-8') . '</p>'
         . $detailsCard
         . $benefitsHtml
         . $ctaSection
@@ -475,13 +504,15 @@ function membership_email_build_paid_confirmation_html(array $m, array $pay, str
         . $disclaimer
         . $closing;
 
+    $headerSubtitleEsc = htmlspecialchars($headerSubtitle, ENT_QUOTES, 'UTF-8');
+
     $headerBand = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:' . $cPrimary . ';">'
         . '<tr><td style="padding:28px 28px 26px;">'
         . $logoBlock
         . '<p style="margin:0;font-family:Arial,Helvetica,sans-serif;font-size:22px;font-weight:bold;color:#ffffff;letter-spacing:0.02em;line-height:1.25;">IRME Institute</p>'
-        . '<p style="margin:10px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#b8c9db;line-height:1.45;">Annual Membership Activation Confirmation</p>'
+        . '<p style="margin:10px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#b8c9db;line-height:1.45;">' . $headerSubtitleEsc . '</p>'
         . '<p style="margin:18px 0 0;padding-top:18px;border-top:1px solid rgba(255,255,255,0.2);font-family:Arial,Helvetica,sans-serif;font-size:15px;color:#e8eef4;line-height:1.55;">'
-        . 'We are pleased to inform you that your <strong style="color:#ffffff;">IRME Annual Membership</strong> has been successfully activated.</p>'
+        . $headerLead . '</p>'
         . '</td></tr></table>';
 
     $footerBand = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:' . $cFooterBg . ';border-top:1px solid ' . $cBorder . ';">'
@@ -506,7 +537,7 @@ function membership_email_build_paid_confirmation_html(array $m, array $pay, str
 /**
  * Plain-text activation email (matches HTML content; used as MIME AltBody when supported).
  */
-function membership_email_build_paid_confirmation_plain(array $m, array $pay, string $verifyUrl, $conn): string
+function membership_email_build_paid_confirmation_plain(array $m, array $pay, string $verifyUrl, $conn, string $emailVariant = 'annual'): string
 {
     $fullNameRaw = (string) ($m['full_name'] ?? 'Member');
     $firstName = membership_email_first_given_name($fullNameRaw);
@@ -522,16 +553,30 @@ function membership_email_build_paid_confirmation_plain(array $m, array $pay, st
     $updatesUrl = preg_replace('#/verify\.php([?#].*)?$#', '/updates.php', $verifyUrl);
     $hubUrl = membership_public_main_landing_url();
 
+    $isLegacyVariant = ($emailVariant === 'legacy');
+    $plainTitle = $isLegacyVariant ? 'Legacy membership — welcome' : 'Annual Membership Activation Confirmation';
+    $plainLead = $isLegacyVariant
+        ? 'Your All India Paramedical Council (IRME) membership record is confirmed below, with certificate and member benefits.'
+        : 'We are pleased to inform you that your IRME Annual Membership has been successfully activated.';
+    $plainIntro = $isLegacyVariant
+        ? 'Your membership details and official institute information are set out below.'
+        : 'Below are your membership details and official institute information for your reference.';
+
     $lines = [];
     $lines[] = 'IRME INSTITUTE';
-    $lines[] = 'Annual Membership Activation Confirmation';
+    $lines[] = $plainTitle;
     $lines[] = str_repeat('─', 52);
     $lines[] = '';
-    $lines[] = 'We are pleased to inform you that your IRME Annual Membership has been successfully activated.';
+    $lines[] = $plainLead;
     $lines[] = '';
     $lines[] = 'Dear ' . $firstName . ',';
     $lines[] = '';
-    $lines[] = 'Below are your membership details and official institute information for your reference.';
+    if ($isLegacyVariant) {
+        $lines[] = 'Thank you for your association with IRME Institute. We confirm that you are now recorded as a member of the All India Paramedical Council (IRME).';
+        $lines[] = 'As a member, you are entitled to the privileged benefits available to IRME members. A summary of six key benefit headings follows; see the membership hub link for the full list.';
+        $lines[] = '';
+    }
+    $lines[] = $plainIntro;
     $lines[] = '';
     $lines[] = 'MEMBERSHIP DETAILS';
     $lines[] = '  Membership Number:    ' . $no;
@@ -544,9 +589,9 @@ function membership_email_build_paid_confirmation_plain(array $m, array $pay, st
     $lines[] = '  Council Reference:    ' . $council;
     $lines[] = '';
 
-    $benefitLines = membership_email_activation_benefit_headings($conn, $m);
+    $benefitLines = membership_email_activation_benefit_headings($conn, $m, $isLegacyVariant ? 6 : 8);
     if (!empty($benefitLines)) {
-        $lines[] = 'YOUR MEMBERSHIP BENEFITS';
+        $lines[] = $isLegacyVariant ? 'KEY MEMBERSHIP BENEFITS (SUMMARY OF SIX)' : 'YOUR MEMBERSHIP BENEFITS';
         foreach ($benefitLines as $b) {
             $lines[] = '  • ' . $b;
         }
@@ -585,9 +630,48 @@ function membership_email_build_paid_confirmation_plain(array $m, array $pay, st
 }
 
 /**
- * Send paid confirmation + certificate attachment to applicant (used after payment + admin resend).
+ * Certificate + ID attachments for paid confirmation (annual rules, or legacy admin override).
+ *
+ * @param array<string,mixed> $mWork Member row used for PDFs (may include merged overrides)
  */
-function membership_send_paid_confirmation_to_applicant($conn, array $m, array $pay, string $verifyUrl): bool
+function membership_paid_confirmation_attachments_eligible(array $mWork, bool $legacyAdminForceAttach): bool
+{
+    if (membership_certificate_eligible($mWork)) {
+        return true;
+    }
+    if (!$legacyAdminForceAttach) {
+        return false;
+    }
+    if (($mWork['membership_plan'] ?? '') !== 'legacy_5_year') {
+        return false;
+    }
+    require_once __DIR__ . '/membership_rights.php';
+    if (membership_rights_suspended($mWork)) {
+        return false;
+    }
+    if (($mWork['payment_status'] ?? '') !== 'paid' || ($mWork['application_status'] ?? '') !== 'approved') {
+        return false;
+    }
+    if (strtolower((string) ($mWork['membership_status'] ?? '')) === 'cancelled') {
+        return false;
+    }
+    $vf = trim((string) ($mWork['valid_from'] ?? ''));
+    $vu = trim((string) ($mWork['valid_until'] ?? ''));
+
+    return $vf !== '' && $vu !== '';
+}
+
+/**
+ * Send paid confirmation + certificate attachment to applicant (used after payment + admin resend).
+ *
+ * Optional $sendOptions (5th argument) — backward compatible when omitted:
+ * - member_overrides: array merged onto $m for templates/PDFs only (caller may persist separately)
+ * - subject: override email subject (default: annual active line)
+ * - email_variant: 'annual' | 'legacy' — adjusts template copy (default annual)
+ * - log_template_key: if set, inserts membership_notifications_log row on success
+ * - legacy_admin_force_attach: bool — allow certificate attach for legacy rows when standard eligibility fails but dates are present
+ */
+function membership_send_paid_confirmation_to_applicant($conn, array $m, array $pay, string $verifyUrl, array $sendOptions = []): bool
 {
     membership_mail_clear_last_error();
     $root = dirname(__DIR__, 2);
@@ -602,12 +686,25 @@ function membership_send_paid_confirmation_to_applicant($conn, array $m, array $
         }
     }
 
+    $memberOverrides = isset($sendOptions['member_overrides']) && is_array($sendOptions['member_overrides']) ? $sendOptions['member_overrides'] : [];
+    $mWork = $memberOverrides !== [] ? array_merge($m, $memberOverrides) : $m;
+    if (!empty($memberOverrides['valid_from']) && !empty($memberOverrides['valid_until'])) {
+        $mWork['certificate_issue_mode'] = 'instant';
+    }
+
+    $emailVariant = (($sendOptions['email_variant'] ?? 'annual') === 'legacy') ? 'legacy' : 'annual';
+    $legacyForce = !empty($sendOptions['legacy_admin_force_attach']);
+    $logTemplateKey = isset($sendOptions['log_template_key']) ? trim((string) $sendOptions['log_template_key']) : '';
+    $subjectOverride = isset($sendOptions['subject']) ? trim((string) $sendOptions['subject']) : '';
+
     membership_mail_debug_log('send_paid_confirm_start', [
         'member_id' => (int) ($m['id'] ?? 0),
         'SHOP_MAIL_LOADED' => defined('SHOP_MAIL_LOADED') ? (bool) SHOP_MAIL_LOADED : null,
         'mail_config_exists' => is_file($mcPath),
         'has_shop_send_mail_with_attachments' => function_exists('shop_send_mail_with_attachments'),
         'has_shop_send_mail' => function_exists('shop_send_mail'),
+        'email_variant' => $emailVariant,
+        'has_overrides' => $memberOverrides !== [],
     ]);
 
     $to = trim((string) ($m['email'] ?? ''));
@@ -627,7 +724,7 @@ function membership_send_paid_confirmation_to_applicant($conn, array $m, array $
     $no = $m['membership_no'] ?? '';
 
     try {
-        $body = membership_email_build_paid_confirmation_html($m, $pay, $verifyUrl, $conn);
+        $body = membership_email_build_paid_confirmation_html($mWork, $pay, $verifyUrl, $conn, $emailVariant);
     } catch (Throwable $e) {
         membership_mail_debug_log('html_build_exception', ['message' => $e->getMessage()]);
         membership_mail_set_last_error('Email template error: ' . $e->getMessage());
@@ -636,7 +733,7 @@ function membership_send_paid_confirmation_to_applicant($conn, array $m, array $
 
     $plainBody = '';
     try {
-        $plainBody = membership_email_build_paid_confirmation_plain($m, $pay, $verifyUrl, $conn);
+        $plainBody = membership_email_build_paid_confirmation_plain($mWork, $pay, $verifyUrl, $conn, $emailVariant);
     } catch (Throwable $e) {
         membership_mail_debug_log('plain_build_exception', ['message' => $e->getMessage()]);
     }
@@ -645,9 +742,9 @@ function membership_send_paid_confirmation_to_applicant($conn, array $m, array $
     try {
         require_once __DIR__ . '/certificate_helpers.php';
         require_once __DIR__ . '/membership_certificate_pdf.php';
-        if (membership_certificate_eligible($m)) {
-            $certHtmlPdf = membership_build_certificate_html($m, true, true, $conn);
-            $certHtmlPretty = membership_build_certificate_html($m, true, false, $conn);
+        if (membership_paid_confirmation_attachments_eligible($mWork, $legacyForce)) {
+            $certHtmlPdf = membership_build_certificate_html($mWork, true, true, $conn);
+            $certHtmlPretty = membership_build_certificate_html($mWork, true, false, $conn);
             $pdf = membership_certificate_html_to_pdf_bytes($certHtmlPdf);
             if ($pdf !== null) {
                 $attachments[] = ['name' => 'IRME-Membership-' . preg_replace('/[^A-Za-z0-9_-]/', '_', $no) . '.pdf', 'string' => $pdf, 'mime' => 'application/pdf'];
@@ -670,7 +767,7 @@ function membership_send_paid_confirmation_to_applicant($conn, array $m, array $
     try {
         require_once __DIR__ . '/certificate_helpers.php';
         require_once __DIR__ . '/membership_certificate_pdf.php';
-        $idCardHtml = membership_build_member_id_card_html_for_mail($conn, $m, $verifyUrl);
+        $idCardHtml = membership_build_member_id_card_html_for_mail($conn, $mWork, $verifyUrl);
         $idPdf = membership_certificate_html_to_pdf_bytes($idCardHtml);
         if ($idPdf !== null) {
             $attachments[] = [
@@ -694,7 +791,16 @@ function membership_send_paid_confirmation_to_applicant($conn, array $m, array $
     membership_mail_debug_log('attachments_ready', ['count' => count($attachments)]);
 
     $bcc = (defined('SHOP_ADMIN_EMAIL') && SHOP_ADMIN_EMAIL && strcasecmp((string) SHOP_ADMIN_EMAIL, $to) !== 0) ? SHOP_ADMIN_EMAIL : null;
-    $subject = 'Your IRME membership is active — ' . $no;
+    $subject = $subjectOverride !== '' ? $subjectOverride : ('Your IRME membership is active — ' . $no);
+
+    $logPaidConfirmSuccess = static function () use ($conn, $logTemplateKey, $m, $emailVariant): void {
+        if ($logTemplateKey === '' || !$conn) {
+            return;
+        }
+        require_once __DIR__ . '/reminder_helpers.php';
+        $meta = json_encode(['email_variant' => $emailVariant], JSON_UNESCAPED_UNICODE);
+        membership_notification_log_insert($conn, (int) ($m['id'] ?? 0), 'email', $logTemplateKey, 'sent', null, $meta !== false ? $meta : null);
+    };
 
     $errWithAtt = '';
     if (function_exists('shop_send_mail_with_attachments')) {
@@ -702,6 +808,7 @@ function membership_send_paid_confirmation_to_applicant($conn, array $m, array $
         $sent = shop_send_mail_with_attachments($to, $name, $subject, $body, $bcc, $attachments, $altPlain);
         if ($sent) {
             membership_mail_debug_log('send_paid_confirm_ok', ['via' => 'with_attachments']);
+            $logPaidConfirmSuccess();
             return true;
         }
         $errWithAtt = function_exists('shop_mail_last_transport_error') ? shop_mail_last_transport_error() : 'attachment send failed';
@@ -731,6 +838,7 @@ function membership_send_paid_confirmation_to_applicant($conn, array $m, array $
     $plainOk = shop_send_mail($to, $name, $subject, $bodyNoAttach, $bcc, $plainNoAttach);
     if ($plainOk) {
         membership_mail_debug_log('send_paid_confirm_ok', ['via' => 'plain_after_attach_fail']);
+        $logPaidConfirmSuccess();
         return true;
     }
     $errPlain = function_exists('shop_mail_last_transport_error') ? shop_mail_last_transport_error() : 'plain send failed';

@@ -5,7 +5,7 @@ ini_set('display_errors', 1);
 
 // Start session and check student access
 session_start();
-if ($_SESSION['username'] == '') {
+if (empty($_SESSION['username']) || empty($_SESSION['userid'] ?? null)) {
     header("location:index.php");
     exit();
 }
@@ -49,9 +49,9 @@ $total_obtained = $marksheet['obtained_marks'];
 $percentage = $marksheet['percentage'];
 $overall_result = $marksheet['result'];
 
-// Generate roll_no and sr_no if not available (for compatibility)
-$roll_no = $marksheet['marksheet_serial_no'] ?? 'N/A';
-$sr_no = $marksheet['id'];
+// Sr No on certificate = DB marksheet_serial_no (never the internal marksheet row id / URL id)
+$marksheet_serial_display = trim((string) ($marksheet['marksheet_serial_no'] ?? ''));
+$sr_no = $marksheet_serial_display !== '' ? $marksheet_serial_display : 'N/A';
 ?>
 <!DOCTYPE html>
 <html lang="en">

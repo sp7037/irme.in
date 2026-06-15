@@ -5,9 +5,10 @@
  */
 
 require_once __DIR__ . '/seo_helpers.php';
+require_once __DIR__ . '/lead_study_mode.php';
 
 if (!defined('IRME_WHATSAPP_ADMISSION_URL')) {
-    define('IRME_WHATSAPP_ADMISSION_URL', 'https://wa.me/917037444888?text=I%20want%20admission%20guidance');
+    define('IRME_WHATSAPP_ADMISSION_URL', irme_admission_whatsapp_url('', '', ''));
 }
 
 /** Default location label for main course SEO pages (no state/city in URL). */
@@ -122,15 +123,25 @@ if (!function_exists('render_seo_atf_conversion_block')) {
         if ($state_for_msg === '') {
             $state_for_msg = $place_label;
         }
-        $message = 'I want admission guidance for ' . $course_name . ' in ' . $state_for_msg;
-        if ($city_for_msg !== '') {
-            $message = 'I want admission guidance for ' . $course_name . ' in ' . $city_for_msg . ', ' . $state_for_msg;
-        }
-        $wa_url = 'https://wa.me/917037444888?text=' . rawurlencode($message);
-        $apply = seo_conv_base_href((string) ($options['apply_href'] ?? '/apply_now.php'));
+        $wa_url = irme_admission_whatsapp_url($course_name, $state_for_msg, $city_for_msg);
         $enquiry = seo_conv_base_href((string) ($options['enquiry_href'] ?? '/enquiry.php'));
         $cb = $callback_href !== null && $callback_href !== '' ? $callback_href : '#irme-seo-callback';
-        $show_apply = array_key_exists('show_apply_enquiry', $options) ? (bool) $options['show_apply_enquiry'] : true;
+        $show_enquiry = array_key_exists('show_apply_enquiry', $options) ? (bool) $options['show_apply_enquiry'] : true;
+
+        if (!empty($options['buttons_only'])) {
+            ?>
+<section class="irme-atf-conv irme-atf-conv--buttons-only border rounded-3 p-3 p-md-4 mb-4" aria-label="Admission actions">
+  <div class="irme-atf-conv-actions d-flex flex-wrap gap-2">
+    <a class="btn btn-success irme-atf-btn" href="<?= seo_safe_output($wa_url) ?>" onclick="<?= seo_safe_output("trackWhatsAppClick('seo_atf')") ?>" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+    <a class="btn btn-primary irme-atf-btn" href="<?= seo_safe_output($cb) ?>">Call Back</a>
+    <?php if ($show_enquiry) : ?>
+    <a class="btn btn-outline-secondary irme-atf-btn" href="<?= seo_safe_output($enquiry) ?>">Enquiry</a>
+    <?php endif; ?>
+  </div>
+</section>
+            <?php
+            return;
+        }
         ?>
 <section class="irme-atf-conv border rounded-3 p-3 p-md-4 mb-4" aria-labelledby="irme-atf-conv-heading">
   <h2 id="irme-atf-conv-heading" class="h5 mb-3">Get Admission Guidance for <?= seo_safe_output($course_name); ?> in <?= seo_safe_output($place_label); ?></h2>
@@ -143,8 +154,7 @@ if (!function_exists('render_seo_atf_conversion_block')) {
   <div class="irme-atf-conv-actions d-flex flex-wrap gap-2">
     <a class="btn btn-success irme-atf-btn" href="<?= seo_safe_output($wa_url) ?>" onclick="<?= seo_safe_output("trackWhatsAppClick('seo_atf')") ?>" target="_blank" rel="noopener noreferrer">WhatsApp</a>
     <a class="btn btn-primary irme-atf-btn" href="<?= seo_safe_output($cb) ?>">Call Back</a>
-    <?php if ($show_apply) : ?>
-    <a class="btn btn-outline-primary irme-atf-btn" href="<?= seo_safe_output($apply) ?>">Apply Now</a>
+    <?php if ($show_enquiry) : ?>
     <a class="btn btn-outline-secondary irme-atf-btn" href="<?= seo_safe_output($enquiry) ?>">Enquiry</a>
     <?php endif; ?>
   </div>
@@ -163,11 +173,7 @@ if (!function_exists('render_irme_cta')) {
         $course_name = trim($course_name);
         $state_name = trim($state_name);
         $city_trim = $city_name !== null ? trim($city_name) : '';
-        $message = 'I want admission guidance for ' . $course_name . ' in ' . $state_name;
-        if ($city_trim !== '') {
-            $message = 'I want admission guidance for ' . $course_name . ' in ' . $city_trim . ', ' . $state_name;
-        }
-        $wa_url = 'https://wa.me/917037444888?text=' . rawurlencode($message);
+        $wa_url = irme_admission_whatsapp_url($course_name, $state_name, $city_trim);
         $membership = seo_conv_base_href('/membership/apply.php');
         $enquiry = seo_conv_base_href('/enquiry.php');
         $leadAction = seo_conv_base_href('/lead-capture.php');
@@ -208,12 +214,27 @@ if (!function_exists('render_irme_cta')) {
     <input type="hidden" name="state_name" value="<?= seo_safe_output($state_name) ?>">
     <input type="hidden" name="city_name" value="<?= seo_safe_output($city_trim) ?>">
     <input type="hidden" name="page_url" value="<?= seo_safe_output($page_url) ?>">
+    <input type="hidden" name="form_context" value="seo_inline_callback">
+    <input type="hidden" name="cta" value="seo_callback_form">
+    <input type="hidden" name="utm_source" value="<?= seo_safe_output((string) ($_GET['utm_source'] ?? '')) ?>">
+    <input type="hidden" name="utm_medium" value="<?= seo_safe_output((string) ($_GET['utm_medium'] ?? '')) ?>">
+    <input type="hidden" name="utm_campaign" value="<?= seo_safe_output((string) ($_GET['utm_campaign'] ?? '')) ?>">
+    <input type="hidden" name="utm_content" value="<?= seo_safe_output((string) ($_GET['utm_content'] ?? '')) ?>">
+    <input type="hidden" name="utm_term" value="<?= seo_safe_output((string) ($_GET['utm_term'] ?? '')) ?>">
     <input type="hidden" name="generated_at" value="<?= (int) time() ?>">
     <input type="text" name="website" value="" style="display:none;" tabindex="-1" autocomplete="off" aria-hidden="true">
     <label class="visually-hidden" for="irme-lead-name">Your name</label>
     <input id="irme-lead-name" class="form-control mb-2" type="text" name="name" placeholder="Your Name" required maxlength="120" autocomplete="name" style="width:100%;padding:8px;">
     <label class="visually-hidden" for="irme-lead-mobile">Mobile number</label>
     <input id="irme-lead-mobile" class="form-control mb-2" type="tel" name="mobile" placeholder="Mobile Number" required inputmode="numeric" pattern="[0-9]{10}" maxlength="10" autocomplete="tel" style="width:100%;padding:8px;">
+    <?php
+    render_lead_study_mode_field([
+        'id' => 'irme-lead-study-mode',
+        'name' => 'study_mode',
+        'class' => 'form-control mb-2',
+        'selected' => '',
+    ]);
+    ?>
     <button class="btn btn-primary w-100" type="submit" style="padding:10px;">Get Free Guidance</button>
   </form>
   <?php else : ?>
@@ -251,7 +272,7 @@ if (!function_exists('render_offer_block')) {
   <h3 class="h5">Special Opportunity for Community Medical Practitioners</h3>
   <p class="mb-3">Explore important resources and opportunities for guidance, reference, and professional identity through IRME.</p>
   <ul class="mb-3 small">
-    <li>Buy genuine W.H.O. recommended CMS ED Handbook</li>
+    <li>Buy IRME CMS ED Handbook for course-oriented study support</li>
     <li>Join All India Paramedical Council</li>
     <li>Become a verified member today and apply online now</li>
   </ul>
@@ -395,13 +416,14 @@ if (!function_exists('render_seo_whatsapp_float')) {
 }
 
 if (!function_exists('render_seo_sticky_mobile_cta')) {
-    function render_seo_sticky_mobile_cta(): void
+    function render_seo_sticky_mobile_cta(?string $waUrlOverride = null, ?string $labelOverride = null): void
     {
-        $wa = 'https://wa.me/917037444888?text=' . rawurlencode('I want admission guidance');
+        $wa = $waUrlOverride ?? irme_admission_whatsapp_url('', '', '');
+        $label = $labelOverride ?? 'Get Admission Help on WhatsApp';
         ?>
 <div class="sticky-cta d-md-none" role="region" aria-label="Quick WhatsApp contact">
   <a href="<?= seo_safe_output($wa) ?>" onclick="<?= seo_safe_output("trackWhatsAppClick('sticky_cta')") ?>" style="color:#fff;text-decoration:none;">
-    <span aria-hidden="true">📞</span> Get Admission Help on WhatsApp
+    <span aria-hidden="true">📞</span> <?= seo_safe_output($label) ?>
   </a>
 </div>
         <?php

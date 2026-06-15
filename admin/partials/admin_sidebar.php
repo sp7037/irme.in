@@ -111,6 +111,7 @@ if (!isset($admin_base)) {
                         <li><a href="<?= $admin_base ?>/membership/dashboard.php"><i class="fa fa-chart-bar"></i> Membership summary</a></li>
                         <li><a href="<?= $admin_base ?>/membership/fees.php"><i class="fa fa-rupee-sign"></i> Membership fees</a></li>
                         <li><a href="<?= $admin_base ?>/membership/list.php"><i class="fa fa-list"></i> Members</a></li>
+                        <li><a href="<?= $admin_base ?>/membership/add_offline_member.php"><i class="fa fa-user-plus"></i> Add member (offline pay)</a></li>
                         <li><a href="<?= $admin_base ?>/membership/broadcasts.php"><i class="fa fa-bullhorn"></i> Broadcast batches</a></li>
                         <li><a href="<?= $admin_base ?>/membership/cleanup-stale.php"><i class="fa fa-broom"></i> Stale cleanup</a></li>
                         <li><a href="<?= $admin_base ?>/membership/benefits.php"><i class="fa fa-star"></i> Membership benefits</a></li>
@@ -134,6 +135,9 @@ if (!isset($admin_base)) {
                         <li><a href="<?= $admin_base ?>/seo/cities.php"><i class="fa fa-city"></i> City-wise</a></li>
                         <li><a href="<?= $admin_base ?>/seo/insights.php"><i class="fa fa-lightbulb"></i> Insights</a></li>
                         <li><a href="<?= $admin_base ?>/seo/tools.php"><i class="fa fa-tools"></i> Tools</a></li>
+                        <li><a href="<?= $admin_base ?>/seo_leads.php"><i class="fa fa-address-book"></i> Lead Management</a></li>
+                        <li><a href="<?= $admin_base ?>/counsellors.php"><i class="fa fa-user-tie"></i> Counsellors</a></li>
+                        <li><a href="<?= $admin_base ?>/lead_reports.php"><i class="fa fa-chart-bar"></i> Lead Reports</a></li>
                     </ul>
                 </li>
 

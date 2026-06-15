@@ -5,6 +5,15 @@ $pageKeywords = "EMT Course, Emergency Medical Technician, emergency care, IRME 
 include(__DIR__ . '/include/head.php');
 include(__DIR__ . '/include/header.php');
 ?>
+     <nav aria-label="breadcrumb" class="bg-light py-2 border-bottom">
+        <div class="container">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="index.php">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">EMT</li>
+            </ol>
+        </div>
+    </nav>
+
      <?php
      $courseName = 'Emergency Medical Technician';
      $courseAbbr = 'EMT';
@@ -13,15 +22,6 @@ include(__DIR__ . '/include/header.php');
      $courseDescription = 'Quick certification program for emergency medical response professionals with specialized training in emergency care and ambulance services.';
      include('include/course-hero.php');
      ?>
-
-     <nav aria-label="breadcrumb" class="bg-light py-2">
-        <div class="container">
-            <ol class="breadcrumb mb-0">
-                <li class="breadcrumb-item"><a href="<?= $BASE_URL ?>/index.php">Home</a></li>
-                <li class="breadcrumb-item active" aria-current="page">EMT</li>
-            </ol>
-        </div>
-    </nav>
     <!-- EMT Course Section -->
     <section class="course-details py-5">
         <div class="container">

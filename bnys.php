@@ -5,6 +5,15 @@ $pageKeywords = "BNYS Course, Naturopathy, Yogic Sciences, Holistic Healing, IRM
 include(__DIR__ . '/include/head.php');
 include(__DIR__ . '/include/header.php');
 ?>
+     <nav aria-label="breadcrumb" class="bg-light py-2 border-bottom">
+        <div class="container">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="index.php">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">BNYS</li>
+            </ol>
+        </div>
+    </nav>
+
      <!-- Course Hero -->
      <?php
      $courseName = 'Bachelor of Naturopathy and Yogic Sciences';
@@ -14,15 +23,6 @@ include(__DIR__ . '/include/header.php');
      $courseDescription = 'Comprehensive degree program in natural medicine and wellness sciences with specialized training in naturopathy and yoga therapy.';
      include('include/course-hero.php');
      ?>
-
-     <nav aria-label="breadcrumb" class="bg-light py-2">
-        <div class="container">
-            <ol class="breadcrumb mb-0">
-                <li class="breadcrumb-item"><a href="index.php">Home</a></li>
-                <li class="breadcrumb-item active" aria-current="page">BNYS</li>
-            </ol>
-        </div>
-    </nav>
     <!-- BNYS Course Section -->
     <section class="course-details py-5">
         <div class="container">

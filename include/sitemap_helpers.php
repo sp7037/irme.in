@@ -5,7 +5,9 @@ if (!function_exists('sitemap_lastmod')) {
     function sitemap_lastmod(array $row)
     {
         $ts = '';
-        if (!empty($row['updated_at'])) {
+        if (!empty($row['sitemap_lastmod_source'])) {
+            $ts = (string) $row['sitemap_lastmod_source'];
+        } elseif (!empty($row['updated_at'])) {
             $ts = (string) $row['updated_at'];
         } elseif (!empty($row['created_at'])) {
             $ts = (string) $row['created_at'];

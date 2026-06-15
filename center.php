@@ -2,6 +2,107 @@
 session_start();
 include('include/config.php');
 
+if (!isset($_SESSION['center_registration_tokens']) || !is_array($_SESSION['center_registration_tokens'])) {
+    $_SESSION['center_registration_tokens'] = [];
+}
+
+function center_registration_issue_token(): string
+{
+    $token = bin2hex(random_bytes(32));
+    $_SESSION['center_registration_tokens'][$token] = time();
+    $_SESSION['center_registration_current_token'] = $token;
+
+    return $token;
+}
+
+function center_registration_form_token(): string
+{
+    $current = (string) ($_SESSION['center_registration_current_token'] ?? '');
+    if ($current !== '' && isset($_SESSION['center_registration_tokens'][$current])) {
+        return $current;
+    }
+
+    return center_registration_issue_token();
+}
+
+function center_registration_token_hash(string $token): string
+{
+    return hash('sha256', $token);
+}
+
+function center_registration_lookup_token(mysqli $conn, string $tokenHash): int
+{
+    $stmt = mysqli_prepare($conn, "SELECT center_id FROM center_registration_submissions WHERE token_hash = ? AND status = 'consumed' AND center_id IS NOT NULL LIMIT 1");
+    if (!$stmt) {
+        return 0;
+    }
+    mysqli_stmt_bind_param($stmt, 's', $tokenHash);
+    $centerId = 0;
+    if (mysqli_stmt_execute($stmt)) {
+        mysqli_stmt_bind_result($stmt, $centerId);
+        mysqli_stmt_fetch($stmt);
+    }
+    mysqli_stmt_close($stmt);
+
+    return (int) $centerId;
+}
+
+function center_registration_redirect_to_payment(int $centerId): void
+{
+    $_SESSION['lastid'] = $centerId;
+    header('location:pay.php');
+    exit;
+}
+
+function center_registration_uploaded_file(string $field, string $label, array $allowedExts, array $allowedMimes, bool $requireImage): array
+{
+    if (empty($_FILES[$field]['tmp_name']) || !is_uploaded_file($_FILES[$field]['tmp_name'])) {
+        return ['ok' => false, 'error' => 'Please Upload ' . $label];
+    }
+
+    $name = (string) ($_FILES[$field]['name'] ?? '');
+    $tmp = (string) $_FILES[$field]['tmp_name'];
+    $size = (int) ($_FILES[$field]['size'] ?? 0);
+    $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+
+    if (!in_array($ext, $allowedExts, true)) {
+        return ['ok' => false, 'error' => 'Please upload ' . $label . ' only ' . implode(',', $allowedExts) . ' file type'];
+    }
+    if ($size <= 0 || $size > 2097152) {
+        return ['ok' => false, 'error' => $label . ' Size cannot exceed 2 MB'];
+    }
+    if ($requireImage && @getimagesize($tmp) === false) {
+        return ['ok' => false, 'error' => 'Please upload ' . $label . ' only jpeg,jpg,png image type'];
+    }
+
+    $mime = (string) ($_FILES[$field]['type'] ?? '');
+    if (function_exists('finfo_open')) {
+        $finfo = finfo_open(FILEINFO_MIME_TYPE);
+        if ($finfo) {
+            $detected = finfo_file($finfo, $tmp);
+            if (is_string($detected) && $detected !== '') {
+                $mime = $detected;
+            }
+            finfo_close($finfo);
+        }
+    }
+    if (!in_array($mime, $allowedMimes, true)) {
+        return ['ok' => false, 'error' => 'Please upload ' . $label . ' only allowed file type'];
+    }
+
+    return ['ok' => true, 'tmp' => $tmp, 'ext' => $ext, 'label' => $label];
+}
+
+function center_registration_file_name(int $centerId, string $field, string $ext): string
+{
+    return 'center_' . $centerId . '_' . $field . '_' . bin2hex(random_bytes(8)) . '.' . $ext;
+}
+
+function center_registration_alert(string $message): void
+{
+    echo '<script>alert("' . htmlspecialchars($message, ENT_QUOTES, 'UTF-8') . '");</script>';
+}
+
 function student_confirmation($traningpartner,$email,$username,$password)
 	{
 		$subject = "Cneter Registration Confirmation From IRME";
@@ -42,144 +143,234 @@ function student_confirmation($traningpartner,$email,$username,$password)
 
 
 
+$centerFormToken = center_registration_form_token();
+
 if(isset($_POST['submit']))
 {
-    
-    $imagename=$imagename1=$imagename2=$imagename3=$imagename4='';
-    
-    if($_FILES['headphoto']['tmp_name'])
-    {
-        $upload=$_FILES['headphoto']['name'];
-    	$ext = pathinfo($upload, PATHINFO_EXTENSION);
-    	$file = basename($upload, ".".$ext);
-    	$file=md5($file);
-        $imagename=$file.".".$ext;
-    	$uploadSize=$_FILES['headphoto']['size'];
-    	$uploadTmp=$_FILES['headphoto']['tmp_name'];
-    	$uploadType=$_FILES['headphoto']['type'];
-    	$image_size=@getimagesize($_FILES["headphoto"]["tmp_name"]);
-    	$dest="img/header/" .$imagename;
-    }
-	// Image 1
-    if($_FILES['image']['tmp_name'])
-    {
-    	$upload1=$_FILES['image']['name'];
-    	$ext1 = pathinfo($upload1, PATHINFO_EXTENSION);
-    	$file1 = basename($upload1, ".".$ext1);
-    	$file1=md5($file1);
-        $imagename1=$file1.".".$ext1;
-    	$uploadSize1=$_FILES['image']['size'];
-    	$uploadTmp1=$_FILES['image']['tmp_name'];
-    	$uploadType1=$_FILES['image']['type'];
-    	$image_size1=@getimagesize($_FILES["image"]["tmp_name"]);
-    	$dest1="img/image1/" .$imagename1;
-    }
-	
-    	// Image 2
-    if($_FILES['image1']['tmp_name'])
-    {	
-    	$upload2=$_FILES['image1']['name'];
-    	$ext2 = pathinfo($upload2, PATHINFO_EXTENSION);
-    	$file2 = basename($upload2, ".".$ext2);
-    	$file2=md5($file2);
-        $imagename2=$file2.".".$ext2;
-    	$uploadSize2=$_FILES['image1']['size'];
-    	$uploadTmp2=$_FILES['image1']['tmp_name'];
-    	$uploadType2=$_FILES['image1']['type'];
-    	$image_size2=@getimagesize($_FILES["image1"]["tmp_name"]);
-    	$dest2="img/image2/" .$imagename2;
-    }	
-    	
-    	// Image 3
-    	
-    if($_FILES['image2']['tmp_name'])
-    {	
-    	$upload3=$_FILES['image2']['name'];
-    	$ext3 = pathinfo($upload3, PATHINFO_EXTENSION);
-    	$file3 = basename($upload3, ".".$ext3);
-    	$file3=md5($file3);
-        $imagename3=$file3.".".$ext3;
-    	$uploadSize3=$_FILES['image2']['size'];
-    	$uploadTmp3=$_FILES['image2']['tmp_name'];
-    	$uploadType3=$_FILES['image2']['type'];
-    	$image_size3=@getimagesize($_FILES["image2"]["tmp_name"]);
-    	$dest3="img/image3/" .$imagename3;
-    }
-    	
-    	// Image 4
-    	
-    if($_FILES['image3']['tmp_name'])
-    {	
-    	$upload4=$_FILES['image3']['name'];
-    	$ext4 = pathinfo($upload4, PATHINFO_EXTENSION);
-    	$file4 = basename($upload4, ".".$ext4);
-    	$file4=md5($file4);
-        $imagename4=$file4.".".$ext4;
-    	$uploadSize4=$_FILES['image3']['size'];
-    	$uploadTmp4=$_FILES['image3']['tmp_name'];
-    	$uploadType4=$_FILES['image3']['type'];
-    	$image_size4=@getimagesize($_FILES["image3"]["tmp_name"]);
-    	$dest4="img/image4/" .$imagename4;
+    $postedToken = (string) ($_POST['center_registration_token'] ?? '');
+    $tokenHash = $postedToken !== '' ? center_registration_token_hash($postedToken) : '';
+    if ($tokenHash !== '') {
+        $existingTokenCenterId = center_registration_lookup_token($conn, $tokenHash);
+        if ($existingTokenCenterId > 0) {
+            center_registration_redirect_to_payment($existingTokenCenterId);
+        }
     }
 
-
-	$traningpartner=trim($_POST['traningpartner']);
-	$mobile=trim(trim($_POST['mobile']));
-	$email=trim($_POST['email']);
-	$age=trim($_POST['age']);
-	$gender=trim($_POST['gender']);
-	$qualification=trim($_POST['qualification']);
-	$experience=trim($_POST['experience']);
-	$addresspersonal=trim($_POST['addresspersonal']);
-	$trainingaddress=trim($_POST['trainingaddress']);
-	$pan=trim($_POST['pan']);
+	$traningpartner=trim((string) ($_POST['traningpartner'] ?? ''));
+	$mobile=trim((string) ($_POST['mobile'] ?? ''));
+	$email=trim((string) ($_POST['email'] ?? ''));
+	$age=trim((string) ($_POST['age'] ?? ''));
+	$gender=trim((string) ($_POST['gender'] ?? ''));
+	$qualification=trim((string) ($_POST['qualification'] ?? ''));
+	$experience=trim((string) ($_POST['experience'] ?? ''));
+	$addresspersonal=trim((string) ($_POST['addresspersonal'] ?? ''));
+	$trainingaddress=trim((string) ($_POST['trainingaddress'] ?? ''));
+	$pan=trim((string) ($_POST['pan'] ?? ''));
+    $mobileDigits = preg_replace('/\D+/', '', $mobile);
 	
-	if(empty($traningpartner)){echo '<script>alert("Enter Training Partner");</script>';}
-	else if(empty($mobile)){echo '<script>alert("Enter Mobile No");</script>';}
-	elseif(empty($email)){echo '<script>alert("Please Enter Email");</script>';}
-	elseif(!preg_match("/([\w\-]+\@[\w\-]+\.[\w\-]+)/",$email)) {echo '<script>alert("Please Enter Valid Email");</script>';}
-	else if(empty($age)){echo '<script>alert("Enter Age");</script>';}
-	else if(empty($qualification)){echo '<script>alert("Enter Qualification");</script>';}
-	else if(empty($experience)){echo '<script>alert("Enter Experience");</script>';}
-	else if(empty($addresspersonal)){echo '<script>alert("Enter Personal Address");</script>';}
-	else if(empty($trainingaddress)){echo '<script>alert("Enter Training Address");</script>';}
-	else if(empty($pan)){echo '<script>alert("Enter Pancard No.");</script>';}
-	else if(empty($imagename)){echo '<script>alert("Enter Training Partner Head photos");</script>';}
-	else if('image/jpeg'!=$uploadType && 'image/jpg'!=$uploadType && 'image/png'!=$uploadType){echo '<script>alert("Please upload Training Partner Head photo only jpeg,jpg,png image type");</script>';}
-	else if($uploadSize>2097152){echo '<script>alert("Training Partner Head Size cannot be exceed 1 mb';}
-	else if(empty($imagename1)){echo '<script>alert("Please Upload Aadhar Card");</script>';}
-	else if('image/jpeg'!=$uploadType1 && 'image/jpg'!=$uploadType1 && 'image/png'!=$uploadType1 && 'application/pdf'!=$uploadType1){echo '<script>alert("Please upload Aadhar Card only jpeg,jpg,png,pdf image type");</script>';}
-	else if($uploadSize1>2097152){echo '<script>alert("Aadhar Card Size cannot be exceed 1 mb';}
-	else if(empty($imagename2)){echo '<script>alert("Please Upload High School Certificate");</script>';}
-	else if('image/jpeg'!=$uploadType2 && 'image/jpg'!=$uploadType2 && 'image/png'!=$uploadType2 && 'application/pdf'!=$uploadType2){echo '<script>alert("Please upload High School Certificate only jpeg,jpg,png,pdf image type");</script>';}
-    else if($uploadSize2>2097152){echo '<script>alert("High School Certificate Size cannot be exceed 1 mb';}
-    else if(empty($imagename3)){echo '<script>alert("Please Upload Center Registration Certificate");</script>';}
-    else if('application/pdf'!=$uploadType3){echo '<script>alert("Please upload Center Registration Certificate only pdf type");</script>';}
-    else if($uploadSize3>2097152){echo '<script>alert("Center Registration Certificate Size cannot be exceed 1 mb';}
-    else if(empty($imagename4)){echo '<script>alert("Please Upload Bank Account Passbook");</script>';}
-    else if('image/jpeg'!=$uploadType4 && 'image/jpg'!=$uploadType4 && 'image/png'!=$uploadType4 && 'application/pdf'!=$uploadType4){echo '<script>alert("Please upload Bank Account Passbook only jpeg,jpg,png,pdf image type");</script>';}
-    else if($uploadSize4>2097152){echo '<script>alert("Center Upload Bank Account Passbook Size cannot be exceed 1 mb';}
+	if($postedToken === '' || !isset($_SESSION['center_registration_tokens'][$postedToken])){center_registration_alert('Please refresh the form and submit again.');}
+	elseif(empty($traningpartner)){center_registration_alert('Enter Training Partner');}
+	else if(empty($mobile)){center_registration_alert('Enter Mobile No');}
+	elseif(empty($email)){center_registration_alert('Please Enter Email');}
+	elseif(!preg_match("/([\w\-]+\@[\w\-]+\.[\w\-]+)/",$email)) {center_registration_alert('Please Enter Valid Email');}
+	else if(empty($age)){center_registration_alert('Enter Age');}
+	else if(empty($qualification)){center_registration_alert('Enter Qualification');}
+	else if(empty($experience)){center_registration_alert('Enter Experience');}
+	else if(empty($addresspersonal)){center_registration_alert('Enter Personal Address');}
+	else if(empty($trainingaddress)){center_registration_alert('Enter Training Address');}
+	else if(empty($pan)){center_registration_alert('Enter Pancard No.');}
     else
     {
-        $username='IRME'.rand(12346789,345214586);
-        $password=rand(100000,100000000); 
-	    $query=mysqli_query($conn,"insert into center set username='".$username."',traningpartner='".$traningpartner."',mobile='".$mobile."',email='".$email."',age='".$age."',gender='".$gender."',qualification='".$qualification."',experience='".$experience."',
-	    addresspersonal='".$addresspersonal."',trainingaddress='".$trainingaddress."',pan='".$pan."',headphoto='".$imagename."',image='".$imagename1."',image1='".$imagename2."',image2='".$imagename3."',image3='".$imagename4."',
-	    password='".$password."',created='".$time."',amount='3000'");
-        if($query) {
-        copy($uploadTmp,$dest);
-        copy($uploadTmp1,$dest1);
-        copy($uploadTmp2,$dest2);
-        copy($uploadTmp3,$dest3);
-        copy($uploadTmp4,$dest4); 
-        $last_id = $conn->insert_id;
-        $_SESSION['lastid']=$last_id;
-        student_confirmation($traningpartner,$email,$username,$password);
-        header("location:pay.php");
+        $files = [
+            'headphoto' => center_registration_uploaded_file('headphoto', 'Training Partner Head photo', ['jpg', 'jpeg', 'png'], ['image/jpeg', 'image/png'], true),
+            'image' => center_registration_uploaded_file('image', 'Aadhar Card', ['jpg', 'jpeg', 'png', 'pdf'], ['image/jpeg', 'image/png', 'application/pdf'], false),
+            'image1' => center_registration_uploaded_file('image1', 'High School Certificate', ['jpg', 'jpeg', 'png', 'pdf'], ['image/jpeg', 'image/png', 'application/pdf'], false),
+            'image2' => center_registration_uploaded_file('image2', 'Center Registration Certificate', ['pdf'], ['application/pdf'], false),
+            'image3' => center_registration_uploaded_file('image3', 'Bank Account Passbook', ['jpg', 'jpeg', 'png', 'pdf'], ['image/jpeg', 'image/png', 'application/pdf'], false),
+        ];
+        foreach ($files as $fileCheck) {
+            if (empty($fileCheck['ok'])) {
+                center_registration_alert((string) $fileCheck['error']);
+                $files = [];
+                break;
+            }
         }
-        
- }
-    }        
+
+        if (!empty($files)) {
+            $movedFiles = [];
+            $last_id = 0;
+            try {
+                mysqli_begin_transaction($conn);
+
+                $sessionId = session_id();
+                $insertToken = mysqli_prepare($conn, "INSERT IGNORE INTO center_registration_submissions (token_hash, session_id, status, created_at, updated_at) VALUES (?, ?, 'pending', NOW(), NOW())");
+                if (!$insertToken) {
+                    throw new RuntimeException('token_prepare_failed');
+                }
+                mysqli_stmt_bind_param($insertToken, 'ss', $tokenHash, $sessionId);
+                if (!mysqli_stmt_execute($insertToken)) {
+                    mysqli_stmt_close($insertToken);
+                    throw new RuntimeException('token_insert_failed');
+                }
+                mysqli_stmt_close($insertToken);
+
+                $lockToken = mysqli_prepare($conn, "SELECT center_id FROM center_registration_submissions WHERE token_hash = ? LIMIT 1 FOR UPDATE");
+                if (!$lockToken) {
+                    throw new RuntimeException('token_lock_prepare_failed');
+                }
+                $tokenCenterId = 0;
+                mysqli_stmt_bind_param($lockToken, 's', $tokenHash);
+                if (!mysqli_stmt_execute($lockToken)) {
+                    mysqli_stmt_close($lockToken);
+                    throw new RuntimeException('token_lock_failed');
+                }
+                mysqli_stmt_bind_result($lockToken, $tokenCenterId);
+                mysqli_stmt_fetch($lockToken);
+                mysqli_stmt_close($lockToken);
+                if ((int) $tokenCenterId > 0) {
+                    mysqli_commit($conn);
+                    center_registration_redirect_to_payment((int) $tokenCenterId);
+                }
+
+                $existingCenterId = 0;
+                $centerDupStmt = mysqli_prepare($conn, "SELECT id FROM center WHERE mobile = ? AND email = ? AND traningpartner = ? AND created >= DATE_SUB(NOW(), INTERVAL 10 MINUTE) ORDER BY id DESC LIMIT 1 FOR UPDATE");
+                if ($centerDupStmt) {
+                    mysqli_stmt_bind_param($centerDupStmt, 'sss', $mobile, $email, $traningpartner);
+                    if (mysqli_stmt_execute($centerDupStmt)) {
+                        mysqli_stmt_bind_result($centerDupStmt, $existingCenterId);
+                        mysqli_stmt_fetch($centerDupStmt);
+                    }
+                    mysqli_stmt_close($centerDupStmt);
+                }
+                if ((int) $existingCenterId > 0) {
+                    $consumeExisting = mysqli_prepare($conn, "UPDATE center_registration_submissions SET center_id = ?, status = 'consumed', consumed_at = NOW(), updated_at = NOW() WHERE token_hash = ? LIMIT 1");
+                    if (!$consumeExisting) {
+                        throw new RuntimeException('token_existing_prepare_failed');
+                    }
+                    mysqli_stmt_bind_param($consumeExisting, 'is', $existingCenterId, $tokenHash);
+                    if (!mysqli_stmt_execute($consumeExisting)) {
+                        mysqli_stmt_close($consumeExisting);
+                        throw new RuntimeException('token_existing_update_failed');
+                    }
+                    mysqli_stmt_close($consumeExisting);
+                    mysqli_commit($conn);
+                    center_registration_redirect_to_payment((int) $existingCenterId);
+                }
+
+                $username='IRME'.random_int(12346789,345214586);
+                $password=(string) random_int(100000,100000000);
+                $emptyFile = '';
+                $amount = '3000';
+                $insertCenter = mysqli_prepare($conn, "INSERT INTO center (username, traningpartner, mobile, email, age, gender, qualification, experience, addresspersonal, trainingaddress, pan, headphoto, image, image1, image2, image3, password, created, amount) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
+                if (!$insertCenter) {
+                    throw new RuntimeException('center_prepare_failed');
+                }
+                mysqli_stmt_bind_param($insertCenter, 'sssssssssssssssssss', $username, $traningpartner, $mobile, $email, $age, $gender, $qualification, $experience, $addresspersonal, $trainingaddress, $pan, $emptyFile, $emptyFile, $emptyFile, $emptyFile, $emptyFile, $password, $time, $amount);
+                if (!mysqli_stmt_execute($insertCenter)) {
+                    mysqli_stmt_close($insertCenter);
+                    throw new RuntimeException('center_insert_failed');
+                }
+                mysqli_stmt_close($insertCenter);
+
+                $last_id = (int) mysqli_insert_id($conn);
+                if ($last_id <= 0) {
+                    throw new RuntimeException('center_insert_id_invalid');
+                }
+
+                $imagename = center_registration_file_name($last_id, 'headphoto', (string) $files['headphoto']['ext']);
+                $imagename1 = center_registration_file_name($last_id, 'aadhar', (string) $files['image']['ext']);
+                $imagename2 = center_registration_file_name($last_id, 'school', (string) $files['image1']['ext']);
+                $imagename3 = center_registration_file_name($last_id, 'certificate', (string) $files['image2']['ext']);
+                $imagename4 = center_registration_file_name($last_id, 'bank', (string) $files['image3']['ext']);
+
+                $updateFiles = mysqli_prepare($conn, 'UPDATE center SET headphoto = ?, image = ?, image1 = ?, image2 = ?, image3 = ? WHERE id = ? LIMIT 1');
+                if (!$updateFiles) {
+                    throw new RuntimeException('center_file_update_prepare_failed');
+                }
+                mysqli_stmt_bind_param($updateFiles, 'sssssi', $imagename, $imagename1, $imagename2, $imagename3, $imagename4, $last_id);
+                if (!mysqli_stmt_execute($updateFiles) || mysqli_stmt_affected_rows($updateFiles) !== 1) {
+                    mysqli_stmt_close($updateFiles);
+                    throw new RuntimeException('center_file_update_failed');
+                }
+                mysqli_stmt_close($updateFiles);
+
+                $destinations = [
+                    'headphoto' => 'img/header/' . $imagename,
+                    'image' => 'img/image1/' . $imagename1,
+                    'image1' => 'img/image2/' . $imagename2,
+                    'image2' => 'img/image3/' . $imagename3,
+                    'image3' => 'img/image4/' . $imagename4,
+                ];
+                foreach ($destinations as $field => $destination) {
+                    if (!move_uploaded_file((string) $files[$field]['tmp'], $destination)) {
+                        throw new RuntimeException('upload_move_failed_' . $field);
+                    }
+                    $movedFiles[] = $destination;
+                }
+
+                $consumeToken = mysqli_prepare($conn, "UPDATE center_registration_submissions SET center_id = ?, status = 'consumed', consumed_at = NOW(), updated_at = NOW() WHERE token_hash = ? LIMIT 1");
+                if (!$consumeToken) {
+                    throw new RuntimeException('token_consume_prepare_failed');
+                }
+                mysqli_stmt_bind_param($consumeToken, 'is', $last_id, $tokenHash);
+                if (!mysqli_stmt_execute($consumeToken) || mysqli_stmt_affected_rows($consumeToken) < 1) {
+                    mysqli_stmt_close($consumeToken);
+                    throw new RuntimeException('token_consume_failed');
+                }
+                mysqli_stmt_close($consumeToken);
+
+                mysqli_commit($conn);
+                unset($_SESSION['center_registration_tokens'][$postedToken], $_SESSION['center_registration_current_token']);
+                $_SESSION['lastid']=$last_id;
+
+                try {
+                    require_once __DIR__ . '/include/central_lead_capture.php';
+                    $sync = central_lead_capture($conn, [
+                        '_handler' => 'center_registration',
+                        'source' => 'center_registration',
+                        'form_context' => 'center_registration',
+                        'cta_location' => 'center_registration_form',
+                        'name' => $traningpartner,
+                        'mobile' => $mobileDigits !== '' ? $mobileDigits : $mobile,
+                        'email' => $email,
+                        'course' => 'Training Center Registration',
+                        'state' => '',
+                        'city' => '',
+                        'qualification' => $qualification,
+                        'inquiry_message' => 'Public center-registration application submitted.',
+                        'notes' => 'Center registration ID: ' . (string) $last_id . '; experience: ' . $experience,
+                        'page_url' => (string) ($_SERVER['REQUEST_URI'] ?? '/center.php'),
+                        'referrer_url' => (string) ($_SERVER['HTTP_REFERER'] ?? ''),
+                        'related_module' => 'center',
+                        'related_record_id' => (string) $last_id,
+                        'lead_bucket' => 'center_registration',
+                        'priority' => 'high',
+                        'consent' => true,
+                    ]);
+                    if (empty($sync['success'])) {
+                        @error_log('center_registration CRM sync failed safely for center_id=' . (string) $last_id);
+                    }
+                } catch (Throwable $e) {
+                    @error_log('center_registration CRM sync failed safely for center_id=' . (string) $last_id);
+                }
+                student_confirmation($traningpartner,$email,$username,$password);
+                header("location:pay.php");
+                exit;
+            } catch (Throwable $e) {
+                mysqli_rollback($conn);
+                foreach ($movedFiles as $filePath) {
+                    if (is_file($filePath)) {
+                        @unlink($filePath);
+                    }
+                }
+                @error_log('center_registration submit failed safely: ' . $e->getMessage());
+                center_registration_alert('Unable to submit right now. Please refresh the form and try again.');
+            }
+        }
+    }
+}
+
+$centerFormToken = center_registration_form_token();
         
 ?>
 
@@ -294,6 +485,7 @@ if(isset($_POST['submit']))
                         </div> <!-- section title -->
                         <div class="main-form pt-45">
                             <form  method="post" data-toggle="validator" enctype="multipart/form-data">
+                                <input type="hidden" name="center_registration_token" value="<?= htmlspecialchars($centerFormToken, ENT_QUOTES, 'UTF-8') ?>">
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="singel-form form-group">

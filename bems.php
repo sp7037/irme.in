@@ -1,18 +1,18 @@
 <?php
-$pageTitle = "BEMS Course | IRME Institute";
-$pageDescription = "Discover the Bachelor of Electropathy Medicine System (BEMS) course at IRME Institute, focusing on natural and holistic healing methods using electropathy. Learn about the history, syllabus, benefits, and career opportunities in this growing field.";
-$pageKeywords = "BEMS Course, Bachelor of Electropathy Medicine System, holistic medicine, natural healing, IRME Institute, electropathy, alternative medicine, healthcare training, BEMS syllabus, BEMS eligibility";
-$courseName = 'Bachelor of Electropathy';
+$pageTitle = "BEMS (Bachelor of Electropathy) Admission 2026 – Fees, Eligibility, Duration & Career Scope | IRME";
+$pageDescription = "BEMS admission 2026 at IRME: fees, eligibility, duration, and career scope in electropathy—explained clearly. Get guidance on rural healthcare pathways and apply now.";
+$pageKeywords = "BEMS admission 2026, BEMS fees, BEMS eligibility, Bachelor of Electropathy, IRME Institute, electropathy course, BEMS duration, career scope";
+$courseName = 'Bachelor of Electropathy (BEMS) Admission 2026';
 $courseAbbr = 'BEMS';
 $courseIcon = '🍃';
 $courseDuration = '4 Years';
-$courseDescription = 'Advanced electropathic medicine degree with specialized training in electrical therapy and alternative healthcare practices.';
+$courseDescription = 'Planning BEMS for 2026? IRME breaks down fees, eligibility, and admission steps so you know what to expect—plus duration and career scope. Apply now for counsellor-led guidance.';
+$courseHeroConversionEnhanced = true;
+$courseTrustGuidanceName = 'BEMS';
 include(__DIR__ . '/include/head.php');
 include(__DIR__ . '/include/header.php');
 ?>
-     <?php include('include/course-hero.php'); ?>
-
-     <nav aria-label="breadcrumb" class="bg-light py-2">
+     <nav aria-label="breadcrumb" class="bg-light py-2 border-bottom">
         <div class="container">
             <ol class="breadcrumb mb-0">
                 <li class="breadcrumb-item"><a href="index.php">Home</a></li>
@@ -20,12 +20,13 @@ include(__DIR__ . '/include/header.php');
             </ol>
         </div>
     </nav>
+     <?php include('include/course-hero.php'); ?>
     <!-- BEMS Course Section -->
     <section class="course-details py-5">
         <div class="container">
             <div class="text-center mx-auto pb-5" style="max-width: 800px;">
-                <h2><i class="fas fa-leaf icon-dark-red"></i> Bachelor of Electropathy Medicine System (BEMS)</h2>
-                <p class="text-muted">The Bachelor of Electropathy Medicine System (BEMS) program at IRME Institute is a comprehensive 3-year course that focuses on the principles of electropathy, a natural and holistic healing system. The course prepares students to practice as electropathy doctors, offering treatments without side effects.</p>
+                <h2><i class="fas fa-leaf icon-dark-red"></i> Bachelor of Electropathy Medicine System (BEMS) — 2026</h2>
+                <p class="text-muted">If you are exploring BEMS admission for 2026, this page walks you through eligibility, fee planning, and how the programme fits your goals—before you apply, get clear, practical guidance from IRME.</p>
             </div>
 
             <!-- Eligibility, Duration, and Fee Structure -->
@@ -42,6 +43,29 @@ include(__DIR__ . '/include/header.php');
                     <h4><i class="fas fa-money-bill-wave icon-english-blue"></i> Fee Structure</h4>
                     <p>Affordable fees with installment options available. Scholarships are offered to students from economically weaker sections and healthcare professionals.</p>
                 </div>
+            </div>
+
+            <div class="section-spacing">
+                <h4><i class="fas fa-star icon-dark-red"></i> Why Choose This Course?</h4>
+                <ul class="text-muted">
+                    <li><i class="fas fa-check icon-english-blue"></i> <strong>Career scope:</strong> Electropathy skills align with rising demand for gentle, plant-based care in clinics and wellness settings.</li>
+                    <li><i class="fas fa-check icon-dark-red"></i> <strong>Demand in India:</strong> Patients increasingly seek holistic options alongside conventional care—trained practitioners are needed in towns and cities.</li>
+                    <li><i class="fas fa-check icon-english-blue"></i> <strong>Practical training:</strong> Case work and internship-style exposure help you move from theory to confident patient conversations.</li>
+                    <li><i class="fas fa-check icon-dark-red"></i> <strong>Certification value:</strong> A structured BEMS pathway supports credibility when you consult, collaborate, or build your own practice.</li>
+                </ul>
+                <p class="small text-muted mb-1">Talk to our admission expert today for guidance.</p>
+                <p class="small text-muted mb-1">Get complete admission support from IRME—from eligibility to documentation.</p>
+                <p class="small text-muted mb-0">Contact now to check eligibility for the 2026 intake.</p>
+            </div>
+
+            <div class="section-spacing">
+                <h4><i class="fas fa-briefcase icon-english-blue"></i> Career Opportunities After BEMS</h4>
+                <ul class="text-muted">
+                    <li><i class="fas fa-user-md icon-dark-red"></i> Electropathy practitioner in clinics and wellness centres</li>
+                    <li><i class="fas fa-comments icon-english-blue"></i> Holistic health consultant for lifestyle and chronic-care support</li>
+                    <li><i class="fas fa-hospital icon-dark-red"></i> Allied roles with hospitals, NGOs, and community health programmes</li>
+                    <li><i class="fas fa-store icon-english-blue"></i> Self-employment: start your own consultation or wellness practice</li>
+                </ul>
             </div>
 
             <!-- History and Development of Electropathy -->
@@ -107,6 +131,14 @@ include(__DIR__ . '/include/header.php');
                 </ul>
                 <p>Electropathy also addresses skin conditions, digestive issues, and mental health concerns by promoting natural healing and energy balance.</p>
             </div>
+
+    <?php
+    require_once __DIR__ . '/include/irme_related_static_courses.php';
+    irme_render_related_static_courses('bems');
+    require_once __DIR__ . '/include/irme_course_faq_block.php';
+    irme_render_course_faq('bems');
+    ?>
+
             <!-- Supreme Court Judgment on Alternative Medicine -->
 <div class="section-spacing">
     <h4><i class="fas fa-balance-scale icon-dark-red"></i> Supreme Court Judgment on Alternative Medicine</h4>
@@ -153,6 +185,7 @@ include(__DIR__ . '/include/header.php');
 
             <!-- Call to Action -->
             <div class="text-center mt-5">
+                <p class="small fw-semibold text-danger mb-2">Limited seats for 2026 admission – Get guidance before deadlines close.</p>
                 <a href="enquiry.php" class="btn btn-english-blue rounded-pill px-5 py-3"><i class="fas fa-arrow-right"></i> Enroll Now</a>
             </div>
         </div>

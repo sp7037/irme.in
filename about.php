@@ -87,6 +87,14 @@ include __DIR__ . '/include/header.php';
       </div>
     </div>
 
+  </div>
+</section>
+
+<?php include __DIR__ . '/include/about-director-section.php'; ?>
+
+<section id="about-us-continued" class="gov-section pt-0">
+  <div class="container">
+
     <!-- Affiliations / Approvals -->
     <div class="mb-5">
       <div class="text-center mb-4">

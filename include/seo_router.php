@@ -22,6 +22,25 @@ if (!function_exists('seo_normalize_uri_path')) {
 if (!function_exists('seo_get_faqs_for_page')) {
     function seo_get_faqs_for_page(array $seoData)
     {
+        if (($seoData['type'] ?? '') === 'service') {
+            $slug = trim((string) ($seoData['context']['service_slug'] ?? ''));
+            require_once __DIR__ . '/seo_focused_admission_courses.php';
+            if ($slug !== '' && seo_is_focused_admission_course($slug)) {
+                if (!function_exists('seo_course_display_name')) {
+                    require_once __DIR__ . '/seo_render.php';
+                }
+                $raw = $seoData['raw'] ?? [];
+                $disp = seo_course_display_name((string) ($raw['course_name'] ?? ''), $slug);
+                $canon = seo_focused_canonical_public_course_title($slug);
+                if ($canon !== '') {
+                    $disp = $canon;
+                }
+
+                return seo_focused_faq_entries($slug, $disp, '');
+            }
+
+            return [];
+        }
         if (($seoData['type'] ?? '') === 'service_location') {
             return seo_get_course_state_faqs(
                 (string) ($seoData['context']['service_slug'] ?? ''),

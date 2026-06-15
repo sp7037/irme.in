@@ -16,6 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'], $_POST['pag
             } else {
                 mysqli_query($conn, "UPDATE course_state_pages SET is_published = IF(is_published=1,0,1) WHERE id={$id} LIMIT 1");
             }
+            seo_admin_invalidate_audit_cache($conn);
         }
     }
     header('Location: pages.php?saved=1');

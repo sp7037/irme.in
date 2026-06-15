@@ -85,14 +85,30 @@ include __DIR__ . '/seo/includes/layout_top.php';
     </div>
 </div>
 
+<?php if (!empty($lead['is_possible_duplicate'])): ?>
+    <div class="alert alert-warning">
+        <strong>Possible duplicate.</strong>
+        <?= seo_admin_h((string) ($lead['duplicate_reason'] ?? '')) ?>
+        <?php if (!empty($lead['duplicate_of_lead_id'])): ?>
+            (see <a href="<?= seo_admin_h($admin_base) ?>/seo_lead_view.php?id=<?= (int) $lead['duplicate_of_lead_id'] ?>">lead #<?= (int) $lead['duplicate_of_lead_id'] ?></a>)
+        <?php endif; ?>
+    </div>
+<?php endif; ?>
+
 <div class="card mb-3">
     <div class="card-body">
         <dl class="row mb-0 small">
+            <?php if (!empty($lead['reference_no'])): ?><dt class="col-sm-3">Reference</dt><dd class="col-sm-9"><code><?= seo_admin_h((string) $lead['reference_no']) ?></code></dd><?php endif; ?>
             <dt class="col-sm-3">Name</dt><dd class="col-sm-9"><?= seo_admin_h((string) ($lead['name'] ?? '')) ?></dd>
             <dt class="col-sm-3">Mobile</dt><dd class="col-sm-9"><?= seo_admin_h((string) ($lead['mobile'] ?? '')) ?></dd>
-            <dt class="col-sm-3">Source</dt><dd class="col-sm-9"><?= seo_admin_h((string) ($lead['source'] ?? '')) ?></dd>
-            <dt class="col-sm-3">Course</dt><dd class="col-sm-9"><?= seo_admin_h((string) ($lead['course'] ?? '')) ?></dd>
-            <dt class="col-sm-3">State / City</dt><dd class="col-sm-9"><?= seo_admin_h((string) ($lead['state'] ?? '')) ?><?php if (trim((string) ($lead['city'] ?? '')) !== ''): ?>, <?= seo_admin_h((string) ($lead['city'] ?? '')) ?><?php endif; ?></dd>
+            <?php if (array_key_exists('email', $lead) && trim((string) $lead['email']) !== ''): ?><dt class="col-sm-3">Email</dt><dd class="col-sm-9"><?= seo_admin_h((string) $lead['email']) ?></dd><?php endif; ?>
+            <dt class="col-sm-3">Source</dt><dd class="col-sm-9"><?= seo_admin_h((string) ($lead['source'] ?? '')) ?><?php if (!empty($lead['priority']) && $lead['priority'] !== 'normal'): ?> · <span class="badge badge-info">Priority: <?= seo_admin_h((string) $lead['priority']) ?></span><?php endif; ?></dd>
+            <dt class="col-sm-3">Course</dt><dd class="col-sm-9"><?= seo_admin_h((string) ($lead['course'] ?? '')) ?><?php if (!empty($lead['study_mode'])): ?> · <?= seo_admin_h((string) $lead['study_mode']) ?><?php endif; ?></dd>
+            <dt class="col-sm-3">State / City</dt><dd class="col-sm-9"><?= seo_admin_h((string) ($lead['state'] ?? '')) ?><?php if (trim((string) ($lead['city'] ?? '')) !== ''): ?>, <?= seo_admin_h((string) ($lead['city'] ?? '')) ?><?php endif; ?><?php if (!empty($lead['district'])): ?> · District: <?= seo_admin_h((string) $lead['district']) ?><?php endif; ?><?php if (!empty($lead['pin_code'])): ?> · PIN: <?= seo_admin_h((string) $lead['pin_code']) ?><?php endif; ?></dd>
+            <?php if (!empty($lead['qualification'])): ?><dt class="col-sm-3">Qualification</dt><dd class="col-sm-9"><?= seo_admin_h((string) $lead['qualification']) ?></dd><?php endif; ?>
+            <?php if (!empty($lead['inquiry_message'])): ?><dt class="col-sm-3">Inquiry message</dt><dd class="col-sm-9 text-break"><?= nl2br(seo_admin_h((string) $lead['inquiry_message'])) ?></dd><?php endif; ?>
+            <?php if (!empty($lead['related_module'])): ?><dt class="col-sm-3">Linked record</dt><dd class="col-sm-9"><?= seo_admin_h((string) $lead['related_module']) ?><?= !empty($lead['related_record_id']) ? ' #' . seo_admin_h((string) $lead['related_record_id']) : '' ?></dd><?php endif; ?>
+            <?php if (!empty($lead['admission_status'])): ?><dt class="col-sm-3">Admission status</dt><dd class="col-sm-9"><?= seo_admin_h((string) $lead['admission_status']) ?></dd><?php endif; ?>
             <dt class="col-sm-3">Page URL</dt><dd class="col-sm-9 text-break"><?= seo_admin_h((string) ($lead['page_url'] ?? '')) ?></dd>
             <dt class="col-sm-3">Created</dt><dd class="col-sm-9"><?= seo_admin_h((string) ($lead['created_at'] ?? '')) ?></dd>
             <dt class="col-sm-3">Last contacted</dt><dd class="col-sm-9"><?= seo_admin_h((string) ($lead['last_contacted_at'] ?? '')) ?></dd>
@@ -110,8 +126,8 @@ include __DIR__ . '/seo/includes/layout_top.php';
             <div class="col-md-4 mb-2">
                 <label class="small">Status</label>
                 <select name="status" class="form-control form-control-sm">
-                    <?php foreach (seo_leads_allowed_statuses() as $opt): ?>
-                        <option value="<?= seo_admin_h($opt) ?>"<?= ((string) ($lead['status'] ?? '')) === $opt ? ' selected' : '' ?>><?= seo_admin_h($opt) ?></option>
+                    <?php foreach (lead_crm_statuses() as $opt => $label): ?>
+                        <option value="<?= seo_admin_h($opt) ?>"<?= ((string) ($lead['status'] ?? '')) === $opt ? ' selected' : '' ?>><?= seo_admin_h($label) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>

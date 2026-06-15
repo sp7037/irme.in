@@ -61,6 +61,42 @@ if (!preg_match('/^\d{6}$/', $pin)) {
   exit;
 }
 
+/* ---- Phase 3A/3B: guarded central lead capture (additive, non-blocking). ----
+   Runs ONLY when CENTRAL_LEAD_CAPTURE_ENABLED is true. Independent of the email
+   below; any failure is swallowed and logged as a safe code only. ---- */
+if (is_file(__DIR__ . '/include/central_lead_capture.php')) {
+    require_once __DIR__ . '/include/central_lead_capture.php';
+    if (function_exists('central_lead_capture') && central_lead_capture_enabled()) {
+        try {
+            $clc_conn = (isset($conn) && $conn instanceof mysqli) ? $conn : null;
+            if ($clc_conn === null && is_file(__DIR__ . '/include/config.php')) {
+                require_once __DIR__ . '/include/config.php';
+                $clc_conn = (isset($conn) && $conn instanceof mysqli) ? $conn : null;
+            }
+            if ($clc_conn instanceof mysqli) {
+                central_lead_capture($clc_conn, [
+                    '_handler' => 'process_telemedicine_certificate',
+                    'source' => 'telemedicine_certificate',
+                    'name' => $name,
+                    'mobile' => $mobile,
+                    'email' => $email,
+                    'course' => 'Telemedicine Certificate',
+                    'state' => $state,
+                    'district' => $district,
+                    'pin_code' => $pin,
+                    'qualification' => $qualification,
+                    'inquiry_message' => $remarks,
+                    'page_url' => (string) ($_SERVER['HTTP_REFERER'] ?? ''),
+                    'referrer_url' => (string) ($_SERVER['HTTP_REFERER'] ?? ''),
+                ]);
+            }
+        } catch (\Throwable $clc_e) {
+            @error_log('central_lead_capture hook failed safely: process_telemedicine_certificate');
+        }
+    }
+}
+/* ---- end guarded capture ---- */
+
 // Load PHPMailer
 require __DIR__ . '/PHPMailer/src/Exception.php';
 require __DIR__ . '/PHPMailer/src/PHPMailer.php';

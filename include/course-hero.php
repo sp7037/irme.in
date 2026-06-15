@@ -11,6 +11,10 @@ $courseAbbr        = $courseAbbr ?? 'CODE';
 $courseIcon        = $courseIcon ?? '🏥';
 $courseDuration    = $courseDuration ?? '1 Year';
 $courseDescription = $courseDescription ?? 'Explore our comprehensive healthcare education program.';
+// High-conversion layout: lead → trust → urgency → WhatsApp/Apply row only (see bems/cms_ed/dnys/bams)
+$courseHeroConversionEnhanced = $courseHeroConversionEnhanced ?? false;
+$courseTrustGuidanceName        = $courseTrustGuidanceName ?? $courseAbbr;
+$courseHeroUrgencyLine          = $courseHeroUrgencyLine ?? 'Limited seats for 2026 admission – Get guidance before deadlines close.';
 
 // Base URL (same logic you use elsewhere)
 if (!isset($BASE_URL)) {
@@ -38,6 +42,49 @@ if (!isset($BASE_URL)) {
 
                     <?php
                     $showAtfConversionBlock = $showAtfConversionBlock ?? true;
+                    if ($courseHeroConversionEnhanced) : ?>
+                    <p class="course-hero-lead mb-4">
+                        <?php echo htmlspecialchars($courseDescription); ?>
+                    </p>
+
+                    <div class="irme-hero-trust border rounded-3 p-3 p-md-4 mb-3 bg-light">
+                        <h2 class="h6 fw-bold mb-2">Get Admission Guidance for <?php echo htmlspecialchars($courseTrustGuidanceName); ?></h2>
+                        <ul class="small mb-0 ps-3 irme-hero-trust-list">
+                            <li>Eligibility &amp; Admission Support</li>
+                            <li>Fees &amp; Course Guidance</li>
+                            <li>Documentation Assistance</li>
+                            <li>Career Counselling</li>
+                        </ul>
+                    </div>
+
+                    <p class="small fw-semibold text-danger mb-3 mb-md-4"><?php echo htmlspecialchars($courseHeroUrgencyLine); ?></p>
+
+                    <?php
+                    if ($showAtfConversionBlock) {
+                        require_once __DIR__ . '/seo_conversion_blocks.php';
+                        render_seo_conversion_styles();
+                        $atfPlaceLabel = isset($atfPlaceLabel) ? trim((string) $atfPlaceLabel) : IRME_ATF_DEFAULT_PLACE_LABEL;
+                        if ($atfPlaceLabel === '') {
+                            $atfPlaceLabel = IRME_ATF_DEFAULT_PLACE_LABEL;
+                        }
+                        if (!isset($atfCallbackHref)) {
+                            $atfCallbackHref = seo_conv_base_href('/enquiry.php');
+                        }
+                        render_seo_atf_conversion_block(
+                            $courseName,
+                            $atfPlaceLabel,
+                            $atfCallbackHref,
+                            [
+                                'show_apply_enquiry' => ($showAtfApplyEnquiry ?? true),
+                                'buttons_only' => true,
+                            ]
+                        );
+                    }
+                    ?>
+
+                    <?php else : ?>
+
+                    <?php
                     if ($showAtfConversionBlock) {
                         require_once __DIR__ . '/seo_conversion_blocks.php';
                         render_seo_conversion_styles();
@@ -60,6 +107,8 @@ if (!isset($BASE_URL)) {
                     <p class="course-hero-lead mb-4">
                         <?php echo htmlspecialchars($courseDescription); ?>
                     </p>
+
+                    <?php endif; ?>
 
                     <!-- Quick Info -->
                     <div class="row g-3 mb-4">
@@ -89,8 +138,8 @@ if (!isset($BASE_URL)) {
                             <i class="fas fa-arrow-down"></i> Course Details
                         </a>
 
-                        <a href="<?= $BASE_URL ?>/apply_now.php" class="btn btn-outline-dark btn-lg px-4">
-                            <i class="fas fa-edit"></i> Apply Now
+                        <a href="<?= $BASE_URL ?>/enquiry.php" class="btn btn-outline-dark btn-lg px-4">
+                            <i class="fas fa-edit"></i> Enquiry
                         </a>
                     </div>
 
@@ -128,10 +177,10 @@ if (!isset($BASE_URL)) {
     position: absolute;
     top: 0;
     left: 0;
-    height: 5px;
+    height: 0;
     width: 100%;
-    background: linear-gradient(90deg, #111 0%, #111 60%, rgba(17,17,17,0.2) 100%);
-    opacity: 0.9;
+    background: transparent;
+    opacity: 0;
 }
 
 /* light paper texture / watermark circle */
@@ -270,6 +319,100 @@ if (!isset($BASE_URL)) {
 
 @media (max-width: 575.98px){
     .course-hero-gov{ padding: 40px 0 !important; }
+    .course-hero-title{
+        max-width: calc(100vw - 64px);
+        font-size: 1.34rem;
+        line-height: 1.14;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        white-space: normal;
+    }
+    .course-hero-lead{
+        max-width: calc(100vw - 64px);
+        font-size: 0.98rem;
+        line-height: 1.62;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        white-space: normal;
+    }
+    .course-hero-content,
+    .course-hero-gov .irme-hero-trust{
+        width: calc(100vw - 64px);
+        max-width: calc(100vw - 64px);
+    }
+    .course-hero-chip{
+        max-width: calc(100vw - 64px);
+    }
     .course-hero-gov .btn{ width: 100%; }
+}
+
+/* Modern course hero refresh: cleaner, more premium, and easier to scan. */
+.course-hero-gov {
+    background:
+        linear-gradient(135deg, rgba(246, 248, 252, 0.98) 0%, rgba(255, 255, 255, 0.98) 48%, rgba(246, 241, 232, 0.94) 100%);
+    border-bottom: 1px solid rgba(11, 31, 58, 0.12);
+}
+.course-hero-gov::before {
+    background: transparent;
+}
+.course-hero-gov::after {
+    right: -70px;
+    top: -110px;
+    border-color: rgba(184, 134, 11, 0.14);
+    background: radial-gradient(circle, rgba(184, 134, 11, 0.1) 0%, transparent 64%);
+}
+.course-hero-chip {
+    border-color: rgba(107, 15, 26, 0.14);
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 8px 24px rgba(11, 31, 58, 0.06);
+}
+.course-hero-chip .chip-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.15rem;
+    height: 2.15rem;
+    border-radius: 8px;
+    background: #0b1f3a;
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+}
+.course-hero-title {
+    color: #0b1f3a;
+    max-width: 760px;
+}
+.course-hero-lead {
+    color: #3d4a5c;
+    line-height: 1.65;
+}
+.irme-hero-trust {
+    border: 1px solid rgba(11, 31, 58, 0.1) !important;
+    background: #fff !important;
+    box-shadow: 0 10px 30px rgba(11, 31, 58, 0.08);
+}
+.info-badge {
+    border-color: rgba(11, 31, 58, 0.1);
+    border-radius: 8px;
+    box-shadow: 0 8px 22px rgba(11, 31, 58, 0.06);
+}
+.watermark-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 11rem;
+    height: 11rem;
+    border-radius: 50%;
+    border: 1px solid rgba(11, 31, 58, 0.1);
+    color: #0b1f3a;
+    font-size: 2.3rem;
+    font-weight: 900;
+    opacity: 0.12;
+    filter: none;
+}
+.watermark-seal {
+    border-color: rgba(184, 134, 11, 0.45);
+    color: rgba(11, 31, 58, 0.65);
 }
 </style>

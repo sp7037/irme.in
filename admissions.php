@@ -26,7 +26,7 @@ include('include/header.php');
                 Promoting health education in rural India. Through community health awareness and medical services courses like,CMS ED , Cupping Therapy, EMT, BAMS, BEMS,
                , Yoga and Naturopathy and Telemedicine.
             </p>
-            <a href="enquiry.php" class="btn btn-primary btn-lg">Apply Now</a>
+            <a href="enquiry.php" class="btn btn-primary btn-lg">Course Enquiry</a>
         </div>
     </section>
 
@@ -187,7 +187,7 @@ include('include/header.php');
         <div class="container">
             <h2 class="text-center mb-4">How to Apply</h2>
             <ol class="list-group list-group-numbered">
-                <li class="list-group-item">Visit the <a href="enquiry.php">Apply Now</a> page and fill out the inquiry form.</li>
+                <li class="list-group-item">Visit the <a href="enquiry.php">Course Enquiry</a> page and fill out the inquiry form.</li>
                 <li class="list-group-item">Attach required documents like ID proof, academic certificates, and passport-sized photos.</li>
                 <li class="list-group-item">Submit the application and pay the required fee.</li>
                 <li class="list-group-item">Receive confirmation and further details from our admissions team.</li>

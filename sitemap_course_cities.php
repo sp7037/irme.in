@@ -3,15 +3,14 @@ define('IRME_SITEMAP_MODE', true);
 define('IRME_CANONICAL_HOST', 'irme.in');
 require_once __DIR__ . '/include/sitemap_helpers.php';
 
+// Avoid stale intermediary caches while verifying deployments (CDN/proxy honouring varies).
+header('Cache-Control: no-store, no-cache, must-revalidate');
+
 $rows = seo_fetch_published_course_city_pages_for_sitemap();
 $entries = [];
 $seen = [];
 foreach ($rows as $row) {
-    $canonical = trim((string) ($row['canonical_url'] ?? ''));
-    if ($canonical === '') {
-        continue;
-    }
-    $loc = seo_normalize_public_canonical_url($canonical, '');
+    $loc = seo_course_city_row_sitemap_loc($row);
     if ($loc === '') {
         continue;
     }

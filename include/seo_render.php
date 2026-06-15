@@ -541,7 +541,7 @@ if (!function_exists('seo_get_related_links')) {
                   AND sc.is_active = 1 AND sc.is_published = 1 AND sc.is_indexable = 1
                   AND ss.is_active = 1 AND ss.is_excluded = 0
                  ORDER BY csp.priority_score DESC
-                 LIMIT 8",
+                 LIMIT 120",
                 's',
                 $serviceSlug
             );

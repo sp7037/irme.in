@@ -16,6 +16,7 @@ require_once dirname(__DIR__, 2) . '/membership/includes/membership_stale_dupes.
 require_once dirname(__DIR__, 2) . '/membership/includes/membership_rights.php';
 require_once __DIR__ . '/includes/admin_membership_csrf.php';
 require_once dirname(__DIR__, 2) . '/membership/includes/send_membership_emails.php';
+require_once dirname(__DIR__, 2) . '/membership/includes/membership_legacy_email.php';
 
 $admin_base = $isLocal ? '/irme.in/admin' : '/admin';
 $listCsrf = admin_membership_csrf_token();
@@ -164,6 +165,45 @@ if ($filter === 'annual') {
         : '1=0';
 }
 
+$searchQ = trim((string) ($_GET['q'] ?? $_POST['q'] ?? ''));
+$searchSql = '';
+if ($searchQ !== '' && $conn) {
+    $likeBody = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $searchQ);
+    $likeEsc = mysqli_real_escape_string($conn, '%' . $likeBody . '%');
+    $searchSql = " AND (
+        m.full_name LIKE '$likeEsc'
+        OR m.membership_no LIKE '$likeEsc'
+        OR m.email LIKE '$likeEsc'
+        OR m.mobile LIKE '$likeEsc'
+        OR COALESCE(m.course_name,'') LIKE '$likeEsc'
+        OR COALESCE(m.council_name,'') LIKE '$likeEsc'
+        OR COALESCE(m.institute_name,'') LIKE '$likeEsc'
+        OR COALESCE(m.state,'') LIKE '$likeEsc'
+        OR COALESCE(m.district,'') LIKE '$likeEsc'
+        OR COALESCE(m.pin_code,'') LIKE '$likeEsc'
+    )";
+    if (ctype_digit($searchQ)) {
+        $sid = (int) $searchQ;
+        if ($sid > 0) {
+            $searchSql = " AND (
+                m.id = $sid
+                OR m.full_name LIKE '$likeEsc'
+                OR m.membership_no LIKE '$likeEsc'
+                OR m.email LIKE '$likeEsc'
+                OR m.mobile LIKE '$likeEsc'
+                OR COALESCE(m.course_name,'') LIKE '$likeEsc'
+                OR COALESCE(m.council_name,'') LIKE '$likeEsc'
+                OR COALESCE(m.institute_name,'') LIKE '$likeEsc'
+                OR COALESCE(m.state,'') LIKE '$likeEsc'
+                OR COALESCE(m.district,'') LIKE '$likeEsc'
+                OR COALESCE(m.pin_code,'') LIKE '$likeEsc'
+            )";
+        }
+    }
+}
+
+$qParam = $searchQ !== '' ? '&q=' . rawurlencode($searchQ) : '';
+
 $members = [];
 $dbError = '';
 $totalRows = 0;
@@ -171,7 +211,7 @@ $totalPages = 1;
 if ($conn) {
     $check = mysqli_query($conn, "SHOW TABLES LIKE 'memberships'");
     if ($check && mysqli_num_rows($check) > 0) {
-        $countSql = "SELECT COUNT(*) AS c FROM memberships m WHERE $where";
+        $countSql = "SELECT COUNT(*) AS c FROM memberships m WHERE $where" . $searchSql;
         $countRs = mysqli_query($conn, $countSql);
         if ($countRs) {
             $countRow = mysqli_fetch_assoc($countRs);
@@ -192,7 +232,7 @@ if ($conn) {
                     (SELECT COUNT(*) FROM membership_renewals r WHERE r.membership_id = m.id) AS renewal_count,
                     $dupSel AS dup_suspect,
                     $rsSel AS rights_suspended_export
-                    FROM memberships m WHERE $where ORDER BY m.id DESC";
+                    FROM memberships m WHERE $where" . $searchSql . ' ORDER BY m.id DESC';
             $exportDebugInfo[] = 'Export SQL prepared';
             $er = mysqli_query($conn, $exportSql);
             if ($er) {
@@ -248,7 +288,7 @@ if ($conn) {
                 DATEDIFF(m.valid_until, CURDATE()) AS days_until_expiry,
                 (SELECT COUNT(*) FROM membership_renewals r WHERE r.membership_id = m.id) AS renewal_count,
                 $dupSel
-                FROM memberships m WHERE $where ORDER BY m.id DESC LIMIT $offset, $perPage";
+                FROM memberships m WHERE $where" . $searchSql . " ORDER BY m.id DESC LIMIT $offset, $perPage";
         $r = mysqli_query($conn, $sql);
         if ($r) {
             while ($row = mysqli_fetch_assoc($r)) {
@@ -324,13 +364,16 @@ $currentDateTime = date('l, F j, Y - g:i A');
                         <form method="post" action="list.php" class="m-0">
                             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($listCsrf) ?>">
                             <input type="hidden" name="filter" value="<?= htmlspecialchars($filter) ?>">
+                            <?php if ($searchQ !== ''): ?>
+                            <input type="hidden" name="q" value="<?= htmlspecialchars($searchQ) ?>">
+                            <?php endif; ?>
                             <input type="hidden" name="export_debug" value="<?= $exportDebug ? '1' : '0' ?>">
                             <button type="submit" name="export_excel" value="1" class="btn btn-sm btn-outline-success">
                                 <i class="fas fa-file-excel"></i> Export Excel (all fields)
                             </button>
                         </form>
-                        <a href="?do_export=1&filter=<?= urlencode($filter) ?>" class="btn btn-sm btn-outline-secondary" title="Direct export URL fallback">URL</a>
-                        <a href="?filter=<?= urlencode($filter) ?>&export_debug=<?= $exportDebug ? '0' : '1' ?>" class="btn btn-sm btn-outline-dark" title="Toggle export debug"><?= $exportDebug ? 'Debug ON' : 'Debug OFF' ?></a>
+                        <a href="?do_export=1&filter=<?= urlencode($filter) ?><?= $qParam ?>" class="btn btn-sm btn-outline-secondary" title="Direct export URL fallback">URL</a>
+                        <a href="?filter=<?= urlencode($filter) ?>&export_debug=<?= $exportDebug ? '0' : '1' ?><?= $qParam ?>" class="btn btn-sm btn-outline-dark" title="Toggle export debug"><?= $exportDebug ? 'Debug ON' : 'Debug OFF' ?></a>
                     </div>
                 </div>
                 <?php if ($exportDebug): ?>
@@ -344,28 +387,37 @@ $currentDateTime = date('l, F j, Y - g:i A');
                     </div>
                 <?php endif; ?>
                 <div class="d-flex flex-wrap mb-1" style="gap:6px;">
-                    <a href="?filter=all" class="btn btn-sm btn-<?= $filter === 'all' ? 'primary' : 'outline-secondary' ?>">All</a>
-                    <a href="?filter=annual" class="btn btn-sm btn-<?= $filter === 'annual' ? 'primary' : 'outline-secondary' ?>">Annual members</a>
-                    <a href="?filter=legacy_5_year" class="btn btn-sm btn-<?= $filter === 'legacy_5_year' ? 'dark' : 'outline-secondary' ?>">Legacy 5-year</a>
-                    <a href="?filter=active" class="btn btn-sm btn-<?= $filter === 'active' ? 'success' : 'outline-secondary' ?>">Active</a>
-                    <a href="?filter=renewal_due" class="btn btn-sm btn-<?= $filter === 'renewal_due' ? 'warning' : 'outline-secondary' ?>">Renewal due</a>
-                    <a href="?filter=pending" class="btn btn-sm btn-<?= $filter === 'pending' ? 'warning' : 'outline-secondary' ?>">Pending (broad)</a>
-                    <a href="?filter=pending_application" class="btn btn-sm btn-<?= $filter === 'pending_application' ? 'warning' : 'outline-secondary' ?>">Pending app</a>
-                    <a href="?filter=pending_payment" class="btn btn-sm btn-<?= $filter === 'pending_payment' ? 'warning' : 'outline-secondary' ?>">Pending pay</a>
-                    <a href="?filter=stale_pending" class="btn btn-sm btn-<?= $filter === 'stale_pending' ? 'dark' : 'outline-secondary' ?>">Stale unpaid</a>
-                    <a href="?filter=duplicate_suspicion" class="btn btn-sm btn-<?= $filter === 'duplicate_suspicion' ? 'danger' : 'outline-secondary' ?>">Dup suspect</a>
-                    <a href="?filter=book_buyers" class="btn btn-sm btn-<?= $filter === 'book_buyers' ? 'success' : 'outline-secondary' ?>">Book buyers</a>
-                    <a href="?filter=cert_yes" class="btn btn-sm btn-<?= $filter === 'cert_yes' ? 'info' : 'outline-secondary' ?>">Cert on file</a>
+                    <a href="?filter=all<?= $qParam ?>" class="btn btn-sm btn-<?= $filter === 'all' ? 'primary' : 'outline-secondary' ?>">All</a>
+                    <a href="?filter=annual<?= $qParam ?>" class="btn btn-sm btn-<?= $filter === 'annual' ? 'primary' : 'outline-secondary' ?>">Annual members</a>
+                    <a href="?filter=legacy_5_year<?= $qParam ?>" class="btn btn-sm btn-<?= $filter === 'legacy_5_year' ? 'dark' : 'outline-secondary' ?>">Legacy 5-year</a>
+                    <a href="?filter=active<?= $qParam ?>" class="btn btn-sm btn-<?= $filter === 'active' ? 'success' : 'outline-secondary' ?>">Active</a>
+                    <a href="?filter=renewal_due<?= $qParam ?>" class="btn btn-sm btn-<?= $filter === 'renewal_due' ? 'warning' : 'outline-secondary' ?>">Renewal due</a>
+                    <a href="?filter=pending<?= $qParam ?>" class="btn btn-sm btn-<?= $filter === 'pending' ? 'warning' : 'outline-secondary' ?>">Pending (broad)</a>
+                    <a href="?filter=pending_application<?= $qParam ?>" class="btn btn-sm btn-<?= $filter === 'pending_application' ? 'warning' : 'outline-secondary' ?>">Pending app</a>
+                    <a href="?filter=pending_payment<?= $qParam ?>" class="btn btn-sm btn-<?= $filter === 'pending_payment' ? 'warning' : 'outline-secondary' ?>">Pending pay</a>
+                    <a href="?filter=stale_pending<?= $qParam ?>" class="btn btn-sm btn-<?= $filter === 'stale_pending' ? 'dark' : 'outline-secondary' ?>">Stale unpaid</a>
+                    <a href="?filter=duplicate_suspicion<?= $qParam ?>" class="btn btn-sm btn-<?= $filter === 'duplicate_suspicion' ? 'danger' : 'outline-secondary' ?>">Dup suspect</a>
+                    <a href="?filter=book_buyers<?= $qParam ?>" class="btn btn-sm btn-<?= $filter === 'book_buyers' ? 'success' : 'outline-secondary' ?>">Book buyers</a>
+                    <a href="?filter=cert_yes<?= $qParam ?>" class="btn btn-sm btn-<?= $filter === 'cert_yes' ? 'info' : 'outline-secondary' ?>">Cert on file</a>
                 </div>
-                <div class="d-flex flex-wrap" style="gap:6px;">
-                    <a href="?filter=expiring_soon" class="btn btn-sm btn-<?= $filter === 'expiring_soon' ? 'warning' : 'outline-secondary' ?>">Expiring 30d</a>
-                    <a href="?filter=expired" class="btn btn-sm btn-<?= $filter === 'expired' ? 'secondary' : 'outline-secondary' ?>">Expired</a>
-                    <a href="?filter=bulletin_opt_in" class="btn btn-sm btn-<?= $filter === 'bulletin_opt_in' ? 'info' : 'outline-secondary' ?>">Bulletin opted-in</a>
-                    <a href="?filter=renewed" class="btn btn-sm btn-<?= $filter === 'renewed' ? 'info' : 'outline-secondary' ?>">Renewed</a>
-                    <a href="?filter=unpaid" class="btn btn-sm btn-<?= $filter === 'unpaid' ? 'danger' : 'outline-secondary' ?>">Unpaid</a>
-                    <a href="?filter=cancelled" class="btn btn-sm btn-<?= $filter === 'cancelled' ? 'dark' : 'outline-secondary' ?>">Cancelled</a>
-                    <a href="?filter=suspended" class="btn btn-sm btn-<?= $filter === 'suspended' ? 'danger' : 'outline-secondary' ?>">Suspended</a>
+                <div class="d-flex flex-wrap mb-2" style="gap:6px;">
+                    <a href="?filter=expiring_soon<?= $qParam ?>" class="btn btn-sm btn-<?= $filter === 'expiring_soon' ? 'warning' : 'outline-secondary' ?>">Expiring 30d</a>
+                    <a href="?filter=expired<?= $qParam ?>" class="btn btn-sm btn-<?= $filter === 'expired' ? 'secondary' : 'outline-secondary' ?>">Expired</a>
+                    <a href="?filter=bulletin_opt_in<?= $qParam ?>" class="btn btn-sm btn-<?= $filter === 'bulletin_opt_in' ? 'info' : 'outline-secondary' ?>">Bulletin opted-in</a>
+                    <a href="?filter=renewed<?= $qParam ?>" class="btn btn-sm btn-<?= $filter === 'renewed' ? 'info' : 'outline-secondary' ?>">Renewed</a>
+                    <a href="?filter=unpaid<?= $qParam ?>" class="btn btn-sm btn-<?= $filter === 'unpaid' ? 'danger' : 'outline-secondary' ?>">Unpaid</a>
+                    <a href="?filter=cancelled<?= $qParam ?>" class="btn btn-sm btn-<?= $filter === 'cancelled' ? 'dark' : 'outline-secondary' ?>">Cancelled</a>
+                    <a href="?filter=suspended<?= $qParam ?>" class="btn btn-sm btn-<?= $filter === 'suspended' ? 'danger' : 'outline-secondary' ?>">Suspended</a>
                 </div>
+                <form method="get" action="list.php" class="form-inline flex-wrap align-items-center mb-0" style="gap:8px;">
+                    <input type="hidden" name="filter" value="<?= htmlspecialchars($filter) ?>">
+                    <label class="sr-only" for="membership-list-q">Search</label>
+                    <input type="search" id="membership-list-q" name="q" class="form-control form-control-sm" style="min-width: 220px; max-width: 100%;" placeholder="Name, membership no., email, mobile, ID…" value="<?= htmlspecialchars($searchQ) ?>" autocomplete="off">
+                    <button type="submit" class="btn btn-sm btn-primary">Search</button>
+                    <?php if ($searchQ !== ''): ?>
+                    <a href="?filter=<?= urlencode($filter) ?>" class="btn btn-sm btn-outline-secondary">Clear search</a>
+                    <?php endif; ?>
+                </form>
             </div>
 
             <div class="card">
@@ -447,6 +499,9 @@ $currentDateTime = date('l, F j, Y - g:i A');
                                             <button type="submit" name="resend_membership_confirmation" value="1" class="btn btn-sm btn-outline-info py-0" title="Resend confirmation + certificate">Email</button>
                                         </form>
                                         <?php endif; ?>
+                                        <?php if ($isLegacy && function_exists('membership_legacy_admin_send_eligible') && membership_legacy_admin_send_eligible($m)): ?>
+                                        <a class="btn btn-sm btn-outline-dark py-0" href="detail.php?id=<?= (int) $m['id'] ?>&legacy_modal=1#legacy-email" title="Legacy-specific email with certificate + ID (opens detail)">Legacy mail</a>
+                                        <?php endif; ?>
                                         <?php if (!empty($m['rights_suspended'])): ?>
                                         <form method="post" action="detail.php?id=<?= (int) $m['id'] ?>#member-suspend" class="d-inline" onsubmit="return confirm('Unsuspend this member?');">
                                             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($listCsrf) ?>">
@@ -477,7 +532,7 @@ $currentDateTime = date('l, F j, Y - g:i A');
                     <nav aria-label="Membership pagination">
                         <ul class="pagination pagination-sm mb-0">
                             <li class="page-item <?= $page <= 1 ? 'disabled' : '' ?>">
-                                <a class="page-link" href="?filter=<?= urlencode($filter) ?>&page=<?= max(1, $page - 1) ?>">Previous</a>
+                                <a class="page-link" href="?filter=<?= urlencode($filter) ?>&page=<?= max(1, $page - 1) ?><?= $qParam ?>">Previous</a>
                             </li>
                             <?php
                             $start = max(1, $page - 2);
@@ -485,11 +540,11 @@ $currentDateTime = date('l, F j, Y - g:i A');
                             for ($p = $start; $p <= $end; $p++):
                             ?>
                                 <li class="page-item <?= $p === $page ? 'active' : '' ?>">
-                                    <a class="page-link" href="?filter=<?= urlencode($filter) ?>&page=<?= $p ?>"><?= $p ?></a>
+                                    <a class="page-link" href="?filter=<?= urlencode($filter) ?>&page=<?= $p ?><?= $qParam ?>"><?= $p ?></a>
                                 </li>
                             <?php endfor; ?>
                             <li class="page-item <?= $page >= $totalPages ? 'disabled' : '' ?>">
-                                <a class="page-link" href="?filter=<?= urlencode($filter) ?>&page=<?= min($totalPages, $page + 1) ?>">Next</a>
+                                <a class="page-link" href="?filter=<?= urlencode($filter) ?>&page=<?= min($totalPages, $page + 1) ?><?= $qParam ?>">Next</a>
                             </li>
                         </ul>
                     </nav>

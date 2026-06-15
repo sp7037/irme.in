@@ -54,7 +54,7 @@ $coursesRes = mysqli_query($conn, "SELECT id, coursename FROM course ORDER BY co
 $where = "s.status = 1";
 if($search !== '') {
     $safe = mysqli_real_escape_string($conn, $search);
-    $where .= " AND (s.name LIKE '%{$safe}%' OR s.phone LIKE '%{$safe}%' OR s.email LIKE '%{$safe}%')";
+    $where .= " AND (s.name LIKE '%{$safe}%' OR s.phone LIKE '%{$safe}%' OR s.email LIKE '%{$safe}%' OR s.username LIKE '%{$safe}%')";
 }
 if($centerFilter > 0) {
     $where .= " AND s.centerid = {$centerFilter}";
@@ -123,7 +123,7 @@ include_once($sidebar);
                 name="q"
                 value="<?= htmlspecialchars($search) ?>"
                 class="form-control form-control-sm mr-2"
-                placeholder="Search name/mobile/email"
+                placeholder="Name, mobile, email, or registration no."
                 style="min-width: 220px;"
               >
 

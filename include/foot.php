@@ -29,7 +29,7 @@ function trackLeadForm() {
 }
 </script>
 
-<a href="#" class="back-to-top" aria-label="Back to top" style="display:none; position:fixed; right:16px; bottom:16px; z-index:999;">
+<a href="#top" class="back-to-top" aria-label="Back to top" style="display:none; position:fixed; right:16px; bottom:16px; z-index:999;">
   <span class="btn btn-dark"><?= irme_icon_angle_up() ?></span>
 </a>
 
@@ -74,7 +74,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (poster && bg) bg.style.backgroundImage = 'url(' + JSON.stringify(poster) + ')';
   }
 
-  if (isMobile || !webm || !mp4) {
+  if (isMobile || (!webm && !mp4)) {
     hero.classList.add('gov-hero-poster-only');
     return;
   }
@@ -83,14 +83,18 @@ document.addEventListener('DOMContentLoaded', function () {
     try {
       if (video.querySelector('source')) return;
 
-      var s1 = document.createElement('source');
-      s1.src = webm;
-      s1.type = 'video/webm';
-      var s2 = document.createElement('source');
-      s2.src = mp4;
-      s2.type = 'video/mp4';
-      video.appendChild(s1);
-      video.appendChild(s2);
+      if (webm) {
+        var s1 = document.createElement('source');
+        s1.src = webm;
+        s1.type = 'video/webm';
+        video.appendChild(s1);
+      }
+      if (mp4) {
+        var s2 = document.createElement('source');
+        s2.src = mp4;
+        s2.type = 'video/mp4';
+        video.appendChild(s2);
+      }
       video.muted = true;
       video.setAttribute('muted', '');
       video.loop = true;

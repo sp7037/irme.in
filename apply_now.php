@@ -2,6 +2,12 @@
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
+// General admission must use the course enquiry form — this URL is telemedicine-center only.
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && (string) ($_GET['context'] ?? '') !== 'telemedicine_center') {
+    header('Location: enquiry.php', true, 302);
+    exit;
+}
+
 $pageTitle = "Apply Now for Telemedicine Center | IRME Institute";
 $pageDescription = "Apply to set up your own Telemedicine Center with IRME Institute. Fill out the application form and join the healthcare revolution today.";
 include('include/head.php');

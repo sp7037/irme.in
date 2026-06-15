@@ -30,6 +30,13 @@ while ($row = mysqli_fetch_assoc($r)) $items[] = $row;
 $order['items'] = $items;
 
 $r2 = @mysqli_query($conn, "SELECT courier_service, tracking_id, dispatch_date, remark, receipt_path FROM shop_order_dispatch WHERE order_id=$id");
-if ($r2 && ($d = mysqli_fetch_assoc($r2))) $order['dispatch'] = $d;
+if ($r2 && ($d = mysqli_fetch_assoc($r2))) {
+    $order['dispatch'] = $d;
+    if (!empty($d['receipt_path'])) {
+        $siteRoot = (stripos($_SERVER['HTTP_HOST'] ?? '', 'localhost') !== false || stripos($_SERVER['HTTP_HOST'] ?? '', '127.0.0.1') !== false)
+            ? '/irme.in' : '';
+        $order['dispatch']['receipt_url'] = $siteRoot . '/' . ltrim(str_replace('\\', '/', $d['receipt_path']), '/');
+    }
+}
 
 echo json_encode($order);

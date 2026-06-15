@@ -1,19 +1,18 @@
 <?php
-$pageTitle = "DNYS Course | IRME Institute";
-$pageDescription = "Learn about the Diploma in Naturopathy and Yogic Sciences (DNYS) at IRME Institute. This course provides comprehensive training in natural healing and yogic sciences, preparing you for a career in holistic health.";
-$pageKeywords = "DNYS Course, naturopathy, yogic sciences, natural healing, yoga therapy, holistic health, healthcare education, IRME Institute, DNYS eligibility, DNYS curriculum";
-$courseName = 'Diploma in Naturopathy and Yogic Sciences';
+$pageTitle = "DNYS (Naturopathy & Yogic Sciences) Admission 2026 – Fees, Eligibility, Duration & Career Scope | IRME";
+$pageDescription = "DNYS admission 2026 at IRME: transparent fees, eligibility criteria, and holistic career scope in naturopathy and yoga. Review the essentials and apply now for personalised guidance.";
+$pageKeywords = "DNYS admission 2026, DNYS fees, DNYS eligibility, naturopathy course, yogic sciences, IRME Institute, holistic health career";
+$courseName = 'Diploma in Naturopathy & Yogic Sciences (DNYS) Admission 2026';
 $courseAbbr = 'DNYS';
 $courseIcon = '🌿';
 $courseDuration = '1 Year';
-$courseDescription = 'Explore natural healing therapies and ancient yogic wellness practices with comprehensive training in holistic health sciences.';
+$courseDescription = 'Eyeing DNYS in 2026? IRME clarifies fees, eligibility, and admission timing alongside duration and career scope in natural healing. Apply now—our counsellors help you plan without the guesswork.';
+$courseHeroConversionEnhanced = true;
+$courseTrustGuidanceName = 'DNYS';
 include(__DIR__ . '/include/head.php');
 include(__DIR__ . '/include/header.php');
 ?>
-     <!-- Course Hero -->
-     <?php include('include/course-hero.php'); ?>
-
-     <nav aria-label="breadcrumb" class="bg-light py-2">
+     <nav aria-label="breadcrumb" class="bg-light py-2 border-bottom">
         <div class="container">
             <ol class="breadcrumb mb-0">
                 <li class="breadcrumb-item"><a href="index.php">Home</a></li>
@@ -21,14 +20,17 @@ include(__DIR__ . '/include/header.php');
             </ol>
         </div>
     </nav>
+
+     <!-- Course Hero -->
+     <?php include('include/course-hero.php'); ?>
     <!-- DNYS Course Section -->
 <section class="dnys-course-details py-5">
     <div class="container">
         <div class="row">
             <!-- About the DNYS Course -->
             <div class="col-lg-12 mb-4">
-                <h2>Diploma in Naturopathy and Yogic Sciences (DNYS)</h2>
-                <p>The Diploma in Naturopathy and Yogic Sciences (DNYS) course is a comprehensive program designed to train individuals in the art and science of natural healing and yogic therapies. With the increasing awareness of holistic health, this course offers students an opportunity to learn traditional and alternative healing techniques that promote wellness and balance in body, mind, and spirit.</p>
+                <h2>Diploma in Naturopathy and Yogic Sciences (DNYS) — 2026</h2>
+                <p>Starting DNYS admission for 2026? Use this section to square away fees, eligibility, and what admission support looks like at IRME—then take the next step with guidance tailored to your goals.</p>
             </div>
 
             <!-- Eligibility, Duration, and Fee Structure -->
@@ -45,6 +47,19 @@ include(__DIR__ . '/include/header.php');
                     <h4 class="text-primary"><i class="fas fa-money-bill-wave icon-dark-red"></i> Fee Structure</h4>
                     <p><i class="fas fa-hand-holding-usd icon-english-blue"></i> Affordable fees with flexible installment options. Scholarships available for students from economically weaker sections.</p>
                 </div>
+            </div>
+
+            <div class="mt-5">
+                <h3 class="text-primary"><i class="fas fa-star icon-dark-red"></i> Why Choose This Course?</h3>
+                <ul class="text-muted">
+                    <li><i class="fas fa-check icon-english-blue"></i> <strong>Career scope:</strong> DNYS opens yoga therapy, naturopathy counselling, and wellness coaching roles across India.</li>
+                    <li><i class="fas fa-check icon-dark-red"></i> <strong>Demand in India:</strong> AYUSH-led wellness growth means employers want graduates who combine asanas, diet, and lifestyle advice.</li>
+                    <li><i class="fas fa-check icon-english-blue"></i> <strong>Practical opportunities:</strong> Hands-on naturopathy and yogic techniques prepare you for real clinic and camp settings.</li>
+                    <li><i class="fas fa-check icon-dark-red"></i> <strong>Certification value:</strong> A recognised diploma path helps you build trust with clients and partners.</li>
+                </ul>
+                <p class="small text-muted mb-1">Talk to our admission expert today for guidance.</p>
+                <p class="small text-muted mb-1">Get complete admission support from IRME—from eligibility to documentation.</p>
+                <p class="small text-muted mb-0">Contact now to check eligibility for the 2026 intake.</p>
             </div>
 
             <!-- Course Curriculum -->
@@ -65,15 +80,13 @@ include(__DIR__ . '/include/header.php');
 
             <!-- Career Opportunities -->
             <div class="mt-5">
-                <h3 class="text-primary"><i class="fas fa-briefcase icon-dark-red"></i> Career Opportunities</h3>
-                <p>Graduates of the DNYS program can pursue various career paths in the field of holistic health and wellness, including:</p>
+                <h3 class="text-primary"><i class="fas fa-briefcase icon-dark-red"></i> Career Opportunities After DNYS</h3>
+                <p>Graduates can pursue roles such as:</p>
                 <ul class="text-muted">
-                    <li><i class="fas fa-clinic-medical icon-english-blue"></i> Naturopathy Practitioner in wellness centers and clinics</li>
-                    <li><i class="fas fa-yoga icon-english-blue"></i> Yoga Therapist specializing in therapeutic yoga practices</li>
-                    <li><i class="fas fa-user-md icon-english-blue"></i> Health and Wellness Consultant</li>
-                    <li><i class="fas fa-briefcase-medical icon-english-blue"></i> Entrepreneur - Start your own wellness or naturopathy center</li>
-                    <li><i class="fas fa-flask icon-english-blue"></i> Researcher in traditional and alternative medicine</li>
-                    <li><i class="fas fa-chalkboard-teacher icon-english-blue"></i> Corporate Wellness Trainer</li>
+                    <li><i class="fas fa-clinic-medical icon-english-blue"></i> Naturopathy practitioner in wellness centres and clinics</li>
+                    <li><i class="fas fa-yoga icon-english-blue"></i> Yoga therapist and lifestyle consultant</li>
+                    <li><i class="fas fa-hospital icon-english-blue"></i> Consultant roles with hospitals, retreats, and corporate wellness programmes</li>
+                    <li><i class="fas fa-store icon-english-blue"></i> Self-employment: start your own yoga or naturopathy practice</li>
                 </ul>
                 <p>With the Indian government's strong push for traditional healthcare practices, graduates have numerous opportunities as the Ministry of AYUSH promotes naturopathy and yoga across the country. Initiatives like the International Yoga Day and the emphasis on Ayurveda and naturopathy have further boosted the demand for professionals in this field.</p>
             </div>
@@ -92,7 +105,16 @@ include(__DIR__ . '/include/header.php');
         </div>
     </div>
 </section>
+
+<?php
+require_once __DIR__ . '/include/irme_related_static_courses.php';
+irme_render_related_static_courses('dnys');
+require_once __DIR__ . '/include/irme_course_faq_block.php';
+irme_render_course_faq('dnys');
+?>
+
 <div class="text-center mt-5">
+                <p class="small fw-semibold text-danger mb-2">Limited seats for 2026 admission – Get guidance before deadlines close.</p>
                 <a href="enquiry.php" class="btn btn-english-blue rounded-pill px-5 py-3"><i class="fas fa-arrow-right"></i> Enquire Now</a>
             </div>
     <!-- Include Footer -->

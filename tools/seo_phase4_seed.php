@@ -55,6 +55,9 @@ function p4_course_master_list(): array
         ['course_name' => 'CCH', 'course_slug' => 'cch', 'course_code' => 'CCH'],
         ['course_name' => 'Distance Education', 'course_slug' => 'distance-education', 'course_code' => 'DIST'],
         ['course_name' => 'Telemedicine Support Program', 'course_slug' => 'telemedicine-support', 'course_code' => 'TELEMED'],
+        ['course_name' => 'Certificate in Community Health (6 Months)', 'course_slug' => 'community-health', 'course_code' => 'COMMCH'],
+        ['course_name' => 'Certificate in Maternal and Child Health Nursing (6 Months)', 'course_slug' => 'maternal-child-health-nursing', 'course_code' => 'MATCHN'],
+        ['course_name' => 'Certificate in Child Health Care / Pediatric Health Care (6 Months)', 'course_slug' => 'child-health-care', 'course_code' => 'CHILDCH'],
     ];
 }
 

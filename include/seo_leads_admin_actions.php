@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/lead_capture.php';
 require_once __DIR__ . '/seo_leads_schema.php';
+require_once __DIR__ . '/lead_counsellor_crm.php';
 
 if (!function_exists('seo_leads_admin_csrf_ok')) {
     function seo_leads_admin_csrf_ok(string $token): bool
@@ -31,6 +32,10 @@ if (!function_exists('seo_leads_process_crm_update')) {
         $id = (int) ($post['lead_id'] ?? 0);
         if ($id < 1) {
             return ['ok' => false, 'error' => 'Invalid lead.'];
+        }
+
+        if (lead_crm_module_ready($conn)) {
+            return lead_crm_update_lead($conn, $post, 'admin', (int) ($_SESSION['aid'] ?? 0), null);
         }
 
         $status = trim((string) ($post['status'] ?? ''));
@@ -60,23 +65,20 @@ if (!function_exists('seo_leads_process_crm_update')) {
             $cvSql = sprintf('%.2f', (float) $cvRaw);
         }
 
-        $e = static function (mysqli $c, string $s): string {
-            return mysqli_real_escape_string($c, $s);
-        };
+        $convertedValue = $cvSql === 'NULL' ? null : $cvSql;
+        $followupValue = $followup === '' ? null : $followup;
+        $stmt = mysqli_prepare(
+            $conn,
+            'UPDATE seo_leads SET status = ?, notes = ?, followup_date = ?, assigned_to = ?, conversion_type = ?, converted_value = ?, last_contacted_at = NOW() WHERE id = ? LIMIT 1'
+        );
+        if (!$stmt) {
+            return ['ok' => false, 'error' => 'Could not save. Try again.'];
+        }
+        mysqli_stmt_bind_param($stmt, 'ssssssi', $status, $notes, $followupValue, $assigned, $convType, $convertedValue, $id);
+        $ok = mysqli_stmt_execute($stmt);
+        mysqli_stmt_close($stmt);
 
-        $followSql = $followup === '' ? 'NULL' : "'" . $e($conn, $followup) . "'";
-
-        $sql = "UPDATE seo_leads SET
-            status = '" . $e($conn, $status) . "',
-            notes = '" . $e($conn, $notes) . "',
-            followup_date = " . $followSql . ",
-            assigned_to = '" . $e($conn, $assigned) . "',
-            conversion_type = '" . $e($conn, $convType) . "',
-            converted_value = " . $cvSql . ",
-            last_contacted_at = NOW()
-            WHERE id = " . $id . " LIMIT 1";
-
-        if (!mysqli_query($conn, $sql)) {
+        if (!$ok) {
             return ['ok' => false, 'error' => 'Could not save. Try again.'];
         }
 
@@ -111,7 +113,7 @@ if (!function_exists('seo_leads_process_delete')) {
             return ['ok' => false, 'error' => 'Lead could not be deleted.'];
         }
 
-        if (empty($_SESSION['aid'])) {
+        if (empty($_SESSION['aid']) || (string) ($_SESSION['type'] ?? '1') !== '1') {
             return ['ok' => false, 'error' => 'Unauthorized.'];
         }
 

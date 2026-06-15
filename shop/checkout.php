@@ -3,6 +3,8 @@
  * Shop Checkout - PIN-first address, then street
  */
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/includes/product_image.php';
+require_once __DIR__ . '/../include/irme_whatsapp_book.php';
 
 $slug = $_GET['product'] ?? 'cms-ed-book';
 $slug = mysqli_real_escape_string($conn, $slug);
@@ -21,6 +23,10 @@ $finalTotal = $subtotal;
 $pageTitle = 'Checkout | Buy CMS ED Book | IRME Shop';
 $pageDescription = 'Complete your order for the WHO-approved CMS ED medicine handbook. Secure checkout with multiple payment options. Your essential guide to rural healthcare.';
 $pageKeywords = 'CMS ED book checkout, buy medicine handbook, IRME Shop, secure payment, WHO guidelines';
+
+$checkoutCoverFallback = $SHOP_BASE . '/assets/images/books/CMSED_Book_title_front.jpeg';
+$checkoutCoverSrc = shop_normalize_product_image_url($product['image_url'] ?? '', $checkoutCoverFallback, $SHOP_BASE);
+
 include dirname(__DIR__) . '/include/head.php';
 include dirname(__DIR__) . '/include/header.php';
 
@@ -119,7 +125,7 @@ if ($errPayment === 'payment' && $errPending) {
                 <div class="shop-card p-4 checkout-summary">
                     <h5 class="mb-3">Order Summary</h5>
                     <div class="d-flex align-items-center gap-3 mb-3">
-                        <img src="<?= htmlspecialchars($product['image_url'] ?: '') ?>" alt="" class="rounded" width="60" height="75" loading="lazy" style="width:60px;height:75px;object-fit:cover" onerror="this.style.display='none'">
+                        <img src="<?= htmlspecialchars($checkoutCoverSrc, ENT_QUOTES, 'UTF-8') ?>" alt="" class="rounded" width="60" height="75" loading="lazy" decoding="async" style="width:60px;height:75px;object-fit:cover" onerror="this.style.display='none'">
                         <div>
                             <strong><?= htmlspecialchars($product['title']) ?></strong>
                         </div>
@@ -135,6 +141,10 @@ if ($errPayment === 'payment' && $errPending) {
                     </button>
                     <p id="payBtnHint" class="small text-muted mt-2" style="display:none">Enter a valid 6-digit PIN code to enable payment</p>
                     <p class="small text-muted mt-2 text-center">Secure payment via Razorpay</p>
+                    <?php if (($product['slug'] ?? '') === 'cms-ed-book'): ?>
+                    <a href="<?= htmlspecialchars(irme_whatsapp_cms_ed_book_membership_url(), ENT_QUOTES, 'UTF-8') ?>" class="btn btn-success w-100 mt-2" target="_blank" rel="noopener noreferrer" onclick="typeof trackWhatsAppClick === 'function' && trackWhatsAppClick('checkout_book_wa')"><i class="fab fa-whatsapp me-2"></i>Buy on WhatsApp</a>
+                    <a href="<?= htmlspecialchars($BASE_URL . '/cms-ed-book', ENT_QUOTES, 'UTF-8') ?>" class="btn btn-outline-secondary w-100 mt-2 btn-sm">Handbook &amp; membership details</a>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>

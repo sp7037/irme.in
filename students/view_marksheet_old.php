@@ -2,7 +2,7 @@
 include_once("include/config.php");
 
 // Redirect if user not logged in
-if ($_SESSION['username'] == '') {
+if (empty($_SESSION['username'])) {
     header("location:index.php");
     exit;
 }
@@ -115,7 +115,7 @@ $finalPercentage = ($totalMaxMarksAllYears > 0) ? round(($totalObtainedMarksAllY
                         <strong>Course:</strong> <?= htmlspecialchars($course['coursename']); ?>
                     </td>
                     <td>
-                        <strong>Sr No:</strong> <?= htmlspecialchars($ac['id']); ?><br>
+                        <strong>Sr No:</strong> <?= htmlspecialchars(trim((string)($rel['marksheet_serial_no'] ?? '')) !== '' ? (string) $rel['marksheet_serial_no'] : 'N/A'); ?><br>
                         <strong>Year:</strong> <?= htmlspecialchars($exam_year); ?><br>
                         <strong>Session:</strong> <?= $examSessionValue; ?>
                     </td>

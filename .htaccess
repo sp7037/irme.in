@@ -63,9 +63,16 @@ FileETag None
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    # Canonical host: force non-www to avoid mixed sitemap hosts.
+    # Canonical URL: force HTTPS + apex host ONLY for the production domain.
+    # Local dev hosts (localhost, 127.0.0.1, irme.local) are never redirected,
+    # so the local XAMPP site no longer bounces to https://irme.in.
+    # 1) www.irme.in (http or https) -> https://irme.in  (apex canonicalisation)
     RewriteCond %{HTTP_HOST} ^www\.irme\.in$ [NC]
-    RewriteRule ^ https://irme.in%{REQUEST_URI} [R=301,L]
+    RewriteRule ^ https://irme.in%{REQUEST_URI} [R=301,L,QSA]
+    # 2) irme.in over http -> https://irme.in  (force HTTPS on production apex)
+    RewriteCond %{HTTP_HOST} ^irme\.in$ [NC]
+    RewriteCond %{HTTPS} !=on
+    RewriteRule ^ https://irme.in%{REQUEST_URI} [R=301,L,QSA]
 
     # Dynamic sitemap endpoints (Phase 5)
     RewriteRule ^sitemap\.xml$ sitemap_index.php [L,QSA,NC]
@@ -74,6 +81,18 @@ FileETag None
     RewriteRule ^sitemap-states\.xml$ sitemap_states.php [L,QSA,NC]
     RewriteRule ^sitemap-course-states\.xml$ sitemap_course_states.php [L,QSA,NC]
     RewriteRule ^sitemap-course-cities\.xml$ sitemap_course_cities.php [L,QSA,NC]
+
+    # MBBS Abroad landing page (canonical /mbbs-abroad/)
+    RewriteRule ^mbbs-abroad\.php$ /mbbs-abroad/ [R=301,L,QSA,NC]
+    RewriteRule ^mbbs-abroad$ /mbbs-abroad/ [R=301,L,QSA,NC]
+    RewriteRule ^mbbs-abroad/$ mbbs-abroad/index.php [L,QSA,NC]
+
+    # National course hubs: /courses/{slug} — must hit seo_dispatcher.php even if a real
+    # /courses/ folder exists on the server (otherwise Apache serves the folder and you get 404).
+    RewriteRule ^courses(?:/.*)?$ seo_dispatcher.php [L,QSA,NC]
+
+    # CMS ED Handbook SEO landing (canonical /cms-ed-book)
+    RewriteRule ^cms-ed-book/?$ cms-ed-book.php [L,QSA]
 
     # Keep existing physical files/directories untouched
     RewriteCond %{REQUEST_FILENAME} -f [OR]

@@ -127,6 +127,14 @@ function seo_admin_get_cached_audit(mysqli $conn): ?array
     return is_array($data) ? $data : null;
 }
 
+function seo_admin_invalidate_audit_cache(mysqli $conn): void
+{
+    if (!$conn) {
+        return;
+    }
+    @mysqli_query($conn, "DELETE FROM seo_audit_cache WHERE cache_key = 'global'");
+}
+
 function seo_admin_refresh_cache(mysqli $conn, bool $includeAuditDebug = false): array
 {
     $autofillApplied = null;

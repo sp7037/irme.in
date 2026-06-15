@@ -361,13 +361,14 @@ include_once($sidebar);
         <label><i class="fas fa-id-card"></i> Marksheet Serial No *</label>
         <div class="input-group">
             <input type="text" name="marksheet_serial_no" id="marksheet_serial_no" class="form-control" required 
-                   placeholder="MS-2024-001">
+                   placeholder="MS-2024-001" autocomplete="off">
             <div class="input-group-append">
                 <button type="button" class="btn btn-outline-secondary" onclick="generateSerialNumber()">
                     <i class="fas fa-magic"></i> Auto
                 </button>
             </div>
         </div>
+        <small class="form-text text-muted">Printed on the marksheet as &quot;Sr No&quot;. This is only stored in <code>marksheet_serial_no</code> — it does not change the student&apos;s database ID.</small>
     </div>
 </div>
                                     <div class="col-md-4">
@@ -503,8 +504,12 @@ include_once($sidebar);
                     <div class="card mt-3">
                         <div class="card-header">All Marksheets</div>
                         <div class="card-body">
+                            <div class="form-group mb-3">
+                                <label for="marksheet-name-filter" class="mb-1"><i class="fas fa-search"></i> Search by student name</label>
+                                <input type="text" id="marksheet-name-filter" class="form-control" placeholder="Type to filter the list…" autocomplete="off">
+                            </div>
                             <div class="table-responsive">
-                                <table class="table table-striped table-hover">
+                                <table class="table table-striped table-hover" id="marksheets-table">
                                     <thead class="thead-dark">
                                         <tr>
                                             <th>Serial No</th>
@@ -521,7 +526,7 @@ include_once($sidebar);
                                     <tbody>
                                         <?php if ($marksheets->num_rows > 0): ?>
                                             <?php while ($marksheet = $marksheets->fetch_assoc()): ?>
-                                                <tr>
+                                                <tr class="marksheet-list-row" data-student-name="<?= htmlspecialchars($marksheet['student_name'], ENT_QUOTES, 'UTF-8'); ?>">
                                                     <td><?= htmlspecialchars($marksheet['marksheet_serial_no']); ?></td>
                                                     <td><?= htmlspecialchars($marksheet['student_name']); ?></td>
                                                     <td><?= htmlspecialchars($marksheet['enrollment_no']); ?></td>
@@ -597,6 +602,17 @@ include_once($sidebar);
 
             // Initialize subject visibility on page load
             updateSubjectVisibility();
+
+            // View tab: filter marksheets by student name (client-side)
+            $('#marksheet-name-filter').on('input', function() {
+                var q = $(this).val().toLowerCase().trim();
+                var $rows = $('#marksheets-table tbody tr.marksheet-list-row');
+                $rows.each(function() {
+                    var $tr = $(this);
+                    var name = (($tr.attr('data-student-name') || '') + '').toLowerCase();
+                    $tr.toggle(q === '' || name.indexOf(q) !== -1);
+                });
+            });
         });
 
         function loadStudents() {

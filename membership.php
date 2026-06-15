@@ -207,30 +207,34 @@ include __DIR__ . '/include/header.php';
 .membership-benefits-cta { border: 1px solid #c8d7ea; border-radius: 14px; background: #eef5ff; }
 </style>
 
-<section class="gov-page-hero" aria-label="Council membership">
+<section class="gov-page-hero membership-hero" aria-label="Council membership">
   <div class="container">
     <div class="gov-page-hero-inner py-4">
       <div class="row align-items-center g-4">
         <div class="col-lg-8">
-          <p class="text-uppercase small fw-bold text-secondary mb-2">Professional membership</p>
-          <h1 class="gov-page-title mb-2">ALL INDIA PARAMEDICAL COUNCIL (I.R.M.E) Membership</h1>
-          <p class="gov-page-subtitle mb-3">Annual membership for CMS ED–related candidates and practitioners — digital certificate, one-year validity, yearly renewal.</p>
-          <div class="d-flex flex-wrap gap-2 mb-3">
-            <span class="badge rounded-pill text-bg-dark">Digital certificate</span>
-            <span class="badge rounded-pill text-bg-secondary">Unique membership number</span>
-            <span class="badge rounded-pill text-bg-primary">Member updates &amp; guidance</span>
+          <div class="membership-hero-copy">
+            <p class="membership-hero-kicker mb-2">Professional membership</p>
+            <h1 class="gov-page-title mb-2">ALL INDIA PARAMEDICAL COUNCIL (I.R.M.E) Membership</h1>
+            <p class="gov-page-subtitle mb-3 mb-lg-4">Annual membership for CMS ED–related candidates and practitioners — digital certificate, one-year validity, yearly renewal.</p>
+            <div class="d-flex flex-wrap gap-2 mb-4">
+              <span class="badge rounded-pill membership-hero-badge">Digital certificate</span>
+              <span class="badge rounded-pill membership-hero-badge">Unique membership number</span>
+              <span class="badge rounded-pill membership-hero-badge membership-hero-badge--accent">Member updates &amp; guidance</span>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              <a class="btn btn-warning btn-lg text-dark me-md-2" href="<?= htmlspecialchars($BASE_URL . '/membership/apply.php', ENT_QUOTES, 'UTF-8') ?>">Apply for membership</a>
+              <a class="btn btn-outline-light btn-lg" href="<?= htmlspecialchars($BASE_URL . '/shop/', ENT_QUOTES, 'UTF-8') ?>">Buy CMS ED book</a>
+            </div>
           </div>
-          <a class="btn btn-primary btn-lg me-2 mb-2" href="<?= htmlspecialchars($BASE_URL . '/membership/apply.php', ENT_QUOTES, 'UTF-8') ?>">Apply for membership</a>
-          <a class="btn btn-outline-primary btn-lg mb-2" href="<?= htmlspecialchars($BASE_URL . '/shop/', ENT_QUOTES, 'UTF-8') ?>">Buy CMS ED book</a>
         </div>
         <div class="col-lg-4">
-          <div class="card border-primary shadow-sm">
-            <div class="card-body">
-              <h2 class="h5 card-title text-primary">CMS ED book + membership</h2>
+          <div class="card membership-hero-card border-0">
+            <div class="card-body p-4">
+              <h2 class="h5 card-title">CMS ED book + membership</h2>
               <p class="card-text mb-1"><strong>₹<?= $feeBook ?></strong> annual membership when you buy the CMS ED book from IRME Shop and qualify on verification.</p>
               <p class="small text-muted mb-3">Regular annual fee: <strong>₹<?= $feeRegular ?></strong> for other eligible applicants.</p>
-              <a class="btn btn-primary w-100 mb-2" href="<?= htmlspecialchars($BASE_URL . '/shop/', ENT_QUOTES, 'UTF-8') ?>">Shop — CMS ED book</a>
-              <a class="btn btn-outline-secondary w-100" href="<?= htmlspecialchars($BASE_URL . '/membership/apply.php', ENT_QUOTES, 'UTF-8') ?>">Go to application</a>
+              <a class="btn btn-danger w-100 mb-2 fw-semibold" href="<?= htmlspecialchars($BASE_URL . '/shop/', ENT_QUOTES, 'UTF-8') ?>">Shop — CMS ED book</a>
+              <a class="btn btn-outline-secondary w-100 fw-semibold" href="<?= htmlspecialchars($BASE_URL . '/membership/apply.php', ENT_QUOTES, 'UTF-8') ?>">Go to application</a>
             </div>
           </div>
         </div>

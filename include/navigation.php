@@ -1,5 +1,6 @@
 <?php
 // navigation-optimized.php - High Performance Navigation Component
+require_once __DIR__ . '/irme_focused_admission_course_links.php';
 ?>
 <!-- Navigation -->
 <nav class="navbar navbar-expand-lg navbar-dark nav-custom" role="navigation" aria-label="Main navigation">
@@ -57,6 +58,13 @@
                         <li role="none"><a class="dropdown-item" href="bems.php" role="menuitem">
                             <i class="fas fa-clinic-medical me-2" aria-hidden="true"></i>BEMS
                         </a></li>
+                        <li role="none"><hr class="dropdown-divider"></li>
+                        <li role="none"><h6 class="dropdown-header">Admission hubs (2026)</h6></li>
+                        <?php foreach (irme_focused_admission_courses_nav_data() as $fc) :
+                            $navHref = irme_focused_course_hub_href($fc['slug']);
+                            ?>
+                        <li role="none"><a class="dropdown-item" href="<?= htmlspecialchars($navHref, ENT_QUOTES, 'UTF-8') ?>" role="menuitem"><?= htmlspecialchars($fc['label'], ENT_QUOTES, 'UTF-8') ?></a></li>
+                        <?php endforeach; ?>
                     </ul>
                 </li>
                 
@@ -98,7 +106,7 @@
                 
                 <li class="nav-item cta-item" role="none">
                     <a class="nav-link cta-link" href="enquiry.php" role="menuitem">
-                        <i class="fas fa-paper-plane me-1" aria-hidden="true"></i>Apply Now
+                        <i class="fas fa-paper-plane me-1" aria-hidden="true"></i>Enquiry
                     </a>
                 </li>
                 

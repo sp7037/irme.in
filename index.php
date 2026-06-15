@@ -38,7 +38,7 @@ include __DIR__ . '/include/header.php';   // top strip + logos row + centered m
 
   <?php include __DIR__ . '/include/hero.php'; ?>
 
-  <section class="section-pad">
+  <section class="section-pad section-pad-cta">
     <?php include __DIR__ . '/include/cta-section.php'; ?>
   </section>
 
@@ -49,9 +49,8 @@ include __DIR__ . '/include/header.php';   // top strip + logos row + centered m
   <section class="section-pad">
     <?php include __DIR__ . '/include/courses-section.php'; ?>
   </section>
-  <section class="section-pad bg-soft">
-  <?php include __DIR__ . '/include/mbbs_abroad.php'; ?>
-</section>
+  <?php include __DIR__ . '/include/home-popular-courses-2026.php'; ?>
+  <?php include __DIR__ . '/include/mbbs-abroad-home-section.php'; ?>
 
   <section class="section-pad">
     <?php include __DIR__ . '/include/approvals-affiliations.php'; ?>

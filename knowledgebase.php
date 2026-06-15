@@ -102,7 +102,7 @@ include('include/header.php');
     <li><strong>Quick Setup:</strong> Set up your own telemedicine center in just one week and start serving the healthcare needs of your community.</li>
     </ul>
     <div class="text-center mt-4">
-    <a href="apply_now.php?course=telemedicine" class="btn btn-outline-success btn-lg">Apply Now for Telemedicine Center Here</a>
+    <a href="apply_now.php?context=telemedicine_center" class="btn btn-outline-success btn-lg">Apply for Telemedicine Center</a>
     </div>
     </div>
                 <!-- CMS ED -->
@@ -138,7 +138,7 @@ include('include/header.php');
     </ul>
 
     <div class="text-center mt-4">
-        <a href="apply_now.php?course=cms-ed" class="btn btn-outline-success btn-lg">Apply Now for CMS ED Course</a>
+        <a href="enquiry.php" class="btn btn-outline-success btn-lg">Enquiry for CMS ED Course</a>
     </div>
 </div>
 
@@ -182,7 +182,7 @@ include('include/header.php');
     </ul>
 
     <div class="text-center mt-4">
-        <a href="enquiry.php?course=bnys" class="btn btn-outline-success btn-lg">Apply Now for BNYS Course</a>
+        <a href="enquiry.php" class="btn btn-outline-success btn-lg">Enquiry for BNYS Course</a>
     </div>
 </div>
 <!-- BNYS Ends -->

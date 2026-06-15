@@ -3,38 +3,130 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/seo/includes/bootstrap.php';
 require_once __DIR__ . '/../include/seo_leads_admin_actions.php';
+require_once __DIR__ . '/../include/lead_counsellor_crm.php';
 
-/**
- * @internal Admin-only: builds WHERE for list/export (escaped).
- */
-function seo_leads_sql_where_clause(mysqli $conn, string $fCourse, string $fState, string $fStatus, string $fDateFrom, string $fDateTo): string
+function seo_leads_build_filters(mysqli $conn, bool $crmReady, array $input, array $leadCols): array
 {
-    $e = static function (mysqli $c, string $s): string {
-        return mysqli_real_escape_string($c, $s);
+    $where = ['1=1'];
+    $types = '';
+    $values = [];
+
+    $addLike = static function (string $expr, string $value) use (&$where, &$types, &$values): void {
+        if ($value !== '') {
+            $where[] = $expr . ' LIKE ?';
+            $types .= 's';
+            $values[] = '%' . $value . '%';
+        }
     };
-    $parts = ['1=1'];
-    if ($fCourse !== '') {
-        $parts[] = "course = '" . $e($conn, $fCourse) . "'";
+    $addEq = static function (string $expr, string $value) use (&$where, &$types, &$values): void {
+        if ($value !== '') {
+            $where[] = $expr . ' = ?';
+            $types .= 's';
+            $values[] = $value;
+        }
+    };
+
+    $q = trim((string) ($input['q'] ?? ''));
+    if ($q !== '') {
+        $parts = ['sl.name LIKE ?', 'sl.mobile LIKE ?'];
+        if (!empty($leadCols['reference_no'])) {
+            $parts[] = 'IFNULL(sl.reference_no, \'\') LIKE ?';
+        }
+        if (!empty($leadCols['email'])) {
+            $parts[] = 'IFNULL(sl.email, \'\') LIKE ?';
+        }
+        $where[] = '(' . implode(' OR ', $parts) . ')';
+        $needle = '%' . $q . '%';
+        foreach ($parts as $_) {
+            $types .= 's';
+            $values[] = $needle;
+        }
     }
-    if ($fState !== '') {
-        $parts[] = "state = '" . $e($conn, $fState) . "'";
-    }
-    $allowedStatus = seo_leads_allowed_statuses();
-    if ($fStatus !== '' && in_array($fStatus, $allowedStatus, true)) {
-        $parts[] = "status = '" . $e($conn, $fStatus) . "'";
-    }
-    if ($fDateFrom !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $fDateFrom)) {
-        $parts[] = "DATE(created_at) >= '" . $e($conn, $fDateFrom) . "'";
-    }
-    if ($fDateTo !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $fDateTo)) {
-        $parts[] = "DATE(created_at) <= '" . $e($conn, $fDateTo) . "'";
+    $addEq('sl.course', trim((string) ($input['f_course'] ?? '')));
+    $addEq('sl.state', trim((string) ($input['f_state'] ?? '')));
+    $addEq('sl.city', trim((string) ($input['f_city'] ?? '')));
+    $addEq('sl.source', trim((string) ($input['f_source'] ?? '')));
+
+    $status = trim((string) ($input['f_status'] ?? ''));
+    if ($status !== '' && in_array($status, lead_crm_allowed_statuses(), true)) {
+        $addEq('sl.status', $status);
     }
 
-    return implode(' AND ', $parts);
+    if ($crmReady) {
+        $task = trim((string) ($input['f_task'] ?? ''));
+        if ($task === 'first_contact') {
+            $where[] = lead_crm_pending_first_contact_condition('sl');
+        } elseif ($task === 'followup_today') {
+            $where[] = lead_crm_pending_followup_today_condition('sl');
+        } elseif ($task === 'scheduled_today') {
+            $where[] = lead_crm_scheduled_followup_condition('sl', 'today');
+        } elseif ($task === 'scheduled_tomorrow') {
+            $where[] = lead_crm_scheduled_followup_condition('sl', 'tomorrow');
+        }
+
+        $counsellorId = (int) ($input['f_counsellor'] ?? 0);
+        if ($counsellorId > 0) {
+            $where[] = 'sl.assigned_counsellor_id = ?';
+            $types .= 'i';
+            $values[] = $counsellorId;
+        }
+        $assigned = trim((string) ($input['f_assigned'] ?? ''));
+        if ($assigned === 'assigned') {
+            $where[] = 'sl.assigned_counsellor_id IS NOT NULL';
+        } elseif ($assigned === 'new_received') {
+            $where[] = "sl.assigned_counsellor_id IS NULL AND sl.status = 'new'";
+        } elseif ($assigned === 'unassigned') {
+            $where[] = 'sl.assigned_counsellor_id IS NULL';
+        } elseif ($assigned === '' && $counsellorId < 1 && $task === '') {
+            $where[] = "sl.assigned_counsellor_id IS NULL AND sl.status = 'new'";
+        }
+        if (trim((string) ($input['f_overdue'] ?? '')) === '1') {
+            $where[] = 'sl.next_follow_up_at IS NOT NULL AND sl.next_follow_up_at < NOW() AND sl.status IN ' . lead_crm_sql_in_list(lead_crm_open_statuses());
+        }
+    }
+
+    $from = trim((string) ($input['f_date_from'] ?? ''));
+    $to = trim((string) ($input['f_date_to'] ?? ''));
+    if ($from !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $from)) {
+        $where[] = 'DATE(sl.created_at) >= ?';
+        $types .= 's';
+        $values[] = $from;
+    }
+    if ($to !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $to)) {
+        $where[] = 'DATE(sl.created_at) <= ?';
+        $types .= 's';
+        $values[] = $to;
+    }
+
+    return ['sql' => implode(' AND ', $where), 'types' => $types, 'values' => $values];
+}
+
+function seo_leads_prepared_all(mysqli $conn, string $sql, string $types = '', array $values = []): array
+{
+    $stmt = mysqli_prepare($conn, $sql);
+    if (!$stmt) {
+        return [];
+    }
+    if ($types !== '') {
+        lead_crm_bind_dynamic($stmt, $types, $values);
+    }
+    mysqli_stmt_execute($stmt);
+    $rows = lead_crm_fetch_all($stmt);
+    mysqli_stmt_close($stmt);
+    return $rows;
+}
+
+function seo_leads_distinct(mysqli $conn, string $column): array
+{
+    if (!preg_match('/^[a-zA-Z0-9_]+$/', $column)) {
+        return [];
+    }
+    $rows = seo_leads_prepared_all($conn, "SELECT DISTINCT {$column} AS v FROM seo_leads WHERE TRIM(IFNULL({$column}, '')) <> '' ORDER BY {$column} ASC LIMIT 300");
+    return array_map(static fn($r): string => (string) ($r['v'] ?? ''), $rows);
 }
 
 if (!$conn) {
-    $pageTitle = 'SEO Leads';
+    $pageTitle = 'Lead Management';
     include __DIR__ . '/seo/includes/layout_top.php';
     echo '<div class="alert alert-danger">Database connection unavailable.</div>';
     include __DIR__ . '/seo/includes/layout_bottom.php';
@@ -42,239 +134,206 @@ if (!$conn) {
 }
 
 seo_leads_install_or_upgrade($conn);
-
-// --- POST: delete lead ---
-if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action']) && $_POST['action'] === 'delete_lead') {
-    $result = seo_leads_process_delete($conn, $_POST);
-    $_SESSION['seo_leads_admin_flash'] = $result['ok']
-        ? ['type' => 'success', 'msg' => 'Lead deleted successfully.']
-        : ['type' => 'danger', 'msg' => (string) ($result['error'] ?? 'Lead could not be deleted.')];
-    $redirectQs = array_filter([
-        'f_course' => trim((string) ($_GET['f_course'] ?? '')),
-        'f_state' => trim((string) ($_GET['f_state'] ?? '')),
-        'f_status' => trim((string) ($_GET['f_status'] ?? '')),
-        'f_date_from' => trim((string) ($_GET['f_date_from'] ?? '')),
-        'f_date_to' => trim((string) ($_GET['f_date_to'] ?? '')),
-    ]);
-    $redirect = $admin_base . '/seo_leads.php';
-    if (!empty($redirectQs)) {
-        $redirect .= '?' . http_build_query($redirectQs);
-    }
-    header('Location: ' . $redirect, true, 302);
-    exit;
+$crmReady = lead_crm_module_ready($conn);
+$csrf = lead_crm_admin_csrf();
+$isSuperAdmin = function_exists('seo_admin_is_super_admin') ? seo_admin_is_super_admin() : ((string) ($_SESSION['type'] ?? '1') === '1');
+$leadCols = [];
+$colRows = lead_crm_prepared_all($conn, 'SHOW COLUMNS FROM seo_leads');
+foreach ($colRows as $colRow) {
+    $leadCols[(string) ($colRow['Field'] ?? '')] = true;
 }
 
-// --- POST: full CRM update ---
-if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['lead_crm_update'])) {
-    $result = seo_leads_process_crm_update($conn, $_POST);
-    $_SESSION['seo_leads_admin_flash'] = $result['ok']
-        ? ['type' => 'success', 'msg' => 'Lead updated.']
-        : ['type' => 'danger', 'msg' => (string) ($result['error'] ?? 'Update failed.')];
-    $redirect = (string) ($_SERVER['HTTP_REFERER'] ?? '');
-    if ($redirect === '' || stripos($redirect, 'seo_lead') === false) {
-        $redirect = $admin_base . '/seo_leads.php';
-    } else {
-        $refHost = strtolower((string) (parse_url($redirect, PHP_URL_HOST) ?? ''));
-        $reqHost = strtolower(preg_replace('/:\d+$/', '', (string) ($_SERVER['HTTP_HOST'] ?? '')));
-        if ($refHost !== '' && $reqHost !== '' && $refHost !== $reqHost) {
-            $redirect = $admin_base . '/seo_leads.php';
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    $action = (string) ($_POST['action'] ?? '');
+    if ($action === 'delete_lead') {
+        $result = seo_leads_process_delete($conn, $_POST);
+        $_SESSION['seo_leads_admin_flash'] = $result['ok']
+            ? ['type' => 'success', 'msg' => 'Lead deleted successfully.']
+            : ['type' => 'danger', 'msg' => (string) ($result['error'] ?? 'Lead could not be deleted.')];
+        header('Location: ' . $admin_base . '/seo_leads.php', true, 302);
+        exit;
+    }
+    if ($action === 'bulk_assign') {
+        if (!lead_crm_admin_csrf_ok((string) ($_POST['csrf_token'] ?? ''))) {
+            $_SESSION['seo_leads_admin_flash'] = ['type' => 'danger', 'msg' => 'Invalid security token.'];
+            header('Location: ' . $admin_base . '/seo_leads.php', true, 302);
+            exit;
         }
+        if (!$crmReady) {
+            $_SESSION['seo_leads_admin_flash'] = ['type' => 'danger', 'msg' => 'Run the counsellor CRM migration before assigning leads.'];
+            header('Location: ' . $admin_base . '/seo_leads.php', true, 302);
+            exit;
+        }
+        $ids = array_map('intval', (array) ($_POST['lead_ids'] ?? []));
+        $counsellorId = (int) ($_POST['bulk_counsellor_id'] ?? 0);
+        $reason = trim((string) ($_POST['bulk_reason'] ?? ''));
+        $ok = 0;
+        $errors = [];
+        foreach (array_unique(array_filter($ids)) as $leadId) {
+            $r = lead_crm_assign_lead($conn, $leadId, $counsellorId, lead_crm_admin_id(), $reason);
+            if ($r['ok']) {
+                $ok++;
+            } else {
+                $errors[] = '#' . $leadId . ': ' . (string) ($r['error'] ?? 'failed');
+            }
+        }
+        $_SESSION['seo_leads_admin_flash'] = empty($errors)
+            ? ['type' => 'success', 'msg' => $ok . ' lead(s) assigned.']
+            : ['type' => 'danger', 'msg' => $ok . ' assigned. Issues: ' . implode('; ', array_slice($errors, 0, 4))];
+        header('Location: ' . $admin_base . '/seo_leads.php', true, 302);
+        exit;
     }
-    header('Location: ' . $redirect, true, 302);
-    exit;
 }
 
-$fCourse = trim((string) ($_GET['f_course'] ?? ''));
-$fState = trim((string) ($_GET['f_state'] ?? ''));
-$fStatus = trim((string) ($_GET['f_status'] ?? ''));
-$fDateFrom = trim((string) ($_GET['f_date_from'] ?? ''));
-$fDateTo = trim((string) ($_GET['f_date_to'] ?? ''));
+$filters = seo_leads_build_filters($conn, $crmReady, $_GET, $leadCols);
+$selectCounsellor = $crmReady ? 'c.full_name AS counsellor_name, c.email AS counsellor_email,' : 'NULL AS counsellor_name, NULL AS counsellor_email,';
+$joinCounsellor = $crmReady ? ' LEFT JOIN counsellors c ON c.id = sl.assigned_counsellor_id ' : '';
+$referenceSelect = !empty($leadCols['reference_no']) ? 'sl.reference_no AS reference_no' : 'NULL AS reference_no';
+$emailSelect = !empty($leadCols['email']) ? 'sl.email AS email' : 'NULL AS email';
 
-// --- CSV export ---
 if (isset($_GET['export']) && $_GET['export'] === 'csv') {
-    $whereSql = seo_leads_sql_where_clause($conn, $fCourse, $fState, $fStatus, $fDateFrom, $fDateTo);
-    $sql = 'SELECT id, name, mobile, source, course, state, city, page_url, status, notes, followup_date, assigned_to, last_contacted_at, conversion_type, converted_value, created_at FROM seo_leads WHERE ' . $whereSql . ' ORDER BY created_at DESC LIMIT 10000';
+    $rows = seo_leads_prepared_all(
+        $conn,
+        "SELECT sl.id, {$referenceSelect}, sl.name, sl.mobile, {$emailSelect}, sl.source, sl.course, sl.state, sl.city, sl.status,
+                {$selectCounsellor} sl.followup_date, " . ($crmReady ? 'sl.next_follow_up_at,' : 'NULL AS next_follow_up_at,') . "
+                sl.last_contacted_at, sl.conversion_type, sl.converted_value, sl.created_at
+         FROM seo_leads sl {$joinCounsellor}
+         WHERE {$filters['sql']} ORDER BY sl.created_at DESC LIMIT 10000",
+        $filters['types'],
+        $filters['values']
+    );
     header('Content-Type: text/csv; charset=UTF-8');
     header('Content-Disposition: attachment; filename=seo_leads_' . date('Y-m-d_His') . '.csv');
     echo "\xEF\xBB\xBF";
     $out = fopen('php://output', 'w');
-    fputcsv($out, ['id', 'name', 'mobile', 'source', 'course', 'state', 'city', 'page_url', 'status', 'notes', 'followup_date', 'assigned_to', 'last_contacted_at', 'conversion_type', 'converted_value', 'created_at']);
-    $res = mysqli_query($conn, $sql);
-    if ($res) {
-        while ($row = mysqli_fetch_assoc($res)) {
-            fputcsv($out, [
-                $row['id'],
-                $row['name'],
-                $row['mobile'],
-                $row['source'],
-                $row['course'],
-                $row['state'],
-                $row['city'],
-                $row['page_url'],
-                $row['status'],
-                $row['notes'] ?? '',
-                $row['followup_date'] ?? '',
-                $row['assigned_to'] ?? '',
-                $row['last_contacted_at'] ?? '',
-                $row['conversion_type'] ?? '',
-                $row['converted_value'] ?? '',
-                $row['created_at'],
-            ]);
-        }
+    fputcsv($out, ['id', 'reference_no', 'name', 'mobile', 'email', 'source', 'course', 'state', 'city', 'status', 'counsellor', 'followup_date', 'next_follow_up_at', 'last_contacted_at', 'conversion_type', 'converted_value', 'created_at']);
+    foreach ($rows as $row) {
+        fputcsv($out, array_map('lead_crm_csv_cell', [
+            $row['id'] ?? '',
+            $row['reference_no'] ?? '',
+            $row['name'] ?? '',
+            $row['mobile'] ?? '',
+            $row['email'] ?? '',
+            $row['source'] ?? '',
+            $row['course'] ?? '',
+            $row['state'] ?? '',
+            $row['city'] ?? '',
+            $row['status'] ?? '',
+            $row['counsellor_name'] ?? '',
+            $row['followup_date'] ?? '',
+            $row['next_follow_up_at'] ?? '',
+            $row['last_contacted_at'] ?? '',
+            $row['conversion_type'] ?? '',
+            $row['converted_value'] ?? '',
+            $row['created_at'] ?? '',
+        ]));
     }
     fclose($out);
     exit;
 }
 
-// --- KPI cards ---
-$statsNew = 0;
-$statsFollowupToday = 0;
-$statsConverted = 0;
-$statsInterested = 0;
-$statsTotal = 0;
-$statsConvertedSum = 0.0;
-$statsConvertedAvg = 0.0;
-$convRate = 0.0;
+$statSql = $crmReady
+    ? "SELECT COUNT(*) total,
+        SUM(sl.status='new') new_leads,
+        SUM(sl.assigned_counsellor_id IS NULL) unassigned,
+        SUM(sl.assigned_counsellor_id IS NOT NULL) assigned,
+        SUM(" . lead_crm_pending_first_contact_condition('sl') . ") pending_first_contact,
+        SUM(" . lead_crm_pending_followup_today_condition('sl') . ") pending_followup_today,
+        SUM(" . lead_crm_scheduled_followup_condition('sl', 'today') . ") follow_today,
+        SUM(" . lead_crm_scheduled_followup_condition('sl', 'tomorrow') . ") follow_tomorrow,
+        SUM(sl.next_follow_up_at < NOW() AND sl.status IN " . lead_crm_sql_in_list(lead_crm_open_statuses()) . ") overdue,
+        SUM(sl.status IN ('assigned','contact_pending','attempted','contacted','follow_up','interested','documents_pending','payment_pending','regular_course_needed','campus_study_needed','regular_campus_needed')) in_progress,
+        SUM(sl.status='converted') converted,
+        SUM(sl.status='closed') closed,
+        SUM(sl.status IN ('fake','duplicate')) invalid,
+        COALESCE(SUM(CASE WHEN sl.status='converted' THEN sl.converted_value ELSE 0 END),0) converted_value
+       FROM seo_leads sl"
+    : "SELECT COUNT(*) total,
+        SUM(sl.status='new') new_leads,
+        SUM(TRIM(IFNULL(sl.assigned_to,''))='') unassigned,
+        SUM(TRIM(IFNULL(sl.assigned_to,''))<>'') assigned,
+        SUM(sl.followup_date=CURDATE() AND sl.status NOT IN ('converted','not_interested')) follow_today,
+        SUM(sl.followup_date < CURDATE() AND sl.status NOT IN ('converted','not_interested')) overdue,
+        SUM(sl.status IN ('attempted','contacted','interested')) in_progress,
+        SUM(sl.status='converted') converted,
+        SUM(sl.status='not_interested') closed,
+        0 invalid,
+        COALESCE(SUM(CASE WHEN sl.status='converted' THEN sl.converted_value ELSE 0 END),0) converted_value
+       FROM seo_leads sl";
+$stats = seo_leads_prepared_all($conn, $statSql)[0] ?? [];
 
-$r = mysqli_query($conn, "SELECT COUNT(*) AS c FROM seo_leads WHERE status = 'new'");
-if ($r && $row = mysqli_fetch_assoc($r)) {
-    $statsNew = (int) ($row['c'] ?? 0);
-}
-$r = mysqli_query($conn, "SELECT COUNT(*) AS c FROM seo_leads WHERE followup_date = CURDATE() AND status NOT IN ('converted','not_interested')");
-if ($r && $row = mysqli_fetch_assoc($r)) {
-    $statsFollowupToday = (int) ($row['c'] ?? 0);
-}
-$r = mysqli_query($conn, "SELECT COUNT(*) AS c FROM seo_leads WHERE status = 'converted'");
-if ($r && $row = mysqli_fetch_assoc($r)) {
-    $statsConverted = (int) ($row['c'] ?? 0);
-}
-$r = mysqli_query($conn, "SELECT COUNT(*) AS c FROM seo_leads WHERE status = 'interested'");
-if ($r && $row = mysqli_fetch_assoc($r)) {
-    $statsInterested = (int) ($row['c'] ?? 0);
-}
-$r = mysqli_query($conn, 'SELECT COUNT(*) AS c FROM seo_leads');
-if ($r && $row = mysqli_fetch_assoc($r)) {
-    $statsTotal = (int) ($row['c'] ?? 0);
-}
-$r = mysqli_query($conn, 'SELECT COALESCE(SUM(converted_value),0) AS s, COALESCE(AVG(converted_value),0) AS a FROM seo_leads WHERE status = \'converted\' AND converted_value IS NOT NULL');
-if ($r && $row = mysqli_fetch_assoc($r)) {
-    $statsConvertedSum = (float) ($row['s'] ?? 0);
-    $statsConvertedAvg = (float) ($row['a'] ?? 0);
-}
-if ($statsTotal > 0) {
-    $convRate = round(100.0 * $statsConverted / $statsTotal, 1);
-}
+$leads = seo_leads_prepared_all(
+    $conn,
+    "SELECT sl.*, {$selectCounsellor}
+            " . ($crmReady ? 'sl.next_follow_up_at' : 'NULL AS next_follow_up_at') . "
+     FROM seo_leads sl {$joinCounsellor}
+     WHERE {$filters['sql']}
+     ORDER BY sl.created_at DESC
+     LIMIT 500",
+    $filters['types'],
+    $filters['values']
+);
 
-$statsToday = 0;
-$r = mysqli_query($conn, "SELECT COUNT(*) AS c FROM seo_leads WHERE DATE(created_at) = CURDATE()");
-if ($r && $row = mysqli_fetch_assoc($r)) {
-    $statsToday = (int) ($row['c'] ?? 0);
-}
+$courses = seo_leads_distinct($conn, 'course');
+$states = seo_leads_distinct($conn, 'state');
+$cities = seo_leads_distinct($conn, 'city');
+$sources = seo_leads_distinct($conn, 'source');
+$counsellors = $crmReady ? lead_crm_active_counsellors($conn) : [];
 
-// --- Reports ---
-$repByCourse = [];
-$r = mysqli_query($conn, 'SELECT course, COUNT(*) AS c FROM seo_leads GROUP BY course ORDER BY c DESC LIMIT 20');
-if ($r) {
-    while ($row = mysqli_fetch_assoc($r)) {
-        $repByCourse[] = $row;
-    }
-}
-$repByState = [];
-$r = mysqli_query($conn, 'SELECT state, COUNT(*) AS c FROM seo_leads WHERE TRIM(state) <> \'\' GROUP BY state ORDER BY c DESC LIMIT 20');
-if ($r) {
-    while ($row = mysqli_fetch_assoc($r)) {
-        $repByState[] = $row;
-    }
-}
-$repBySource = [];
-$r = mysqli_query($conn, 'SELECT source, COUNT(*) AS c FROM seo_leads GROUP BY source ORDER BY c DESC LIMIT 20');
-if ($r) {
-    while ($row = mysqli_fetch_assoc($r)) {
-        $repBySource[] = $row;
-    }
-}
-$repByStatus = [];
-$r = mysqli_query($conn, 'SELECT status, COUNT(*) AS c FROM seo_leads GROUP BY status ORDER BY c DESC');
-if ($r) {
-    while ($row = mysqli_fetch_assoc($r)) {
-        $repByStatus[] = $row;
-    }
-}
-$repTopPages = [];
-$r = mysqli_query($conn, 'SELECT page_url, COUNT(*) AS c FROM seo_leads WHERE page_url IS NOT NULL AND TRIM(page_url) <> \'\' GROUP BY page_url ORDER BY c DESC LIMIT 15');
-if ($r) {
-    while ($row = mysqli_fetch_assoc($r)) {
-        $repTopPages[] = $row;
-    }
-}
-$repTopConverting = [];
-$r = mysqli_query($conn, 'SELECT page_url, COUNT(*) AS c FROM seo_leads WHERE status = \'converted\' AND page_url IS NOT NULL AND TRIM(page_url) <> \'\' GROUP BY page_url ORDER BY c DESC LIMIT 15');
-if ($r) {
-    while ($row = mysqli_fetch_assoc($r)) {
-        $repTopConverting[] = $row;
-    }
-}
-$repConvByCourse = [];
-$r = mysqli_query($conn, 'SELECT course, COUNT(*) AS c, COALESCE(SUM(converted_value),0) AS v FROM seo_leads WHERE status = \'converted\' GROUP BY course ORDER BY v DESC LIMIT 15');
-if ($r) {
-    while ($row = mysqli_fetch_assoc($r)) {
-        $repConvByCourse[] = $row;
-    }
-}
-$repConvByState = [];
-$r = mysqli_query($conn, 'SELECT state, COUNT(*) AS c, COALESCE(SUM(converted_value),0) AS v FROM seo_leads WHERE status = \'converted\' AND TRIM(state) <> \'\' GROUP BY state ORDER BY v DESC LIMIT 15');
-if ($r) {
-    while ($row = mysqli_fetch_assoc($r)) {
-        $repConvByState[] = $row;
-    }
+$performance = [];
+if ($crmReady) {
+    $performance = seo_leads_prepared_all(
+        $conn,
+        "SELECT c.id, c.full_name, c.status,
+                COUNT(sl.id) assigned_leads,
+                SUM(sl.last_contacted_at IS NOT NULL) contacted_leads,
+                SUM(sl.status IN ('new','assigned','contact_pending','follow_up')) pending_leads,
+                SUM(" . lead_crm_pending_first_contact_condition('sl') . ") pending_first_contact,
+                SUM(" . lead_crm_pending_followup_today_condition('sl') . ") pending_followup_today,
+                SUM(" . lead_crm_scheduled_followup_condition('sl', 'today') . ") scheduled_today,
+                SUM(" . lead_crm_scheduled_followup_condition('sl', 'tomorrow') . ") scheduled_tomorrow,
+                SUM(sl.next_follow_up_at < NOW() AND sl.status IN " . lead_crm_sql_in_list(lead_crm_open_statuses()) . ") overdue_followups,
+                SUM(sl.status='converted') converted_leads,
+                COALESCE(SUM(CASE WHEN sl.status='converted' THEN sl.converted_value ELSE 0 END),0) total_converted_value,
+                MAX(sl.last_contacted_at) last_activity
+         FROM counsellors c
+         LEFT JOIN seo_leads sl ON sl.assigned_counsellor_id = c.id
+         GROUP BY c.id, c.full_name, c.status
+         ORDER BY c.full_name ASC"
+    );
 }
 
-// --- Filter dropdowns ---
-$courses = [];
-$r = mysqli_query($conn, "SELECT DISTINCT course FROM seo_leads WHERE TRIM(course) <> '' ORDER BY course ASC");
-if ($r) {
-    while ($row = mysqli_fetch_assoc($r)) {
-        $courses[] = (string) $row['course'];
-    }
-}
-$states = [];
-$r = mysqli_query($conn, "SELECT DISTINCT state FROM seo_leads WHERE TRIM(state) <> '' ORDER BY state ASC");
-if ($r) {
-    while ($row = mysqli_fetch_assoc($r)) {
-        $states[] = (string) $row['state'];
-    }
-}
-
-// --- List query ---
-$whereSql = seo_leads_sql_where_clause($conn, $fCourse, $fState, $fStatus, $fDateFrom, $fDateTo);
-$sqlList = 'SELECT id, name, mobile, source, course, state, city, page_url, status, notes, followup_date, assigned_to, last_contacted_at, conversion_type, converted_value, created_at FROM seo_leads WHERE ' . $whereSql . ' ORDER BY created_at DESC LIMIT 500';
-$leads = [];
-$res = mysqli_query($conn, $sqlList);
-if ($res) {
-    while ($row = mysqli_fetch_assoc($res)) {
-        $leads[] = $row;
-    }
-}
-
-$pageTitle = 'SEO Leads';
-$filterQuery = array_filter([
-    'f_course' => $fCourse,
-    'f_state' => $fState,
-    'f_status' => $fStatus,
-    'f_date_from' => $fDateFrom,
-    'f_date_to' => $fDateTo,
-]);
-$filterQs = http_build_query($filterQuery);
-
-$todayYmd = date('Y-m-d');
-$csrf = (string) ($_SESSION['seo_admin_csrf'] ?? '');
+$pageTitle = 'Lead Management';
+$filterQuery = $_GET;
+unset($filterQuery['export']);
+$filterQs = http_build_query(array_filter($filterQuery, static fn($v) => $v !== ''));
 
 include __DIR__ . '/seo/includes/layout_top.php';
 ?>
 <style>
-.table-seo-lead--new > td { background: #fff9e6 !important; }
-.table-seo-lead--followup > td { background: #ffe8cc !important; }
-.seo-lead-badge { font-size: 0.65rem; vertical-align: middle; }
+.lead-stat { border-left: 4px solid #d9e2ec; border-radius: 6px; }
+.lead-stat strong { font-size: 1.25rem; display: block; }
+.lead-table td { vertical-align: middle; }
+.lead-status { font-size: .7rem; }
+.lead-actions { min-width: 128px; }
+.lead-drawer-backdrop { display:none; position:fixed; inset:0; background:rgba(15,23,42,.42); z-index:1040; }
+.lead-drawer { position:fixed; top:0; right:-760px; width:min(760px,100vw); height:100vh; background:#fff; z-index:1050; box-shadow:-18px 0 40px rgba(15,23,42,.18); transition:right .2s ease; overflow:auto; }
+.lead-drawer.is-open { right:0; }
+.lead-drawer-backdrop.is-open { display:block; }
+.lead-drawer-toolbar { position:sticky; top:0; z-index:2; background:#fff; border-bottom:1px solid #e9ecef; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; }
+.lead-drawer-body { padding:16px; }
+.lead-drawer-head { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; margin-bottom:12px; }
+.lead-drawer-section { border:1px solid #e9ecef; border-radius:6px; padding:12px; margin-bottom:12px; }
+.lead-drawer-section h6 { font-weight:700; margin-bottom:10px; }
+.lead-timeline-item { border-left:3px solid #d9e2ec; padding:0 0 12px 12px; margin-left:4px; }
+.urgent-lead-card { border-left-color:#dc2626 !important; box-shadow:0 8px 20px rgba(220,38,38,.08); }
+.lead-view-tabs .btn { margin-right:6px; margin-bottom:6px; }
+@media (max-width: 767.98px) {
+    .lead-table thead { display:none; }
+    .lead-table, .lead-table tbody, .lead-table tr, .lead-table td { display:block; width:100%; }
+    .lead-table tr { border:1px solid #e9ecef; border-radius:6px; margin-bottom:10px; padding:8px; }
+    .lead-table td { border:0 !important; padding:.35rem !important; }
+}
 </style>
 
 <?php if (!empty($_SESSION['seo_leads_admin_flash'])): ?>
@@ -285,321 +344,330 @@ include __DIR__ . '/seo/includes/layout_top.php';
     </div>
 <?php endif; ?>
 
-<div class="d-flex justify-content-between mb-3 flex-wrap gap-2 align-items-center">
-    <h4 class="mb-0">SEO conversion leads (CRM)</h4>
+<?php if (!$crmReady): ?>
+    <div class="alert alert-warning">
+        Counsellor CRM tables/columns are not present yet. Compact list and exports work; assignment drawer, bulk assignment, counsellor dashboards and activity logs require the manual migration in <code>deployment/lead-counsellor-crm-migration.sql</code>.
+    </div>
+<?php endif; ?>
+
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap" style="gap:10px;">
+    <h4 class="mb-0">Lead Management</h4>
     <div>
-        <a class="btn btn-sm btn-outline-secondary" href="<?= seo_admin_h($admin_base) ?>/seo_leads.php?export=csv<?= $filterQs !== '' ? '&' . htmlspecialchars($filterQs, ENT_QUOTES, 'UTF-8') : '' ?>">Export CSV</a>
+        <a class="btn btn-sm btn-outline-primary" href="<?= seo_admin_h($admin_base) ?>/counsellors.php"><i class="fa fa-user-tie"></i> Counsellors</a>
+        <a class="btn btn-sm btn-outline-primary" href="<?= seo_admin_h($admin_base) ?>/lead_reports.php"><i class="fa fa-chart-bar"></i> Reports</a>
+        <a class="btn btn-sm btn-primary" href="<?= seo_admin_h($admin_base) ?>/lead_add.php"><i class="fa fa-plus"></i> Add Lead</a>
+        <a class="btn btn-sm btn-outline-secondary" href="<?= seo_admin_h($admin_base) ?>/seo_leads.php?export=csv<?= $filterQs !== '' ? '&' . seo_admin_h($filterQs) : '' ?>"><i class="fa fa-download"></i> CSV</a>
     </div>
 </div>
 
+<?php if ($crmReady): ?>
+<div class="lead-view-tabs mb-3">
+    <a class="btn btn-sm <?= (string) ($_GET['f_assigned'] ?? '') === '' && (string) ($_GET['f_task'] ?? '') === '' && (int) ($_GET['f_counsellor'] ?? 0) < 1 ? 'btn-primary' : 'btn-outline-primary' ?>" href="<?= seo_admin_h($admin_base) ?>/seo_leads.php">New received inquiries</a>
+    <a class="btn btn-sm <?= (string) ($_GET['f_task'] ?? '') === 'first_contact' ? 'btn-danger' : 'btn-outline-danger' ?>" href="<?= seo_admin_h($admin_base) ?>/seo_leads.php?f_task=first_contact">First contact pending</a>
+    <a class="btn btn-sm <?= (string) ($_GET['f_task'] ?? '') === 'followup_today' ? 'btn-danger' : 'btn-outline-danger' ?>" href="<?= seo_admin_h($admin_base) ?>/seo_leads.php?f_task=followup_today">Follow-ups waiting today</a>
+    <a class="btn btn-sm <?= (string) ($_GET['f_task'] ?? '') === 'scheduled_tomorrow' ? 'btn-info' : 'btn-outline-info' ?>" href="<?= seo_admin_h($admin_base) ?>/seo_leads.php?f_task=scheduled_tomorrow">Scheduled tomorrow</a>
+</div>
+<?php endif; ?>
+
+<?php if ($crmReady): ?>
 <div class="row mb-3">
-    <div class="col-6 col-md-3 mb-2">
-        <div class="card border-warning"><div class="card-body py-2">
-            <small class="text-muted">New leads</small>
-            <h5 class="mb-0"><?= (int) $statsNew ?></h5>
-        </div></div>
+    <div class="col-md-6 mb-2">
+        <a class="card lead-stat urgent-lead-card text-decoration-none text-dark" href="<?= seo_admin_h($admin_base) ?>/seo_leads.php?f_task=first_contact">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div><small class="text-danger font-weight-bold">New inquiries not contacted</small><div class="text-muted small">Not contacted even first time</div></div>
+                <strong class="text-danger"><?= (int) ($stats['pending_first_contact'] ?? 0) ?></strong>
+            </div>
+        </a>
     </div>
-    <div class="col-6 col-md-3 mb-2">
-        <div class="card border-danger"><div class="card-body py-2">
-            <small class="text-muted">Follow-up due today</small>
-            <h5 class="mb-0"><?= (int) $statsFollowupToday ?></h5>
-        </div></div>
-    </div>
-    <div class="col-6 col-md-3 mb-2">
-        <div class="card border-success"><div class="card-body py-2">
-            <small class="text-muted">Converted</small>
-            <h5 class="mb-0"><?= (int) $statsConverted ?></h5>
-        </div></div>
-    </div>
-    <div class="col-6 col-md-3 mb-2">
-        <div class="card border-info"><div class="card-body py-2">
-            <small class="text-muted">Interested</small>
-            <h5 class="mb-0"><?= (int) $statsInterested ?></h5>
-        </div></div>
+    <div class="col-md-6 mb-2">
+        <a class="card lead-stat urgent-lead-card text-decoration-none text-dark" href="<?= seo_admin_h($admin_base) ?>/seo_leads.php?f_task=followup_today">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div><small class="text-danger font-weight-bold">Follow-ups waiting today</small><div class="text-muted small">Scheduled today and not contacted today</div></div>
+                <strong class="text-danger"><?= (int) ($stats['pending_followup_today'] ?? 0) ?></strong>
+            </div>
+        </a>
     </div>
 </div>
+<?php endif; ?>
 
 <div class="row mb-3">
-    <div class="col-md-3 mb-2">
-        <div class="card"><div class="card-body py-2">
-            <small class="text-muted">Total leads</small>
-            <h5 class="mb-0"><?= (int) $statsTotal ?></h5>
-        </div></div>
-    </div>
-    <div class="col-md-3 mb-2">
-        <div class="card"><div class="card-body py-2">
-            <small class="text-muted">Leads today</small>
-            <h5 class="mb-0"><?= (int) $statsToday ?></h5>
-        </div></div>
-    </div>
-    <div class="col-md-2 mb-2">
-        <div class="card"><div class="card-body py-2">
-            <small class="text-muted">Conversion rate</small>
-            <h5 class="mb-0"><?= seo_admin_h((string) $convRate) ?>%</h5>
-        </div></div>
-    </div>
-    <div class="col-md-2 mb-2">
-        <div class="card"><div class="card-body py-2">
-            <small class="text-muted">Total converted value</small>
-            <h5 class="mb-0">₹<?= seo_admin_h(number_format($statsConvertedSum, 2)) ?></h5>
-        </div></div>
-    </div>
-    <div class="col-md-2 mb-2">
-        <div class="card"><div class="card-body py-2">
-            <small class="text-muted">Avg converted value</small>
-            <h5 class="mb-0">₹<?= seo_admin_h(number_format($statsConvertedAvg, 2)) ?></h5>
-        </div></div>
-    </div>
+    <?php
+    $cards = [
+        ['Total leads', $stats['total'] ?? 0, '#64748b'],
+        ['New', $stats['new_leads'] ?? 0, '#2563eb'],
+        ['Unassigned', $stats['unassigned'] ?? 0, '#dc2626'],
+        ['Assigned', $stats['assigned'] ?? 0, '#0f766e'],
+        ['First contact pending', $stats['pending_first_contact'] ?? 0, '#dc2626'],
+        ['Follow-up waiting today', $stats['pending_followup_today'] ?? 0, '#dc2626'],
+        ['Follow-up today', $stats['follow_today'] ?? 0, '#d97706'],
+        ['Scheduled tomorrow', $stats['follow_tomorrow'] ?? 0, '#2563eb'],
+        ['Overdue', $stats['overdue'] ?? 0, '#b91c1c'],
+        ['In progress', $stats['in_progress'] ?? 0, '#7c3aed'],
+        ['Converted', $stats['converted'] ?? 0, '#15803d'],
+        ['Closed', $stats['closed'] ?? 0, '#475569'],
+        ['Fake/invalid', $stats['invalid'] ?? 0, '#6b7280'],
+        ['Conversion value', 'â‚¹' . number_format((float) ($stats['converted_value'] ?? 0), 0), '#15803d'],
+    ];
+    foreach ($cards as $card):
+    ?>
+        <div class="col-6 col-md-3 col-xl-2 mb-2">
+            <div class="card lead-stat" style="border-left-color:<?= seo_admin_h($card[2]) ?>"><div class="card-body py-2">
+                <small class="text-muted"><?= seo_admin_h((string) $card[0]) ?></small>
+                <strong><?= seo_admin_h((string) $card[1]) ?></strong>
+            </div></div>
+        </div>
+    <?php endforeach; ?>
 </div>
 
-<div class="row mb-3">
-    <div class="col-lg-6 mb-3">
-        <div class="card"><div class="card-header py-2">Leads by course</div><div class="card-body py-2" style="max-height:220px;overflow:auto;">
-            <table class="table table-sm mb-0"><tbody>
-            <?php foreach ($repByCourse as $row): ?>
-                <tr><td><?= seo_admin_h((string) ($row['course'] ?? '')) ?></td><td class="text-right"><?= (int) ($row['c'] ?? 0) ?></td></tr>
-            <?php endforeach; ?>
-            <?php if (empty($repByCourse)): ?><tr><td colspan="2" class="text-muted">No data</td></tr><?php endif; ?>
-            </tbody></table>
-        </div></div>
-    </div>
-    <div class="col-lg-6 mb-3">
-        <div class="card"><div class="card-header py-2">Leads by state</div><div class="card-body py-2" style="max-height:220px;overflow:auto;">
-            <table class="table table-sm mb-0"><tbody>
-            <?php foreach ($repByState as $row): ?>
-                <tr><td><?= seo_admin_h((string) ($row['state'] ?? '')) ?></td><td class="text-right"><?= (int) ($row['c'] ?? 0) ?></td></tr>
-            <?php endforeach; ?>
-            <?php if (empty($repByState)): ?><tr><td colspan="2" class="text-muted">No data</td></tr><?php endif; ?>
-            </tbody></table>
-        </div></div>
-    </div>
-    <div class="col-lg-4 mb-3">
-        <div class="card"><div class="card-header py-2">Leads by source</div><div class="card-body py-2">
-            <table class="table table-sm mb-0"><tbody>
-            <?php foreach ($repBySource as $row): ?>
-                <tr><td><?= seo_admin_h((string) ($row['source'] ?? '')) ?></td><td class="text-right"><?= (int) ($row['c'] ?? 0) ?></td></tr>
-            <?php endforeach; ?>
-            </tbody></table>
-        </div></div>
-    </div>
-    <div class="col-lg-4 mb-3">
-        <div class="card"><div class="card-header py-2">Leads by status</div><div class="card-body py-2">
-            <table class="table table-sm mb-0"><tbody>
-            <?php foreach ($repByStatus as $row): ?>
-                <tr><td><?= seo_admin_h((string) ($row['status'] ?? '')) ?></td><td class="text-right"><?= (int) ($row['c'] ?? 0) ?></td></tr>
-            <?php endforeach; ?>
-            </tbody></table>
-        </div></div>
-    </div>
-    <div class="col-lg-4 mb-3">
-        <div class="card"><div class="card-header py-2">Top page URLs (lead volume)</div><div class="card-body py-2" style="max-height:200px;overflow:auto;">
-            <table class="table table-sm mb-0"><tbody>
-            <?php foreach ($repTopPages as $row): ?>
-                <tr><td class="small"><?= seo_admin_h((string) ($row['page_url'] ?? '')) ?></td><td class="text-right"><?= (int) ($row['c'] ?? 0) ?></td></tr>
-            <?php endforeach; ?>
-            <?php if (empty($repTopPages)): ?><tr><td colspan="2" class="text-muted">No data</td></tr><?php endif; ?>
-            </tbody></table>
-        </div></div>
-    </div>
-    <div class="col-lg-6 mb-3">
-        <div class="card"><div class="card-header py-2">Top converting pages (by count)</div><div class="card-body py-2" style="max-height:200px;overflow:auto;">
-            <table class="table table-sm mb-0"><tbody>
-            <?php foreach ($repTopConverting as $row): ?>
-                <tr><td class="small"><?= seo_admin_h((string) ($row['page_url'] ?? '')) ?></td><td class="text-right"><?= (int) ($row['c'] ?? 0) ?></td></tr>
-            <?php endforeach; ?>
-            <?php if (empty($repTopConverting)): ?><tr><td colspan="2" class="text-muted">No conversions with page URL yet</td></tr><?php endif; ?>
-            </tbody></table>
-        </div></div>
-    </div>
-    <div class="col-lg-3 mb-3">
-        <div class="card"><div class="card-header py-2">Converted by course</div><div class="card-body py-2" style="max-height:200px;overflow:auto;">
-            <table class="table table-sm mb-0"><tbody>
-            <?php foreach ($repConvByCourse as $row): ?>
+<?php if ($crmReady && !empty($performance)): ?>
+<div class="card mt-1 mb-3">
+    <div class="card-header py-2">Counsellor Inquiry Status</div>
+    <div class="table-responsive">
+        <table class="table table-sm mb-0">
+            <thead><tr><th>Counsellor</th><th>Assigned</th><th>New not contacted</th><th>Pending today</th><th>Scheduled today</th><th>Tomorrow</th><th>Contacted</th><th>Pending</th><th>Overdue</th><th>Converted</th><th>Rate</th><th>Value</th><th>Last activity</th><th>Status</th></tr></thead>
+            <tbody>
+            <?php foreach ($performance as $p): ?>
+                <?php $assigned = (int) ($p['assigned_leads'] ?? 0); $converted = (int) ($p['converted_leads'] ?? 0); ?>
                 <tr>
-                    <td><?= seo_admin_h((string) ($row['course'] ?? '')) ?></td>
-                    <td class="text-right"><?= (int) ($row['c'] ?? 0) ?></td>
-                    <td class="text-right small">₹<?= seo_admin_h(number_format((float) ($row['v'] ?? 0), 0)) ?></td>
+                    <td><?= seo_admin_h((string) $p['full_name']) ?></td>
+                    <td><a href="<?= seo_admin_h($admin_base) ?>/seo_leads.php?f_assigned=assigned&f_counsellor=<?= (int) $p['id'] ?>"><?= $assigned ?></a></td>
+                    <td><a href="<?= seo_admin_h($admin_base) ?>/seo_leads.php?f_task=first_contact&f_counsellor=<?= (int) $p['id'] ?>" class="text-danger font-weight-bold"><?= (int) ($p['pending_first_contact'] ?? 0) ?></a></td>
+                    <td><a href="<?= seo_admin_h($admin_base) ?>/seo_leads.php?f_task=followup_today&f_counsellor=<?= (int) $p['id'] ?>" class="text-danger font-weight-bold"><?= (int) ($p['pending_followup_today'] ?? 0) ?></a></td>
+                    <td><a href="<?= seo_admin_h($admin_base) ?>/seo_leads.php?f_task=scheduled_today&f_counsellor=<?= (int) $p['id'] ?>"><?= (int) ($p['scheduled_today'] ?? 0) ?></a></td>
+                    <td><a href="<?= seo_admin_h($admin_base) ?>/seo_leads.php?f_task=scheduled_tomorrow&f_counsellor=<?= (int) $p['id'] ?>" class="text-primary font-weight-bold"><?= (int) ($p['scheduled_tomorrow'] ?? 0) ?></a></td>
+                    <td><?= (int) ($p['contacted_leads'] ?? 0) ?></td>
+                    <td><?= (int) ($p['pending_leads'] ?? 0) ?></td>
+                    <td><?= (int) ($p['overdue_followups'] ?? 0) ?></td>
+                    <td><?= $converted ?></td>
+                    <td><?= $assigned > 0 ? seo_admin_h(number_format(100 * $converted / $assigned, 1)) . '%' : '0%' ?></td>
+                    <td>â‚¹<?= seo_admin_h(number_format((float) ($p['total_converted_value'] ?? 0), 0)) ?></td>
+                    <td><?= seo_admin_h((string) ($p['last_activity'] ?? '')) ?></td>
+                    <td><span class="badge badge-<?= (string) $p['status'] === 'active' ? 'success' : 'secondary' ?>"><?= seo_admin_h((string) $p['status']) ?></span></td>
                 </tr>
             <?php endforeach; ?>
-            <?php if (empty($repConvByCourse)): ?><tr><td colspan="3" class="text-muted">No data</td></tr><?php endif; ?>
-            </tbody></table>
-        </div></div>
-    </div>
-    <div class="col-lg-3 mb-3">
-        <div class="card"><div class="card-header py-2">Converted value by state</div><div class="card-body py-2" style="max-height:200px;overflow:auto;">
-            <table class="table table-sm mb-0"><tbody>
-            <?php foreach ($repConvByState as $row): ?>
-                <tr>
-                    <td><?= seo_admin_h((string) ($row['state'] ?? '')) ?></td>
-                    <td class="text-right"><?= (int) ($row['c'] ?? 0) ?></td>
-                    <td class="text-right small">₹<?= seo_admin_h(number_format((float) ($row['v'] ?? 0), 0)) ?></td>
-                </tr>
-            <?php endforeach; ?>
-            <?php if (empty($repConvByState)): ?><tr><td colspan="3" class="text-muted">No data</td></tr><?php endif; ?>
-            </tbody></table>
-        </div></div>
+            </tbody>
+        </table>
     </div>
 </div>
+<?php endif; ?>
 
 <form method="get" class="card mb-3">
     <div class="card-body row align-items-end">
+        <?php if ($crmReady && in_array((string) ($_GET['f_task'] ?? ''), ['first_contact', 'followup_today', 'scheduled_today', 'scheduled_tomorrow'], true)): ?>
+            <input type="hidden" name="f_task" value="<?= seo_admin_h((string) $_GET['f_task']) ?>">
+        <?php endif; ?>
         <div class="col-md-3 mb-2">
-            <label class="small text-muted mb-0">Course</label>
-            <select name="f_course" class="form-control form-control-sm">
-                <option value="">All</option>
-                <?php foreach ($courses as $c): ?>
-                    <option value="<?= seo_admin_h($c) ?>"<?= $fCourse === $c ? ' selected' : '' ?>><?= seo_admin_h($c) ?></option>
-                <?php endforeach; ?>
-            </select>
-        </div>
-        <div class="col-md-3 mb-2">
-            <label class="small text-muted mb-0">State</label>
-            <select name="f_state" class="form-control form-control-sm">
-                <option value="">All</option>
-                <?php foreach ($states as $s): ?>
-                    <option value="<?= seo_admin_h($s) ?>"<?= $fState === $s ? ' selected' : '' ?>><?= seo_admin_h($s) ?></option>
-                <?php endforeach; ?>
-            </select>
+            <label class="small text-muted mb-0">Search</label>
+            <input type="search" name="q" class="form-control form-control-sm" value="<?= seo_admin_h((string) ($_GET['q'] ?? '')) ?>" placeholder="Name, mobile, reference">
         </div>
         <div class="col-md-2 mb-2">
             <label class="small text-muted mb-0">Status</label>
             <select name="f_status" class="form-control form-control-sm">
                 <option value="">All</option>
-                <?php foreach (seo_leads_allowed_statuses() as $st): ?>
-                    <option value="<?= seo_admin_h($st) ?>"<?= $fStatus === $st ? ' selected' : '' ?>><?= seo_admin_h($st) ?></option>
+                <?php foreach (lead_crm_statuses() as $value => $label): ?>
+                    <option value="<?= seo_admin_h($value) ?>"<?= (string) ($_GET['f_status'] ?? '') === $value ? ' selected' : '' ?>><?= seo_admin_h($label) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <?php if ($crmReady): ?>
+        <div class="col-md-2 mb-2">
+            <label class="small text-muted mb-0">Counsellor</label>
+            <select name="f_counsellor" class="form-control form-control-sm">
+                <option value="">All</option>
+                <?php foreach ($counsellors as $c): ?>
+                    <option value="<?= (int) $c['id'] ?>"<?= (int) ($_GET['f_counsellor'] ?? 0) === (int) $c['id'] ? ' selected' : '' ?>><?= seo_admin_h((string) $c['full_name']) ?></option>
                 <?php endforeach; ?>
             </select>
         </div>
         <div class="col-md-2 mb-2">
-            <label class="small text-muted mb-0">From</label>
-            <input type="date" name="f_date_from" class="form-control form-control-sm" value="<?= seo_admin_h($fDateFrom) ?>">
+            <label class="small text-muted mb-0">Assigned</label>
+            <select name="f_assigned" class="form-control form-control-sm">
+                <option value="">New received only</option>
+                <option value="all"<?= (string) ($_GET['f_assigned'] ?? '') === 'all' ? ' selected' : '' ?>>All</option>
+                <option value="assigned"<?= (string) ($_GET['f_assigned'] ?? '') === 'assigned' ? ' selected' : '' ?>>Assigned</option>
+                <option value="unassigned"<?= (string) ($_GET['f_assigned'] ?? '') === 'unassigned' ? ' selected' : '' ?>>All unassigned</option>
+            </select>
+        </div>
+        <?php endif; ?>
+        <div class="col-md-2 mb-2">
+            <label class="small text-muted mb-0">Course</label>
+            <select name="f_course" class="form-control form-control-sm"><option value="">All</option><?php foreach ($courses as $v): ?><option value="<?= seo_admin_h($v) ?>"<?= (string) ($_GET['f_course'] ?? '') === $v ? ' selected' : '' ?>><?= seo_admin_h($v) ?></option><?php endforeach; ?></select>
         </div>
         <div class="col-md-2 mb-2">
-            <label class="small text-muted mb-0">To</label>
-            <input type="date" name="f_date_to" class="form-control form-control-sm" value="<?= seo_admin_h($fDateTo) ?>">
+            <label class="small text-muted mb-0">State</label>
+            <select name="f_state" class="form-control form-control-sm"><option value="">All</option><?php foreach ($states as $v): ?><option value="<?= seo_admin_h($v) ?>"<?= (string) ($_GET['f_state'] ?? '') === $v ? ' selected' : '' ?>><?= seo_admin_h($v) ?></option><?php endforeach; ?></select>
         </div>
+        <div class="col-md-2 mb-2">
+            <label class="small text-muted mb-0">City</label>
+            <select name="f_city" class="form-control form-control-sm"><option value="">All</option><?php foreach ($cities as $v): ?><option value="<?= seo_admin_h($v) ?>"<?= (string) ($_GET['f_city'] ?? '') === $v ? ' selected' : '' ?>><?= seo_admin_h($v) ?></option><?php endforeach; ?></select>
+        </div>
+        <div class="col-md-2 mb-2">
+            <label class="small text-muted mb-0">Source</label>
+            <select name="f_source" class="form-control form-control-sm"><option value="">All</option><?php foreach ($sources as $v): ?><option value="<?= seo_admin_h($v) ?>"<?= (string) ($_GET['f_source'] ?? '') === $v ? ' selected' : '' ?>><?= seo_admin_h($v) ?></option><?php endforeach; ?></select>
+        </div>
+        <div class="col-md-2 mb-2"><label class="small text-muted mb-0">From</label><input type="date" name="f_date_from" class="form-control form-control-sm" value="<?= seo_admin_h((string) ($_GET['f_date_from'] ?? '')) ?>"></div>
+        <div class="col-md-2 mb-2"><label class="small text-muted mb-0">To</label><input type="date" name="f_date_to" class="form-control form-control-sm" value="<?= seo_admin_h((string) ($_GET['f_date_to'] ?? '')) ?>"></div>
+        <?php if ($crmReady): ?>
+            <div class="col-md-2 mb-2 pt-4"><label class="small"><input type="checkbox" name="f_overdue" value="1"<?= (string) ($_GET['f_overdue'] ?? '') === '1' ? ' checked' : '' ?>> Overdue only</label></div>
+        <?php endif; ?>
         <div class="col-12 mb-1">
-            <button type="submit" class="btn btn-primary btn-sm">Apply filters</button>
+            <button class="btn btn-primary btn-sm" type="submit">Apply</button>
             <a class="btn btn-outline-secondary btn-sm" href="<?= seo_admin_h($admin_base) ?>/seo_leads.php">Reset</a>
         </div>
     </div>
 </form>
 
+<?php if ($crmReady): ?>
+<form method="post" class="card mb-3" id="bulk-assign-form" onsubmit="return confirm('Assign selected leads now? Reassignment reason is required for already-assigned leads.');">
+    <input type="hidden" name="action" value="bulk_assign">
+    <input type="hidden" name="csrf_token" value="<?= seo_admin_h($csrf) ?>">
+    <div class="card-body py-2 d-flex flex-wrap align-items-end" style="gap:10px;">
+        <div><label class="small text-muted mb-0">Bulk assign to</label><select name="bulk_counsellor_id" class="form-control form-control-sm" required><option value="">Select counsellor</option><?php foreach ($counsellors as $c): ?><option value="<?= (int) $c['id'] ?>"><?= seo_admin_h((string) $c['full_name']) ?></option><?php endforeach; ?></select></div>
+        <div class="flex-grow-1"><label class="small text-muted mb-0">Reason</label><input name="bulk_reason" class="form-control form-control-sm" placeholder="Required for reassignment"></div>
+        <button type="submit" class="btn btn-sm btn-primary">Assign Selected</button>
+    </div>
+</form>
+<?php endif; ?>
+
 <div class="table-responsive">
-    <table class="table table-sm table-bordered">
+    <table class="table table-sm table-bordered lead-table">
         <thead class="thead-light">
             <tr>
+                <?php if ($crmReady): ?><th style="width:32px;"><input type="checkbox" id="check-all-leads"></th><?php endif; ?>
                 <th>Lead</th>
                 <th>Contact</th>
-                <th>Location</th>
-                <th>CRM</th>
+                <th>Course / Location</th>
+                <th>CRM Summary</th>
                 <th>Actions</th>
             </tr>
         </thead>
         <tbody>
         <?php foreach ($leads as $L): ?>
             <?php
-            $mob = preg_replace('/\D+/', '', (string) ($L['mobile'] ?? ''));
-            $courseDisp = (string) ($L['course'] ?? '');
-            $waText = 'Regarding your enquiry for ' . $courseDisp;
-            $waUrl = 'https://wa.me/91' . $mob . '?text=' . rawurlencode($waText);
-            $st = (string) ($L['status'] ?? 'new');
-            $fu = (string) ($L['followup_date'] ?? '');
-            $createdTs = strtotime((string) ($L['created_at'] ?? '')) ?: 0;
-            $isNew24h = ($st === 'new') && ($createdTs > strtotime('-1 day'));
-            $fuToday = ($fu === $todayYmd);
-            $rowClass = '';
-            if ($st !== 'converted' && $st !== 'not_interested' && $fuToday) {
-                $rowClass = 'table-seo-lead--followup';
-            } elseif ($st === 'new') {
-                $rowClass = 'table-seo-lead--new';
+            $id = (int) ($L['id'] ?? 0);
+            $status = (string) ($L['status'] ?? 'new');
+            $created = (string) ($L['created_at'] ?? '');
+            $isNew = $status === 'new';
+            $isHot = in_array($status, ['new', 'interested', 'follow_up', 'payment_pending'], true);
+            $mobile = preg_replace('/\D+/', '', (string) ($L['mobile'] ?? ''));
+            $waUrl = 'https://wa.me/91' . $mobile . '?text=' . rawurlencode('Regarding your enquiry for ' . (string) ($L['course'] ?? ''));
+            $nextFollow = (string) ($L['next_follow_up_at'] ?? '');
+            if ($nextFollow === '' && !empty($L['followup_date'])) {
+                $nextFollow = (string) $L['followup_date'];
             }
-            $isHot = !in_array($st, ['converted', 'not_interested'], true)
-                && (($st === 'interested') || $fuToday || ($isNew24h && $st === 'new'));
             ?>
-            <tr class="<?= seo_admin_h($rowClass) ?>">
-                <td style="min-width:140px;">
-                    <?php if ($st === 'converted'): ?>
-                        <span class="badge badge-success seo-lead-badge">CONVERTED</span>
-                    <?php endif; ?>
-                    <?php if ($st === 'new'): ?>
-                        <span class="badge badge-warning seo-lead-badge">NEW</span>
-                    <?php endif; ?>
-                    <?php if ($isHot): ?>
-                        <span class="badge badge-danger seo-lead-badge">HOT</span>
-                    <?php endif; ?>
+            <tr>
+                <?php if ($crmReady): ?><td><input type="checkbox" name="lead_ids[]" value="<?= $id ?>" form="bulk-assign-form"></td><?php endif; ?>
+                <td>
+                    <?php if ($isNew): ?><span class="badge badge-primary lead-status">New</span><?php endif; ?>
+                    <?php if ($isHot): ?><span class="badge badge-danger lead-status">Hot</span><?php endif; ?>
+                    <?php if (!empty($L['is_possible_duplicate'])): ?><span class="badge badge-warning lead-status">Duplicate?</span><?php endif; ?>
                     <div class="font-weight-bold"><?= seo_admin_h((string) ($L['name'] ?? '')) ?></div>
-                    <div class="small text-muted">#<?= (int) ($L['id'] ?? 0) ?> · <?= seo_admin_h(substr((string) ($L['created_at'] ?? ''), 0, 16)) ?></div>
+                    <div class="small text-muted">Lead #<?= $id ?> Â· <?= seo_admin_h(substr($created, 0, 16)) ?></div>
+                    <?php if (!empty($L['reference_no'])): ?><code class="small"><?= seo_admin_h((string) $L['reference_no']) ?></code><?php endif; ?>
                 </td>
-                <td style="min-width:120px;">
-                    <?= seo_admin_h((string) ($L['mobile'] ?? '')) ?>
-                    <div class="small"><?= seo_admin_h((string) ($L['source'] ?? '')) ?></div>
+                <td>
+                    <div><?= seo_admin_h((string) ($L['mobile'] ?? '')) ?></div>
+                    <?php if (!empty($L['email'])): ?><div class="small text-break"><?= seo_admin_h((string) $L['email']) ?></div><?php endif; ?>
+                    <div class="small text-muted"><?= seo_admin_h((string) ($L['source'] ?? '')) ?></div>
+                    <a class="btn btn-success btn-sm mt-1" href="<?= seo_admin_h($waUrl) ?>" target="_blank" rel="noopener"><i class="fa fa-whatsapp"></i></a>
                 </td>
-                <td style="min-width:160px;">
-                    <div><?= seo_admin_h($courseDisp) ?></div>
-                    <div class="small"><?= seo_admin_h((string) ($L['state'] ?? '')) ?><?php if (trim((string) ($L['city'] ?? '')) !== ''): ?>, <?= seo_admin_h((string) ($L['city'] ?? '')) ?><?php endif; ?></div>
+                <td>
+                    <div><?= seo_admin_h((string) ($L['course'] ?? '')) ?></div>
+                    <div class="small text-muted"><?= seo_admin_h((string) ($L['state'] ?? '')) ?><?= !empty($L['city']) ? ', ' . seo_admin_h((string) $L['city']) : '' ?><?= !empty($L['district']) ? ' Â· ' . seo_admin_h((string) $L['district']) : '' ?></div>
                 </td>
-                <td style="min-width:320px;">
-                    <form method="post" class="seo-lead-crm-form">
-                        <input type="hidden" name="lead_crm_update" value="1">
-                        <input type="hidden" name="csrf_token" value="<?= seo_admin_h($csrf) ?>">
-                        <input type="hidden" name="lead_id" value="<?= (int) ($L['id'] ?? 0) ?>">
-                        <div class="form-row">
-                            <div class="col-md-6 mb-1">
-                                <label class="small mb-0 text-muted">Status</label>
-                                <select name="status" class="form-control form-control-sm">
-                                    <?php foreach (seo_leads_allowed_statuses() as $opt): ?>
-                                        <option value="<?= seo_admin_h($opt) ?>"<?= $st === $opt ? ' selected' : '' ?>><?= seo_admin_h($opt) ?></option>
-                                    <?php endforeach; ?>
-                                </select>
-                            </div>
-                            <div class="col-md-6 mb-1">
-                                <label class="small mb-0 text-muted">Follow-up date</label>
-                                <input type="date" name="followup_date" class="form-control form-control-sm" value="<?= seo_admin_h($fu) ?>">
-                            </div>
-                            <div class="col-12 mb-1">
-                                <label class="small mb-0 text-muted">Notes</label>
-                                <textarea name="notes" class="form-control form-control-sm" rows="2" placeholder="Call notes, next steps..."><?= seo_admin_h((string) ($L['notes'] ?? '')) ?></textarea>
-                            </div>
-                            <div class="col-md-6 mb-1">
-                                <label class="small mb-0 text-muted">Assigned to</label>
-                                <input type="text" name="assigned_to" class="form-control form-control-sm" value="<?= seo_admin_h((string) ($L['assigned_to'] ?? '')) ?>" placeholder="Agent name">
-                            </div>
-                            <div class="col-md-6 mb-1">
-                                <label class="small mb-0 text-muted">Conversion type</label>
-                                <input type="text" name="conversion_type" class="form-control form-control-sm" value="<?= seo_admin_h((string) ($L['conversion_type'] ?? '')) ?>" placeholder="membership, book, premium...">
-                            </div>
-                            <div class="col-md-6 mb-1">
-                                <label class="small mb-0 text-muted">Converted value (₹)</label>
-                                <input type="text" name="converted_value" class="form-control form-control-sm" value="<?= isset($L['converted_value']) && $L['converted_value'] !== null ? seo_admin_h((string) $L['converted_value']) : '' ?>" placeholder="0.00">
-                            </div>
-                            <div class="col-md-6 mb-1 d-flex align-items-end">
-                                <button type="submit" class="btn btn-primary btn-sm">Update</button>
-                            </div>
-                        </div>
-                    </form>
+                <td>
+                    <span class="badge badge-light border"><?= seo_admin_h(lead_crm_status_label($status)) ?></span>
+                    <div class="small">Assigned: <?= seo_admin_h((string) ($L['counsellor_name'] ?? $L['assigned_to'] ?? 'Unassigned')) ?></div>
+                    <div class="small">Next: <?= $nextFollow !== '' ? seo_admin_h(substr($nextFollow, 0, 16)) : '<span class="text-muted">None</span>' ?></div>
+                    <div class="small">Last: <?= !empty($L['last_contacted_at']) ? seo_admin_h(substr((string) $L['last_contacted_at'], 0, 16)) : '<span class="text-muted">None</span>' ?></div>
+                    <?php if ($status === 'converted' && (float) ($L['converted_value'] ?? 0) > 0): ?><div class="small text-success">â‚¹<?= seo_admin_h(number_format((float) $L['converted_value'], 2)) ?></div><?php endif; ?>
                 </td>
-                <td style="min-width:100px;">
-                    <a class="btn btn-success btn-sm btn-block mb-1" href="<?= seo_admin_h($waUrl) ?>" target="_blank" rel="noopener">WhatsApp</a>
-                    <a class="btn btn-outline-primary btn-sm btn-block mb-1" href="<?= seo_admin_h($admin_base) ?>/seo_lead_view.php?id=<?= (int) ($L['id'] ?? 0) ?>">View</a>
-                    <form method="post" action="<?= seo_admin_h($admin_base) ?>/seo_leads.php<?= $filterQs !== '' ? '?' . htmlspecialchars($filterQs, ENT_QUOTES, 'UTF-8') : '' ?>" class="mb-0"
-                          onsubmit="return confirm('Are you sure you want to delete this lead? This action cannot be undone.');">
-                        <input type="hidden" name="action" value="delete_lead">
-                        <input type="hidden" name="csrf_token" value="<?= seo_admin_h($csrf) ?>">
-                        <input type="hidden" name="lead_id" value="<?= (int) ($L['id'] ?? 0) ?>">
-                        <button type="submit" class="btn btn-danger btn-sm btn-block">Delete</button>
-                    </form>
+                <td class="lead-actions">
+                    <?php if ($crmReady): ?><button type="button" class="btn btn-primary btn-sm btn-block mb-1 js-manage-lead" data-id="<?= $id ?>">Manage Lead</button><?php endif; ?>
+                    <a class="btn btn-outline-primary btn-sm btn-block mb-1" href="<?= seo_admin_h($admin_base) ?>/seo_lead_view.php?id=<?= $id ?>">View Details</a>
+                    <?php if ($crmReady && !empty($L['assigned_counsellor_id'])): ?><button type="button" class="btn btn-outline-secondary btn-sm btn-block mb-1 js-manage-lead" data-id="<?= $id ?>">Reassign</button><?php endif; ?>
+                    <?php if ($isSuperAdmin): ?>
+                        <form method="post" action="<?= seo_admin_h($admin_base) ?>/seo_leads.php" onsubmit="return confirm('Delete this lead? This cannot be undone.');">
+                            <input type="hidden" name="action" value="delete_lead">
+                            <input type="hidden" name="csrf_token" value="<?= seo_admin_h($csrf) ?>">
+                            <input type="hidden" name="lead_id" value="<?= $id ?>">
+                            <button type="submit" class="btn btn-outline-danger btn-sm btn-block">Delete</button>
+                        </form>
+                    <?php endif; ?>
                 </td>
             </tr>
         <?php endforeach; ?>
         <?php if (empty($leads)): ?>
-            <tr><td colspan="5" class="text-center text-muted">No leads match filters.</td></tr>
+            <tr><td colspan="<?= $crmReady ? 6 : 5 ?>" class="text-center text-muted">No leads match filters.</td></tr>
         <?php endif; ?>
         </tbody>
     </table>
 </div>
 
-<p class="small text-muted mb-0">Row colours: <span class="badge" style="background:#fff9e6;">&nbsp;</span> new &nbsp; <span class="badge" style="background:#ffe8cc;">&nbsp;</span> follow-up due today (not closed). Last contacted is set on each Update. Export CSV includes all CRM fields.</p>
+<div class="lead-drawer-backdrop" id="lead-drawer-backdrop"></div>
+<aside class="lead-drawer" id="lead-drawer" aria-hidden="true">
+    <div class="lead-drawer-toolbar">
+        <strong>Manage Lead</strong>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="lead-drawer-close">Close</button>
+    </div>
+    <div class="lead-drawer-body" id="lead-drawer-body"><div class="text-muted">Loading...</div></div>
+</aside>
+
+<script>
+(function(){
+    var drawer = document.getElementById('lead-drawer');
+    var backdrop = document.getElementById('lead-drawer-backdrop');
+    var body = document.getElementById('lead-drawer-body');
+    var closeBtn = document.getElementById('lead-drawer-close');
+    function openDrawer(id) {
+        drawer.classList.add('is-open');
+        backdrop.classList.add('is-open');
+        body.innerHTML = '<div class="text-muted">Loading...</div>';
+        fetch('<?= seo_admin_h($admin_base) ?>/lead_ajax.php?id=' + encodeURIComponent(id), {credentials:'same-origin'})
+            .then(function(r){ return r.json(); })
+            .then(function(data){ body.innerHTML = data.ok ? data.html : '<div class="alert alert-danger">' + (data.error || 'Could not load lead') + '</div>'; })
+            .catch(function(){ body.innerHTML = '<div class="alert alert-danger">Could not load lead.</div>'; });
+    }
+    function closeDrawer() {
+        drawer.classList.remove('is-open');
+        backdrop.classList.remove('is-open');
+    }
+    document.addEventListener('click', function(e){
+        var btn = e.target.closest('.js-manage-lead');
+        if (btn) { openDrawer(btn.getAttribute('data-id')); }
+    });
+    document.addEventListener('submit', function(e){
+        if (e.target && e.target.id === 'lead-drawer-form') {
+            e.preventDefault();
+            var msg = document.getElementById('lead-drawer-save-message');
+            msg.className = 'small ml-2 text-muted';
+            msg.textContent = 'Saving...';
+            fetch('<?= seo_admin_h($admin_base) ?>/lead_ajax.php', {method:'POST', body:new FormData(e.target), credentials:'same-origin'})
+                .then(function(r){ return r.json(); })
+                .then(function(data){
+                    if (data.ok) {
+                        body.innerHTML = data.html;
+                        msg = document.getElementById('lead-drawer-save-message');
+                        if (msg) { msg.className = 'small ml-2 text-success'; msg.textContent = 'Saved'; }
+                    } else {
+                        msg.className = 'small ml-2 text-danger';
+                        msg.textContent = data.error || 'Update failed';
+                    }
+                })
+                .catch(function(){ msg.className = 'small ml-2 text-danger'; msg.textContent = 'Update failed'; });
+        }
+    });
+    if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+    if (backdrop) backdrop.addEventListener('click', closeDrawer);
+    var checkAll = document.getElementById('check-all-leads');
+    if (checkAll) {
+        checkAll.addEventListener('change', function(){
+            document.querySelectorAll('input[name="lead_ids[]"]').forEach(function(cb){ cb.checked = checkAll.checked; });
+        });
+    }
+})();
+</script>
 
 <?php
 include __DIR__ . '/seo/includes/layout_bottom.php';

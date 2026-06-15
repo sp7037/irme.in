@@ -6,7 +6,7 @@ if (!isset($BASE_URL)) {
         : '';
 }
 $heroPoster = $BASE_URL . '/images/hero/telemedicine-poster.webp';
-$heroWebm = $BASE_URL . '/videos/hero/telemedicine.webm';
+$heroWebm = is_file(dirname(__DIR__) . '/videos/hero/telemedicine.webm') ? $BASE_URL . '/videos/hero/telemedicine.webm' : '';
 $heroMp4 = $BASE_URL . '/videos/hero/telemedicine.mp4';
 ?>
 
@@ -37,43 +37,38 @@ $heroMp4 = $BASE_URL . '/videos/hero/telemedicine.mp4';
     ></video>
   </div>
 
-  <!-- Overlay -->
   <div class="gov-hero-overlay">
-    <div class="container">
-      <div class="gov-hero-card">
-        <div class="gov-hero-logo">
-  <img
-    src="<?= $BASE_URL ?>/images/logos/Inspire-methods-logo.webp"
-    alt="INSPIRE Methods Logo"
-    width="200"
-    height="200"
-    loading="eager"
-  >
-</div>
-
-        <div class="gov-hero-kicker">IRME INSTITUTE</div>
-
-        <h1 class="gov-hero-title">
-          Primary Health Care &amp; Telemedicine
-        </h1>
-
+    <div class="container gov-hero-inner">
+      <div class="gov-hero-copy">
+        <div class="gov-hero-kicker">IRME Institute | Admissions 2026</div>
+        <h1 class="gov-hero-title"><span>Primary Health Care</span><span>&amp; Telemedicine</span></h1>
         <p class="gov-hero-subtitle">
-          Practice-oriented training for rural healthcare, telemedicine readiness, and community impact.
+          Build practical healthcare skills with guided admissions, certificate verification, and telemedicine-ready learning support for Indian students.
         </p>
-
-        <div class="gov-hero-programs">
+        <div class="gov-hero-actions">
+          <a href="<?= $BASE_URL; ?>/enquiry.php" class="gov-btn gov-btn-primary">Start Enquiry</a>
+          <?php require_once __DIR__ . '/irme_contact.php'; ?>
+          <a href="<?= htmlspecialchars(irme_whatsapp_counselling_url(), ENT_QUOTES, 'UTF-8') ?>" class="gov-btn gov-btn-outline" onclick="typeof trackWhatsAppClick === 'function' && trackWhatsAppClick('hero_whatsapp')">WhatsApp Counselling</a>
+        </div>
+        <div class="gov-hero-programs" aria-label="Popular IRME programmes">
           <span class="tag">CMS ED</span>
-          <span class="tag">BNYS</span>
+          <span class="tag">Telemedicine</span>
           <span class="tag">BPT</span>
           <span class="tag">EMT</span>
         </div>
-
-        <div class="gov-hero-actions">
-          <a href="#courses-section" class="gov-btn gov-btn-primary">Explore Courses</a>
-          <a href="<?= $BASE_URL; ?>/admissions.php" class="gov-btn gov-btn-outline">Apply Now</a>
-          <a href="https://wa.me/917982762202" target="_blank" rel="noopener" class="gov-btn gov-btn-link">
-            WhatsApp Counsellor
-          </a>
+      </div>
+      <div class="gov-hero-trust-panel" aria-label="IRME admissions support">
+        <div>
+          <strong>2026</strong>
+          <span>Admission guidance</span>
+        </div>
+        <div>
+          <strong>Pan-India</strong>
+          <span>State-wise support</span>
+        </div>
+        <div>
+          <strong>Online</strong>
+          <span>Telemedicine readiness</span>
         </div>
       </div>
     </div>

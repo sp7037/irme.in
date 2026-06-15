@@ -1,60 +1,55 @@
-<section id="cta-section" class="cta-gov-section">
+<?php
+if (!isset($BASE_URL)) {
+    $host = $_SERVER['HTTP_HOST'] ?? '';
+    $isLocal = stripos($host, 'localhost') !== false || stripos($host, '127.0.0.1') !== false;
+    $BASE_URL = $isLocal ? '/irme.in' : '';
+}
+$bu = rtrim((string) $BASE_URL, '/');
+?>
+<section id="cta-section" class="cta-gov-section" aria-labelledby="cta-home-heading">
   <div class="container">
-    <div class="row align-items-center g-4">
-
-      <!-- LEFT: IMAGE WITH CAPTION -->
-      <div class="col-lg-5 text-center">
-        <div class="cta-image-wrap">
-          <img
-            src="images/Dr.S.S.with_Hon_Athawle.webp"
-            srcset="images/Dr.S.S.with_Hon_Athawle-small.webp 400w, images/Dr.S.S.with_Hon_Athawle.webp 800w"
-            sizes="(max-width: 600px) 400px, 800px"
-            alt="Dr. S.S. presenting INSPIRE Method book to Hon Minister Shri Ramdas Athawle"
-            class="img-fluid cta-image"
-            width="800"
-            height="533"
-            loading="lazy"
-          >
-          <p class="cta-image-caption mt-2">
-            Dr. S.S., Director, IRME presenting <strong>INSPIRE Method</strong> book to  
-            Hon’ble Minister of State, Government of India  
-            <strong>Shri Ramdas Athawle ji</strong>,  
-            Ministry of Social Justice and Empowerment
-          </p>
-        </div>
-      </div>
-
-      <!-- RIGHT: CTA CONTENT -->
-      <div class="col-lg-7">
-        <div class="cta-content">
-          <h3 class="cta-title mb-3">
-            Shape Your Future with IRME Institute
-          </h3>
-
-          <p class="cta-text mb-4">
-            Take the first step toward a rewarding career in healthcare.
-            Explore our comprehensive, practice-oriented programs and
-            join a growing network of successful healthcare professionals.
-          </p>
-
-          <div class="cta-actions d-flex flex-wrap gap-3">
-            <a href="enquiry.php" class="btn btn-success btn-lg px-4">
-              Apply Now
-            </a>
-            <a href="contact.php" class="btn btn-outline-dark btn-lg px-4">
-              Get in Touch
-            </a>
+    <div class="cta-admission-panel">
+      <div class="cta-content">
+        <div class="cta-kicker">Admission support for 2026</div>
+        <h2 id="cta-home-heading" class="cta-title">
+          Choose the right healthcare programme with IRME guidance.
+        </h2>
+        <p class="cta-text">
+          Compare eligibility, fees, duration, study mode, and career direction before you apply. Our team helps students shortlist practical healthcare courses with clear next steps.
+        </p>
+        <div class="cta-benefit-grid" aria-label="IRME admission support benefits">
+          <div>
+            <strong>Course clarity</strong>
+            <span>CMS ED, Telemedicine, BPT, EMT and more</span>
           </div>
-
-          <div class="mt-4">
-            <small class="text-muted">
-              Admissions are open for a limited time.
-              <a href="contact.php" class="text-primary">Learn More</a>
-            </small>
+          <div>
+            <strong>Admission guidance</strong>
+            <span>Eligibility, documents, intake and counselling</span>
+          </div>
+          <div>
+            <strong>Student support</strong>
+            <span>Contact, verification and programme help</span>
           </div>
         </div>
       </div>
 
+      <div class="cta-action-panel" aria-label="Admission actions">
+        <div class="cta-action-title">Start with a quick enquiry</div>
+        <p>Share your preferred course and our counsellor will guide you locally.</p>
+        <div class="cta-actions">
+          <a href="<?= htmlspecialchars($bu . '/enquiry.php', ENT_QUOTES, 'UTF-8') ?>" class="btn btn-success btn-lg px-4">
+            Course Enquiry
+          </a>
+          <a href="<?= htmlspecialchars($bu . '/contact.php', ENT_QUOTES, 'UTF-8') ?>" class="btn btn-outline-dark btn-lg px-4">
+            Get in Touch
+          </a>
+        </div>
+        <div class="cta-support-links">
+          <a href="<?= htmlspecialchars($bu . '/courses.php', ENT_QUOTES, 'UTF-8') ?>">Browse courses</a>
+          <span aria-hidden="true">/</span>
+          <a href="<?= htmlspecialchars($bu . '/about.php#director-ceo', ENT_QUOTES, 'UTF-8') ?>">Director &amp; CEO</a>
+        </div>
+      </div>
     </div>
   </div>
 </section>

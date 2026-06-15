@@ -12,22 +12,40 @@ if (!function_exists('seo_leads_allowed_statuses')) {
      */
     function seo_leads_allowed_statuses(): array
     {
-        return ['new', 'attempted', 'contacted', 'interested', 'not_interested', 'converted'];
+        return [
+            'new',
+            'attempted',
+            'contacted',
+            'interested',
+            'not_interested',
+            'converted',
+            'course_not_available',
+            'regular_course_needed',
+            'campus_study_needed',
+            'regular_campus_needed',
+            'assigned',
+            'contact_pending',
+            'follow_up',
+            'documents_pending',
+            'payment_pending',
+            'fake',
+            'duplicate',
+            'unreachable',
+            'closed',
+        ];
     }
 }
 
 if (!function_exists('seo_leads_build_whatsapp_url')) {
-    function seo_leads_build_whatsapp_url(string $course, string $state, string $city = ''): string
-    {
-        $course = trim($course);
-        $state = trim($state);
-        $city = trim($city);
-        $message = 'I want admission guidance for ' . $course . ' in ' . $state;
-        if ($city !== '') {
-            $message = 'I want admission guidance for ' . $course . ' in ' . $city . ', ' . $state;
-        }
+    function seo_leads_build_whatsapp_url(
+        string $course,
+        string $state,
+        string $city = '',
+        string $studyMode = ''
+    ): string {
+        require_once __DIR__ . '/lead_study_mode.php';
 
-        return 'https://wa.me/917037444888?text=' . rawurlencode($message);
+        return irme_admission_whatsapp_url($course, $state, $city, $studyMode);
     }
 }
 
@@ -82,7 +100,9 @@ if (!function_exists('seo_leads_install_or_upgrade')) {
                 assigned_to VARCHAR(100) NULL,
                 ip_address VARCHAR(45) NULL,
                 user_agent TEXT NULL,
-                status ENUM('new','attempted','contacted','interested','not_interested','converted') NOT NULL DEFAULT 'new',
+                study_mode VARCHAR(100) NOT NULL DEFAULT '',
+                lead_bucket VARCHAR(64) NOT NULL DEFAULT 'internal',
+                status ENUM('new','attempted','contacted','interested','not_interested','converted','course_not_available','regular_course_needed','campus_study_needed','regular_campus_needed','assigned','contact_pending','follow_up','documents_pending','payment_pending','fake','duplicate','unreachable','closed') NOT NULL DEFAULT 'new',
                 created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 PRIMARY KEY (id),
                 KEY idx_created (created_at),
@@ -108,6 +128,12 @@ if (!function_exists('seo_leads_install_or_upgrade')) {
             'assigned_to' => 'ADD COLUMN assigned_to VARCHAR(100) NULL',
             'ip_address' => 'ADD COLUMN ip_address VARCHAR(45) NULL',
             'user_agent' => 'ADD COLUMN user_agent TEXT NULL',
+            'study_mode' => "ADD COLUMN study_mode VARCHAR(100) NOT NULL DEFAULT ''",
+            'lead_bucket' => "ADD COLUMN lead_bucket VARCHAR(64) NOT NULL DEFAULT 'internal'",
+            'form_context' => 'ADD COLUMN form_context VARCHAR(100) NULL',
+            'cta_location' => 'ADD COLUMN cta_location VARCHAR(100) NULL',
+            'utm_content' => 'ADD COLUMN utm_content VARCHAR(150) NULL',
+            'utm_term' => 'ADD COLUMN utm_term VARCHAR(150) NULL',
         ];
         foreach ($adds as $col => $fragment) {
             if (!seo_leads_column_exists($conn, $col)) {
@@ -118,7 +144,10 @@ if (!function_exists('seo_leads_install_or_upgrade')) {
         mysqli_query(
             $conn,
             "ALTER TABLE seo_leads MODIFY COLUMN status ENUM(
-                'new','attempted','contacted','interested','not_interested','converted'
+                'new','attempted','contacted','interested','not_interested','converted',
+                'course_not_available','regular_course_needed','campus_study_needed','regular_campus_needed',
+                'assigned','contact_pending','follow_up','documents_pending','payment_pending',
+                'fake','duplicate','unreachable','closed'
             ) NOT NULL DEFAULT 'new'"
         );
 

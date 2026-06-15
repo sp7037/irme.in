@@ -47,7 +47,7 @@ if ($isLocal) {
     $dbHost = '127.0.0.1';
     $dbUser = 'root';
     $dbPass = '';
-    $localDbNames = ['irme_web', 'irmein_web'];
+    $localDbNames = ['irmein', 'irmein_web'];
     $localPorts = [3310, 3306];
     $conn = null;
     foreach ($localDbNames as $localDbName) {

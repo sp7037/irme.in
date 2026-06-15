@@ -35,7 +35,9 @@ if (!$isSitemapMode && session_status() === PHP_SESSION_NONE) {
 // flipped $isLocal on and forced /irme.in paths — breaking fetch() to /shop/api/pincode.php and Razorpay redirects.
 $host = $_SERVER['HTTP_HOST'] ?? '';
 $hostNoPort = preg_replace('/:\d+$/', '', strtolower(trim((string) $host)));
-$isLocalHost = in_array($hostNoPort, ['localhost', '127.0.0.1', '::1'], true);
+// 'irme.local' added for the local Apache virtual host (dev only). Production
+// hosts are never 'irme.local', so this has no effect on the live site.
+$isLocalHost = in_array($hostNoPort, ['localhost', '127.0.0.1', '::1', 'irme.local'], true);
 $isLocal = $isLocalHost;
 
 if ($isLocal) {
@@ -43,7 +45,9 @@ if ($isLocal) {
     $dbHost = '127.0.0.1';
     $dbUser = 'root';
     $dbPass = '';
-    $localDbNames = ['irme_web', 'irmein_web'];
+    // LOCAL XAMPP database is 'irmein' (confirmed via phpMyAdmin). Tried first.
+    // The others remain only as fallbacks for older local copies.
+    $localDbNames = ['irmein', 'irme_web', 'irmein_web'];
     $localPorts = [3310, 3306];
     $conn = null;
     foreach ($localDbNames as $localDbName) {

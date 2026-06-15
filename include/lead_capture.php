@@ -6,6 +6,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/lead_study_mode.php';
+
 /** Set to true for tmp/seo_lead_debug.log + DB summary in admin email; set false in production after diagnosis. */
 if (!defined('LEAD_CAPTURE_DEBUG')) {
     define('LEAD_CAPTURE_DEBUG', false);
@@ -151,7 +153,7 @@ if (!function_exists('lead_capture_ensure_table')) {
 
 if (!function_exists('lead_capture_insert')) {
     /**
-     * @param array{name:string,mobile:string,source:string,course:string,state:string,city:string,page_url:string,ip_address?:string,user_agent?:string} $row
+     * @param array{name:string,mobile:string,source:string,course:string,state:string,city:string,page_url:string,study_mode?:string,lead_bucket?:string,ip_address?:string,user_agent?:string} $row
      */
     function lead_capture_insert(mysqli $conn, array $row): bool
     {
@@ -165,10 +167,28 @@ if (!function_exists('lead_capture_insert')) {
         $state = (string) $row['state'];
         $city = (string) $row['city'];
         $page_url = (string) $row['page_url'];
+        $studyMode = lead_capture_trunc((string) ($row['study_mode'] ?? ''), 100);
+        $leadBucket = lead_capture_trunc((string) ($row['lead_bucket'] ?? irme_lead_bucket_internal()), 64);
         $ip = isset($row['ip_address']) ? substr(trim((string) $row['ip_address']), 0, 45) : '';
         $ua = isset($row['user_agent']) ? substr((string) $row['user_agent'], 0, 65535) : '';
 
-        if (seo_leads_column_exists($conn, 'ip_address') && seo_leads_column_exists($conn, 'user_agent')) {
+        $hasExtended = seo_leads_column_exists($conn, 'ip_address')
+            && seo_leads_column_exists($conn, 'user_agent')
+            && seo_leads_column_exists($conn, 'study_mode')
+            && seo_leads_column_exists($conn, 'lead_bucket');
+
+        if ($hasExtended) {
+            $stmt = mysqli_prepare(
+                $conn,
+                'INSERT INTO seo_leads (name, mobile, source, course, state, city, page_url, ip_address, user_agent, study_mode, lead_bucket) VALUES (?,?,?,?,?,?,?,?,?,?,?)'
+            );
+            if (!$stmt) {
+                lead_capture_debug_log('insert_prepare_failed', mysqli_error($conn));
+
+                return false;
+            }
+            mysqli_stmt_bind_param($stmt, 'sssssssssss', $name, $mobile, $source, $course, $state, $city, $page_url, $ip, $ua, $studyMode, $leadBucket);
+        } elseif (seo_leads_column_exists($conn, 'ip_address') && seo_leads_column_exists($conn, 'user_agent')) {
             $stmt = mysqli_prepare(
                 $conn,
                 'INSERT INTO seo_leads (name, mobile, source, course, state, city, page_url, ip_address, user_agent) VALUES (?,?,?,?,?,?,?,?,?)'
@@ -259,9 +279,27 @@ if (!function_exists('lead_capture_handle_post')) {
         $cityRaw = lead_capture_trunc(trim((string) ($_POST['city_name'] ?? '')), 100);
         $city = lead_capture_normalize_city($cityRaw);
         $pageUrl = lead_capture_trunc((string) ($_POST['page_url'] ?? ''), 2000);
+        $studyMode = trim((string) ($_POST['study_mode'] ?? ''));
+        $formContext = lead_capture_trunc(trim((string) ($_POST['form_context'] ?? 'seo_inline_callback')), 100);
+        $ctaLocation = lead_capture_trunc(trim((string) ($_POST['cta'] ?? 'seo_callback_form')), 100);
 
         if ($source === '') {
             $source = 'seo_page';
+        }
+
+        if (!irme_study_mode_is_valid($studyMode)) {
+            $_SESSION['lead_capture_flash'] = [
+                'type' => 'error',
+                'msg' => 'Please select your preferred study mode.',
+            ];
+            header('Location: ' . lead_capture_safe_redirect(), true, 302);
+            exit;
+        }
+
+        $leadBucket = irme_resolve_lead_bucket($course, $studyMode);
+        $isReferral = $leadBucket === irme_lead_bucket_campus_referral();
+        if ($isReferral) {
+            $source = 'campus_partner_referral';
         }
 
         if ($name === '' || strlen($name) > 120) {
@@ -335,19 +373,9 @@ if (!function_exists('lead_capture_handle_post')) {
 
             lead_capture_debug_log('insert_payload', compact('name', 'mobile', 'source', 'course', 'state', 'city', 'pageUrl'));
 
-            if (lead_capture_recent_duplicate_exists($dbConn, $mobile, $course, $state, $city)) {
-                lead_capture_log_duplicate_attempt($mobile, $course, $state, $city);
-                $_SESSION['lead_capture_flash'] = [
-                    'type' => 'duplicate',
-                    'rich' => true,
-                    'msg' => 'Thank you. Your request has already been received recently. Our team will contact you soon. For faster assistance, please chat with us on WhatsApp.',
-                    'wa_url' => seo_leads_build_whatsapp_url($course, $state, $city),
-                ];
-                header('Location: ' . lead_capture_safe_redirect(), true, 302);
-                exit;
-            }
-
-            $dbOk = lead_capture_insert($dbConn, [
+            require_once __DIR__ . '/central_lead_capture.php';
+            $capture = central_lead_capture($dbConn, [
+                '_handler' => 'seo_lead_capture',
                 'name' => $name,
                 'mobile' => $mobile,
                 'source' => $source,
@@ -355,9 +383,37 @@ if (!function_exists('lead_capture_handle_post')) {
                 'state' => $state,
                 'city' => $city,
                 'page_url' => $pageUrl,
+                'referrer_url' => (string) ($_SERVER['HTTP_REFERER'] ?? ''),
+                'study_mode' => $studyMode,
+                'lead_bucket' => $leadBucket,
                 'ip_address' => $ipAddr,
                 'user_agent' => $userAgent,
+                'inquiry_message' => 'SEO inline callback form',
+                'form_context' => $formContext,
+                'cta_location' => $ctaLocation,
+                'utm_source' => (string) ($_POST['utm_source'] ?? $_GET['utm_source'] ?? ''),
+                'utm_medium' => (string) ($_POST['utm_medium'] ?? $_GET['utm_medium'] ?? ''),
+                'utm_campaign' => (string) ($_POST['utm_campaign'] ?? $_GET['utm_campaign'] ?? ''),
+                'utm_content' => (string) ($_POST['utm_content'] ?? $_GET['utm_content'] ?? ''),
+                'utm_term' => (string) ($_POST['utm_term'] ?? $_GET['utm_term'] ?? ''),
+                'consent' => true,
             ]);
+            $dbOk = !empty($capture['success']);
+            if (!$dbOk && (string) ($capture['error_code'] ?? '') === 'disabled') {
+                $dbOk = lead_capture_insert($dbConn, [
+                    'name' => $name,
+                    'mobile' => $mobile,
+                    'source' => $source,
+                    'course' => $course,
+                    'state' => $state,
+                    'city' => $city,
+                    'page_url' => $pageUrl,
+                    'study_mode' => $studyMode,
+                    'lead_bucket' => $leadBucket,
+                    'ip_address' => $ipAddr,
+                    'user_agent' => $userAgent,
+                ]);
+            }
             $dbDebug['insert_ok'] = $dbOk;
             if (!$dbOk) {
                 $dbDebug['sql_error'] = mysqli_error($dbConn);
@@ -379,7 +435,7 @@ if (!function_exists('lead_capture_handle_post')) {
         $SMTP_USER = 'srworld.dev2024@gmail.com';
         $SMTP_PASS = 'xfvq pprb kqgm ackq';
         $SMTP_PORT = 587;
-        $ADMIN_TO = ['s7037444888@gmail.com', 'adeelsadar@gmail.com'];
+        $ADMIN_TO = ['s7037444888@gmail.com'];
 
         $mailOk = false;
         try {
@@ -396,7 +452,12 @@ if (!function_exists('lead_capture_handle_post')) {
                 $mail->addAddress($addr);
             }
             $mail->isHTML(true);
-            $mail->Subject = 'SEO lead — callback request';
+            if ($isReferral) {
+                $stateLabel = $state !== '' ? $state : 'India';
+                $mail->Subject = 'REFERRAL LEAD: ' . $course . ' - ' . $stateLabel;
+            } else {
+                $mail->Subject = 'SEO lead — callback request';
+            }
             $dbSummaryHtml = '';
             if (LEAD_CAPTURE_DEBUG) {
                 $dbSummaryHtml = '<p><b>DB Debug Summary (temporary):</b><br>'
@@ -408,10 +469,13 @@ if (!function_exists('lead_capture_handle_post')) {
                     . '</p>';
             }
 
-            $mail->Body = '<html><body><h2>SEO lead capture</h2>'
+            $leadTypeLabel = $isReferral ? '[Campus Partner Referral Lead]' : 'Core internal enrollment lead';
+            $mail->Body = '<html><body><h2>' . htmlspecialchars($leadTypeLabel, ENT_QUOTES, 'UTF-8') . '</h2>'
                 . '<p><b>Name:</b> ' . htmlspecialchars($name, ENT_QUOTES, 'UTF-8') . '</p>'
                 . '<p><b>Mobile:</b> ' . htmlspecialchars($mobile, ENT_QUOTES, 'UTF-8') . '</p>'
                 . '<p><b>Source:</b> ' . htmlspecialchars($source, ENT_QUOTES, 'UTF-8') . '</p>'
+                . '<p><b>Lead bucket:</b> ' . htmlspecialchars($leadBucket, ENT_QUOTES, 'UTF-8') . '</p>'
+                . '<p><b>Study mode:</b> ' . htmlspecialchars($studyMode, ENT_QUOTES, 'UTF-8') . '</p>'
                 . '<p><b>Course:</b> ' . htmlspecialchars($course, ENT_QUOTES, 'UTF-8') . '</p>'
                 . '<p><b>State:</b> ' . htmlspecialchars($state, ENT_QUOTES, 'UTF-8') . '</p>'
                 . '<p><b>City:</b> ' . htmlspecialchars($city, ENT_QUOTES, 'UTF-8') . '</p>'
@@ -430,10 +494,16 @@ if (!function_exists('lead_capture_handle_post')) {
 
         if ($dbOk || $mailOk) {
             require_once __DIR__ . '/seo_leads_schema.php';
+            if ($studyMode === irme_study_mode_regular()) {
+                require_once __DIR__ . '/seo_helpers.php';
+                $bp = function_exists('seo_base_path') ? seo_base_path() : '';
+                header('Location: ' . rtrim($bp, '/') . '/referral-thankyou.php', true, 302);
+                exit;
+            }
             $_SESSION['lead_capture_flash'] = [
                 'type' => 'success',
                 'rich' => true,
-                'wa_url' => seo_leads_build_whatsapp_url($course, $state, $city),
+                'wa_url' => seo_leads_build_whatsapp_url($course, $state, $city, $studyMode),
             ];
         } else {
             $_SESSION['lead_capture_flash'] = ['type' => 'error', 'msg' => 'Could not submit right now. Please try WhatsApp or call us.'];

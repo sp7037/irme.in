@@ -19,6 +19,11 @@ if (!$seoData) {
 
 $seoData = seo_finalize_seo_view($seoData);
 
+if (($seoData['type'] ?? '') === 'city') {
+    $seoDbgCitySlug = trim((string) ($_GET['city'] ?? ($seoData['context']['city_slug'] ?? '')));
+    error_log('SEO DEBUG: city=' . $seoDbgCitySlug . ' robots=' . (string) ($seoData['robots'] ?? ''));
+}
+
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
@@ -181,6 +186,10 @@ include __DIR__ . '/include/header.php';
             <?php endif; ?>
         </section>
 
+        <?php if (($seoData['type'] ?? '') === 'location') : ?>
+            <?php require_once __DIR__ . '/include/irme_state_static_course_links.php'; irme_render_state_static_course_links(); ?>
+        <?php endif; ?>
+
         <?php if (!empty($seoData['content'])): ?>
             <section class="mb-4">
                 <div class="content-body">
@@ -264,6 +273,10 @@ include __DIR__ . '/include/header.php';
             <?php render_seo_funnel_links($seoData); ?>
         <?php endif; ?>
 
+        <?php if (trim((string) ($seoConvLabels['service_slug'] ?? '')) === 'cms-ed'): ?>
+            <?php require_once __DIR__ . '/include/cms_ed_book_seo_cta.php'; ?>
+        <?php endif; ?>
+
         <?php if (!empty($seoData['faqs'])): ?>
             <section class="mb-4">
                 <h2 class="h4">Frequently Asked Questions</h2>
@@ -312,7 +325,16 @@ include __DIR__ . '/include/header.php';
 </main>
 
 <?php if (!empty($seo_show_whatsapp_float)) : ?>
-    <?php render_seo_sticky_mobile_cta(); ?>
+    <?php
+    $stickyWaOverride = null;
+    $stickyLabelOverride = null;
+    if (trim((string) ($seoConvLabels['service_slug'] ?? '')) === 'cms-ed') {
+        require_once __DIR__ . '/include/irme_whatsapp_book.php';
+        $stickyWaOverride = irme_whatsapp_cms_ed_book_membership_url();
+        $stickyLabelOverride = 'CMS ED Handbook — WhatsApp';
+    }
+    render_seo_sticky_mobile_cta($stickyWaOverride, $stickyLabelOverride);
+    ?>
 <?php endif; ?>
 
 <?= seo_debug_dump() ?>

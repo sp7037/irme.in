@@ -1,18 +1,18 @@
 <?php
-$pageTitle = "BAMS Course | IRME Institute";
-$pageDescription = "Explore the Bachelor of Alternative Medicine System (BAMS) course at IRME Institute, focusing on traditional and holistic healing practices. Learn about the course syllabus, career opportunities, and the diseases treated effectively using alternative medicine.";
-$pageKeywords = "BAMS Course, Bachelor of Alternative Medicine System, holistic healing, alternative medicine, IRME Institute, traditional pathies, natural treatment, BAMS syllabus, BAMS eligibility, alternative healthcare training";
-$courseName = 'Bachelor of Alternative Medicine System';
+$pageTitle = "BAMS (Bachelor of Alternative Medicine) Admission 2026 – Fees, Eligibility, Duration & Career Scope | IRME";
+$pageDescription = "BAMS admission 2026 at IRME: fees, eligibility, duration, and career scope across traditional healing systems. Compare your profile and apply now—get expert admission guidance.";
+$pageKeywords = "BAMS admission 2026, BAMS fees, BAMS eligibility, Bachelor of Alternative Medicine System, IRME Institute, holistic healing, alternative medicine training";
+$courseName = 'Bachelor of Alternative Medicine (BAMS) Admission 2026';
 $courseAbbr = 'BAMS';
 $courseIcon = '➕';
 $courseDuration = '4 Years';
-$courseDescription = 'Comprehensive alternative medicine degree integrating multiple healing systems including Ayurveda, Siddha, and modern therapeutic practices.';
+$courseDescription = 'Considering BAMS for 2026? IRME maps fees, eligibility, and admission milestones while showing how duration ties to career scope in alternative medicine. Apply now or speak with us for clear, step-by-step guidance.';
+$courseHeroConversionEnhanced = true;
+$courseTrustGuidanceName = 'BAMS';
 include(__DIR__ . '/include/head.php');
 include(__DIR__ . '/include/header.php');
 ?>
-     <?php include('include/course-hero.php'); ?>
-
-     <nav aria-label="breadcrumb" class="bg-light py-2">
+     <nav aria-label="breadcrumb" class="bg-light py-2 border-bottom">
         <div class="container">
             <ol class="breadcrumb mb-0">
                 <li class="breadcrumb-item"><a href="index.php">Home</a></li>
@@ -20,12 +20,13 @@ include(__DIR__ . '/include/header.php');
             </ol>
         </div>
     </nav>
+     <?php include('include/course-hero.php'); ?>
     <!-- BAMS Course Section -->
     <section class="course-details py-5">
         <div class="container">
             <div class="text-center mx-auto pb-5" style="max-width: 800px;">
-                <h2><i class="fas fa-seedling icon-dark-red"></i> Bachelor of Alternative Medicine System (BAMS)</h2>
-                <p class="text-muted">The Bachelor of Alternative Medicine System (BAMS) at IRME Institute is a 3-year course designed to provide in-depth knowledge of traditional and holistic healing practices. The program combines various natural healing methods, preparing students to become proficient alternative medicine practitioners.</p>
+                <h2><i class="fas fa-seedling icon-dark-red"></i> Bachelor of Alternative Medicine System (BAMS) — 2026</h2>
+                <p class="text-muted">Use this 2026-focused snapshot to validate BAMS fees, eligibility, and admission expectations at IRME before you commit—then apply when you are ready, with counselling support on tap.</p>
             </div>
 
             <!-- Eligibility, Duration, and Fee Structure -->
@@ -42,6 +43,19 @@ include(__DIR__ . '/include/header.php');
                     <h4><i class="fas fa-money-bill-wave icon-english-blue"></i> Fee Structure</h4>
                     <p>Affordable fees with installment options available. Scholarships are offered to deserving candidates from economically disadvantaged backgrounds.</p>
                 </div>
+            </div>
+
+            <div class="section-spacing">
+                <h4><i class="fas fa-star icon-dark-red"></i> Why Choose This Course?</h4>
+                <ul class="text-muted">
+                    <li><i class="fas fa-check icon-english-blue"></i> <strong>Career scope:</strong> Multi-pathy exposure helps you advise on Ayurveda, naturopathy, yoga, and more—valued in integrative settings.</li>
+                    <li><i class="fas fa-check icon-dark-red"></i> <strong>Demand in India:</strong> Patients want trusted practitioners who understand traditional systems alongside modern expectations.</li>
+                    <li><i class="fas fa-check icon-english-blue"></i> <strong>Practical opportunities:</strong> Clinical-style training and case discussions prepare you for real-world consultations.</li>
+                    <li><i class="fas fa-check icon-dark-red"></i> <strong>Certification value:</strong> A structured BAMS credential supports credibility when you practise or collaborate.</li>
+                </ul>
+                <p class="small text-muted mb-1">Talk to our admission expert today for guidance.</p>
+                <p class="small text-muted mb-1">Get complete admission support from IRME—from eligibility to documentation.</p>
+                <p class="small text-muted mb-0">Contact now to check eligibility for the 2026 intake.</p>
             </div>
 
             <!-- Overview of Traditional Pathies Covered -->
@@ -119,16 +133,23 @@ include(__DIR__ . '/include/header.php');
 
             <!-- Career Opportunities -->
             <div class="section-spacing">
-                <h4><i class="fas fa-briefcase icon-english-blue"></i> Career Opportunities</h4>
-                <p>BAMS graduates have a wide range of career options in the healthcare and wellness industry, such as:</p>
+                <h4><i class="fas fa-briefcase icon-english-blue"></i> Career Opportunities After BAMS</h4>
+                <p>Graduates can pursue roles such as:</p>
                 <ul class="text-muted">
-                    <li><i class="fas fa-clinic-medical icon-dark-red"></i> Alternative Medicine Practitioner</li>
-                    <li><i class="fas fa-user-md icon-english-blue"></i> Holistic Health Consultant</li>
-                    <li><i class="fas fa-spa icon-dark-red"></i> Wellness Center Specialist</li>
-                    <li><i class="fas fa-chalkboard-teacher icon-english-blue"></i> Educator in Traditional Medicine</li>
-                    <li><i class="fas fa-leaf icon-dark-red"></i> Herbal Medicine Manufacturer</li>
+                    <li><i class="fas fa-clinic-medical icon-dark-red"></i> Alternative medicine practitioner and consultant</li>
+                    <li><i class="fas fa-hospital icon-english-blue"></i> Clinics, hospitals, and wellness centres (integrative support roles)</li>
+                    <li><i class="fas fa-user-md icon-dark-red"></i> Holistic health consultant for lifestyle and chronic-care support</li>
+                    <li><i class="fas fa-store icon-english-blue"></i> Self-employment: start your own clinic or wellness centre</li>
                 </ul>
             </div>
+
+    <?php
+    require_once __DIR__ . '/include/irme_related_static_courses.php';
+    irme_render_related_static_courses('bams');
+    require_once __DIR__ . '/include/irme_course_faq_block.php';
+    irme_render_course_faq('bams');
+    ?>
+
             <!-- Supreme Court Judgment on Alternative Medicine -->
 <div class="section-spacing">
     <h4><i class="fas fa-balance-scale icon-dark-red"></i> Supreme Court Judgment on Alternative Medicine</h4>
@@ -175,6 +196,7 @@ include(__DIR__ . '/include/header.php');
 
             <!-- Call to Action -->
             <div class="text-center mt-5">
+                <p class="small fw-semibold text-danger mb-2">Limited seats for 2026 admission – Get guidance before deadlines close.</p>
                 <a href="enquiry.php" class="btn btn-english-blue rounded-pill px-5 py-3"><i class="fas fa-arrow-right"></i> Enroll Now</a>
             </div>
         </div>

@@ -110,7 +110,7 @@ if (mysqli_num_rows($chk) == 0) {
         'CMS ED Book – W.H.O.-Approved Medicine Handbook',
         'cms-ed-book',
         'Comprehensive W.H.O.-aligned medicine handbook for CMS ED students, rural medical practitioners, and community health workers.',
-        'https://irme.in/buy/wp-content/uploads/2024/01/CMS_ED_Book.webp',
+        '/shop/assets/images/books/CMSED_Book_title_front.jpeg',
         500.00,
         0
     )";

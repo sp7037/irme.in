@@ -6,6 +6,15 @@ include(__DIR__ . '/include/head.php');
 include(__DIR__ . '/include/header.php');
 ?>
 
+     <nav aria-label="breadcrumb" class="bg-light py-2 border-bottom">
+        <div class="container">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="index.php">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">BPT</li>
+            </ol>
+        </div>
+    </nav>
+
      <!-- Course Hero -->
      <?php
      $courseName = 'Bachelor of Physiotherapy';
@@ -15,15 +24,6 @@ include(__DIR__ . '/include/header.php');
      $courseDescription = 'Comprehensive undergraduate course in physiotherapy with hands-on training in healthcare, rehabilitation, and wellness sectors.';
      include('include/course-hero.php');
      ?>
-
-     <nav aria-label="breadcrumb" class="bg-light py-2">
-        <div class="container">
-            <ol class="breadcrumb mb-0">
-                <li class="breadcrumb-item"><a href="index.php">Home</a></li>
-                <li class="breadcrumb-item active" aria-current="page">BPT</li>
-            </ol>
-        </div>
-    </nav>
     <!-- BPT Course Section -->
     <section class="course-details py-5">
         <div class="container">

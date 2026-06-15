@@ -18,3 +18,27 @@
 .shop-thumbs { margin-top: 8px; }
 .shop-thumb { width: 60px; height: 75px; object-fit: cover; border-radius: 6px; cursor: pointer; border: 2px solid transparent; opacity: 0.7; transition: opacity .2s, border-color .2s; }
 .shop-thumb:hover, .shop-thumb.active { opacity: 1; border-color: #2c5282; }
+
+/* Main hero photo: reliable JPEG + optional local WebP (avoid broken remote WebP that renders blank). */
+.shop-main-photo-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 280px;
+  padding: 12px;
+  background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+}
+.shop-main-photo-wrap picture,
+.shop-main-photo-wrap picture img {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+.shop-main-photo {
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  max-height: 560px;
+  object-fit: contain;
+  object-position: center;
+}

@@ -29,6 +29,7 @@ include('include/header.php');
                     <div class="card-body text-center">
                         <h5 class="card-title">CMS ED Campaign</h5>
                         <p class="card-text">Our latest campaign to promote the CMS ED program, reaching a broader audience through social media.</p>
+                        <p class="card-text small mb-2"><a href="<?= htmlspecialchars($BASE_URL, ENT_QUOTES, 'UTF-8') ?>/cms-ed-book">Best CMS ED Book</a> · <a href="<?= htmlspecialchars($BASE_URL, ENT_QUOTES, 'UTF-8') ?>/cms-ed-book">CMS ED Study Material</a></p>
                         <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#imageModal1">
                             View Larger
                         </button>

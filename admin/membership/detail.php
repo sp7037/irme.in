@@ -20,9 +20,11 @@ require_once dirname(__DIR__, 2) . '/membership/includes/membership_stale_dupes.
 require_once dirname(__DIR__, 2) . '/membership/includes/membership_constants.php';
 require_once dirname(__DIR__, 2) . '/membership/includes/membership_rights.php';
 require_once dirname(__DIR__, 2) . '/membership/includes/send_membership_emails.php';
+require_once dirname(__DIR__, 2) . '/membership/includes/membership_legacy_email.php';
 require_once dirname(__DIR__, 2) . '/membership/includes/membership_admin_delete.php';
 
 $admin_base = $isLocal ? '/irme.in/admin' : '/admin';
+$siteBase = $isLocal ? '/irme.in' : '';
 // Public path prefix for signed resume URLs (admin config does not set $BASE_URL).
 if (!isset($BASE_URL)) {
     $BASE_URL = $isLocal ? '/irme.in' : '';
@@ -172,6 +174,54 @@ if ($postCsrfOk) {
             }
             $error = 'Could not write certificate file (check directory permissions on membership/uploads/certificates/).';
         }
+    } elseif (isset($_POST['send_legacy_certificate_email'])) {
+        $photoErr = null;
+        $lf = $_FILES['legacy_member_photo'] ?? null;
+        if (is_array($lf) && !empty($lf['name'])) {
+            $fe = (int) ($lf['error'] ?? UPLOAD_ERR_NO_FILE);
+            if ($fe === UPLOAD_ERR_OK) {
+                $photoErr = membership_save_member_photo_from_upload($id, $lf);
+            } elseif ($fe !== UPLOAD_ERR_NO_FILE) {
+                $photoErr = 'Photo upload failed (code ' . $fe . ').';
+            }
+        }
+        if ($photoErr !== null) {
+            $error = $photoErr;
+        } elseif (!membership_legacy_admin_send_eligible($mrow)) {
+            $error = 'Legacy certificate email is only for paid, approved legacy (imported) members with a valid email and unsuspended rights.';
+        } else {
+            $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+                || (!empty($_SERVER['HTTP_X_FORWARDED_PROTO']) && strtolower((string) $_SERVER['HTTP_X_FORWARDED_PROTO']) === 'https');
+            $scheme = $https ? 'https' : 'http';
+            $host = preg_replace('/:\d+$/', '', strtolower((string) ($_SERVER['HTTP_HOST'] ?? 'localhost')));
+            $verifyUrl = $scheme . '://' . $host . $siteBase . '/membership/verify.php';
+            $persist = !empty($_POST['legacy_persist_dates']);
+            $vfIn = (string) ($_POST['legacy_valid_from'] ?? '');
+            $vuIn = (string) ($_POST['legacy_valid_until'] ?? '');
+            $rdIn = (string) ($_POST['legacy_renewal_due'] ?? '');
+            $paymentCapture = [
+                'amount' => (string) ($_POST['legacy_pay_amount'] ?? ''),
+                'received_on' => (string) ($_POST['legacy_pay_date'] ?? ''),
+                'method' => (string) ($_POST['legacy_pay_method'] ?? 'cash'),
+                'utr' => (string) ($_POST['legacy_pay_utr'] ?? ''),
+            ];
+            $res = membership_legacy_admin_send_certificate_email(
+                $conn,
+                $mrow,
+                $verifyUrl,
+                $vfIn,
+                $vuIn,
+                $rdIn,
+                $persist,
+                $paymentCapture,
+                (int) ($_SESSION['aid'] ?? 0)
+            );
+            if (!empty($res['ok'])) {
+                header('Location: detail.php?id=' . $id . '&msg=' . rawurlencode('Legacy membership email (details + certificate + ID card) sent to ' . ($mrow['email'] ?? '') . '.'));
+                exit;
+            }
+            $error = (string) ($res['error'] ?? 'Could not send legacy membership email.');
+        }
     }
 }
 
@@ -207,12 +257,41 @@ $currentDateTime = date('l, F j, Y - g:i A');
 $membershipPlan = (string) ($m['membership_plan'] ?? 'annual');
 $isLegacyMember = ($membershipPlan === 'legacy_5_year');
 
+$legacyEmailEligible = false;
+$legacyFormFrom = '';
+$legacyFormUntil = '';
+$legacyFormRenewal = '';
+$legacyResolvedPay = null;
+$legacyHasPaidPaymentRow = false;
+$legacyPayAmountDefault = '';
+$legacyPayDateDefault = date('Y-m-d');
+$legacyHasPhotoForIdCard = false;
+if ($isLegacyMember) {
+    $legacyEmailEligible = membership_legacy_admin_send_eligible($m);
+    $legacyFormFrom = !empty($m['valid_from']) ? date('Y-m-d', strtotime((string) $m['valid_from'])) : '';
+    $legacyFormUntil = !empty($m['valid_until']) ? date('Y-m-d', strtotime((string) $m['valid_until'])) : '';
+    $legacyFormRenewal = !empty($m['renewal_due_date']) ? date('Y-m-d', strtotime((string) $m['renewal_due_date'])) : '';
+    $legacyResolvedPay = membership_legacy_resolve_paid_payment($conn, $m);
+    $legacyHasPaidPaymentRow = $legacyResolvedPay !== null;
+    if (!empty($m['amount_payable']) && (float) $m['amount_payable'] > 0) {
+        $legacyPayAmountDefault = number_format((float) $m['amount_payable'], 2, '.', '');
+    }
+    if ($conn && function_exists('membership_member_photo_data_uri')) {
+        $legacyHasPhotoForIdCard = membership_member_photo_data_uri($conn, $m) !== null;
+    }
+}
+
 $paidPayment = null;
 foreach ($payments as $p) {
     if (($p['payment_status'] ?? '') === 'paid') {
         $paidPayment = $p;
         break;
     }
+}
+$paidPaymentOfflineMeta = null;
+if ($paidPayment && strncmp((string) ($paidPayment['razorpay_order_id'] ?? ''), 'OFFLINE-', 8) === 0) {
+    $decoded = json_decode((string) ($paidPayment['raw_response_json'] ?? ''), true);
+    $paidPaymentOfflineMeta = is_array($decoded) ? $decoded : [];
 }
 
 $resumeUrl = '';
@@ -349,7 +428,7 @@ $lastBulletinN = mysqli_fetch_assoc(mysqli_query($conn, "SELECT MAX(sent_at) AS 
             <?php endif; ?>
             <?php if ($isLegacyMember): ?>
             <div class="alert alert-secondary py-2 small mb-3">
-                <strong>Legacy import record:</strong> Imported from historical students data. Certificate is intentionally deferred and issued only on renewal.
+                <strong>Legacy import record:</strong> Imported from historical students data. By default, certificate issue may be deferred until renewal — use <strong>Legacy email (certificate + ID)</strong> below when you need to email the member the same PDF bundle as annual members.
             </div>
             <?php endif; ?>
 
@@ -546,6 +625,23 @@ $lastBulletinN = mysqli_fetch_assoc(mysqli_query($conn, "SELECT MAX(sent_at) AS 
                         </div>
                     </div>
 
+                    <?php if ($isLegacyMember): ?>
+                    <div class="card mb-3 border-dark" id="legacy-email">
+                        <div class="card-header bg-light"><strong>Legacy email</strong> — certificate + ID card</div>
+                        <div class="card-body small">
+                            <p class="mb-2">Sends a <strong>separate</strong> message from the annual “resend confirmation” on the list screen. Uses legacy-specific wording, attaches membership certificate and I.D. card (same pipeline as paid activation), and logs with template <code><?= htmlspecialchars(membership_legacy_admin_email_template_key()) ?></code>.</p>
+                            <?php if ($legacyEmailEligible): ?>
+                                <button type="button" class="btn btn-sm btn-dark" data-toggle="modal" data-target="#legacyEmailModal">
+                                    Send legacy membership email…
+                                </button>
+                                <p class="text-muted mb-0 mt-2">If dates are missing or wrong on file, enter them in the dialog. If there is no <code>membership_payments</code> row yet, the dialog asks for offline payment amount, date, and mode (same idea as Add offline member). Optionally save validity dates to the record before sending.</p>
+                            <?php else: ?>
+                                <p class="text-muted mb-0">Not available: requires paid legacy member, approved application, valid email, and rights not suspended.</p>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                    <?php endif; ?>
+
                     <div class="card mb-3">
                         <div class="card-header">Renewal history</div>
                         <div class="card-body p-0">
@@ -622,8 +718,20 @@ $lastBulletinN = mysqli_fetch_assoc(mysqli_query($conn, "SELECT MAX(sent_at) AS 
                             <?php if ($paidPayment): ?>
                                 <p class="mb-1"><strong>Status:</strong> <?= htmlspecialchars($m['payment_status']) ?> / <?= htmlspecialchars($m['membership_status']) ?></p>
                                 <p class="mb-1"><strong>Amount paid:</strong> ₹<?= number_format((float) $paidPayment['amount'], 2) ?></p>
-                                <p class="mb-1"><strong>Razorpay payment id:</strong> <code><?= htmlspecialchars($paidPayment['razorpay_payment_id'] ?? '') ?></code></p>
-                                <p class="mb-1"><strong>Razorpay order id:</strong> <code><?= htmlspecialchars($paidPayment['razorpay_order_id'] ?? '') ?></code></p>
+                                <?php if ($paidPaymentOfflineMeta !== null): ?>
+                                    <p class="mb-1"><strong>Payment channel:</strong> Offline (admin recorded)</p>
+                                    <?php if (!empty($paidPaymentOfflineMeta['method'])): ?>
+                                        <p class="mb-1"><strong>Method:</strong> <?= htmlspecialchars($paidPaymentOfflineMeta['method'] === 'cash' ? 'Cash' : 'Online (UPI / bank)') ?></p>
+                                    <?php endif; ?>
+                                    <?php if (!empty($paidPaymentOfflineMeta['received_on'])): ?>
+                                        <p class="mb-1"><strong>Payment received on:</strong> <?= htmlspecialchars((string) $paidPaymentOfflineMeta['received_on']) ?></p>
+                                    <?php endif; ?>
+                                    <p class="mb-1"><strong>UTR / reference:</strong> <code><?= htmlspecialchars(trim((string) ($paidPayment['razorpay_payment_id'] ?? '')) !== '' ? (string) $paidPayment['razorpay_payment_id'] : '—') ?></code></p>
+                                    <p class="mb-1"><strong>Internal reference:</strong> <code><?= htmlspecialchars($paidPayment['razorpay_order_id'] ?? '') ?></code></p>
+                                <?php else: ?>
+                                    <p class="mb-1"><strong>Razorpay payment id:</strong> <code><?= htmlspecialchars($paidPayment['razorpay_payment_id'] ?? '') ?></code></p>
+                                    <p class="mb-1"><strong>Razorpay order id:</strong> <code><?= htmlspecialchars($paidPayment['razorpay_order_id'] ?? '') ?></code></p>
+                                <?php endif; ?>
                                 <p class="mb-0"><strong>Paid at:</strong> <?= $paidPayment['paid_at'] ? htmlspecialchars($paidPayment['paid_at']) : '—' ?></p>
                             <?php else: ?>
                                 <p class="text-muted mb-0">No successful membership payment captured yet.</p>
@@ -653,12 +761,15 @@ $lastBulletinN = mysqli_fetch_assoc(mysqli_query($conn, "SELECT MAX(sent_at) AS 
                                 <p class="p-3 small text-muted mb-0">No payment rows.</p>
                             <?php else: ?>
                                 <table class="table table-sm mb-0 small">
-                                    <thead><tr><th>ID</th><th>Status</th><th>Amount</th><th>RZ order</th><th>RZ payment</th><th>Paid at</th></tr></thead>
+                                    <thead><tr><th>ID</th><th>Status</th><th>Amount</th><th>Gateway order / ref</th><th>Payment id / UTR</th><th>Paid at</th></tr></thead>
                                     <tbody>
                                     <?php foreach ($payments as $p): ?>
+                                        <?php
+                                        $pOff = strncmp((string) ($p['razorpay_order_id'] ?? ''), 'OFFLINE-', 8) === 0;
+                                        ?>
                                         <tr>
                                             <td><?= (int) $p['id'] ?></td>
-                                            <td><?= htmlspecialchars($p['payment_status']) ?></td>
+                                            <td><?= htmlspecialchars($p['payment_status']) ?><?= $pOff ? ' <span class="badge badge-secondary">offline</span>' : '' ?></td>
                                             <td>₹<?= number_format((float) $p['amount'], 2) ?></td>
                                             <td><small><?= htmlspecialchars($p['razorpay_order_id'] ?? '') ?></small></td>
                                             <td><small><?= htmlspecialchars($p['razorpay_payment_id'] ?? '—') ?></small></td>
@@ -726,8 +837,118 @@ $lastBulletinN = mysqli_fetch_assoc(mysqli_query($conn, "SELECT MAX(sent_at) AS 
         </div>
     </main>
 </div>
+
+<?php if ($isLegacyMember && $legacyEmailEligible): ?>
+<div class="modal fade" id="legacyEmailModal" tabindex="-1" role="dialog" aria-labelledby="legacyEmailModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <form method="post" action="detail.php?id=<?= (int) $id ?>#legacy-email" enctype="multipart/form-data">
+                <?= $csrfHtml ?>
+                <div class="modal-header">
+                    <h5 class="modal-title" id="legacyEmailModalLabel">Send legacy membership email</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                </div>
+                <div class="modal-body small">
+                    <p class="mb-3">The member receives membership details (legacy wording) with <strong>certificate</strong> and <strong>I.D. card</strong> attachments (same HTML/PDF pipeline as annual members). Enter validity dates in <code>YYYY-MM-DD</code> if they are missing or incorrect on file.</p>
+
+                    <div class="form-group mb-3">
+                        <label class="mb-1 font-weight-bold">Member photo (I.D. card)</label>
+                        <?php if ($legacyHasPhotoForIdCard): ?>
+                            <div class="alert alert-success small py-2 mb-2">A photo is already on file (member upload or matched student photo). Upload below to replace it before sending.</div>
+                        <?php else: ?>
+                            <div class="alert alert-warning small py-2 mb-2">No photo on file — upload a clear face photo (JPEG, PNG, or WebP, max 2 MB) so the I.D. card PDF includes the picture.</div>
+                        <?php endif; ?>
+                        <input type="file" class="form-control-file form-control-sm" name="legacy_member_photo" id="legacy_member_photo" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp">
+                        <span class="form-text text-muted">Saved as <code>membership/uploads/photos/membership_<?= (int) $id ?>.*</code> (same as online members).</span>
+                    </div>
+
+                    <div class="form-group mb-2">
+                        <label for="legacy_valid_from" class="mb-0 font-weight-bold">Valid from</label>
+                        <input type="date" class="form-control form-control-sm" name="legacy_valid_from" id="legacy_valid_from" value="<?= htmlspecialchars($legacyFormFrom) ?>" required>
+                    </div>
+                    <div class="form-group mb-2">
+                        <label for="legacy_valid_until" class="mb-0 font-weight-bold">Valid until</label>
+                        <input type="date" class="form-control form-control-sm" name="legacy_valid_until" id="legacy_valid_until" value="<?= htmlspecialchars($legacyFormUntil) ?>" required>
+                    </div>
+                    <div class="form-group mb-2">
+                        <label for="legacy_renewal_due" class="mb-0 font-weight-bold">Renewal due <span class="text-muted font-weight-normal">(optional)</span></label>
+                        <input type="date" class="form-control form-control-sm" name="legacy_renewal_due" id="legacy_renewal_due" value="<?= htmlspecialchars($legacyFormRenewal) ?>">
+                        <span class="form-text text-muted">Leave blank to use the same date as “Valid until”.</span>
+                    </div>
+
+                    <hr class="my-3">
+                    <p class="font-weight-bold mb-2">Payment (for email receipt line)</p>
+                    <?php if ($legacyHasPaidPaymentRow && $legacyResolvedPay): ?>
+                        <div class="alert alert-light border py-2 mb-2">
+                            Using existing paid row <strong>#<?= (int) $legacyResolvedPay['id'] ?></strong>:
+                            ₹<?= htmlspecialchars(number_format((float) ($legacyResolvedPay['amount'] ?? 0), 2)) ?>
+                            · paid <?= !empty($legacyResolvedPay['paid_at']) ? htmlspecialchars(substr((string) $legacyResolvedPay['paid_at'], 0, 10)) : '—' ?>
+                        </div>
+                    <?php else: ?>
+                        <p class="text-muted mb-2">No <code>membership_payments</code> row was found. Enter the offline payment you received — a paid row is created (same as “Add offline member”), then the email is sent.</p>
+                        <div class="form-group mb-2">
+                            <label for="legacy_pay_amount" class="mb-0 font-weight-bold">Amount received (₹)</label>
+                            <input type="text" class="form-control form-control-sm" name="legacy_pay_amount" id="legacy_pay_amount" value="<?= htmlspecialchars($legacyPayAmountDefault) ?>" placeholder="e.g. 500.00" inputmode="decimal" autocomplete="off" required>
+                        </div>
+                        <div class="form-group mb-2">
+                            <label for="legacy_pay_date" class="mb-0 font-weight-bold">Payment received on</label>
+                            <input type="date" class="form-control form-control-sm" name="legacy_pay_date" id="legacy_pay_date" value="<?= htmlspecialchars($legacyPayDateDefault) ?>" required>
+                        </div>
+                        <div class="form-group mb-2">
+                            <label for="legacy_pay_method" class="mb-0 font-weight-bold">Mode</label>
+                            <select class="form-control form-control-sm" name="legacy_pay_method" id="legacy_pay_method" required>
+                                <option value="cash">Cash</option>
+                                <option value="online">Online (UPI / bank / etc.)</option>
+                            </select>
+                        </div>
+                        <div class="form-group mb-0" id="legacy_pay_utr_wrap">
+                            <label for="legacy_pay_utr" class="mb-0 font-weight-bold">UTR / reference <span class="text-muted font-weight-normal" id="legacy_pay_utr_hint">(required for online)</span></label>
+                            <input type="text" class="form-control form-control-sm" name="legacy_pay_utr" id="legacy_pay_utr" value="" placeholder="Bank / UPI reference" autocomplete="off">
+                            <span class="form-text text-muted">Leave empty for cash.</span>
+                        </div>
+                    <?php endif; ?>
+
+                    <div class="form-check mt-3 mb-0">
+                        <input type="checkbox" class="form-check-input" name="legacy_persist_dates" id="legacy_persist_dates" value="1" checked>
+                        <label class="form-check-label" for="legacy_persist_dates">Save these dates to the membership record before sending</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Cancel</button>
+                    <button type="submit" name="send_legacy_certificate_email" value="1" class="btn btn-dark btn-sm">Send email</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<?php endif; ?>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/4.6.2/js/bootstrap.bundle.min.js"></script>
 <script src="<?= $admin_base ?>/assets/admin.js"></script>
+<?php if ($isLegacyMember && $legacyEmailEligible && (($_GET['legacy_modal'] ?? '') === '1')): ?>
+<script>
+$(function () { $('#legacyEmailModal').modal('show'); });
+</script>
+<?php endif; ?>
+<?php if ($isLegacyMember && $legacyEmailEligible && !$legacyHasPaidPaymentRow): ?>
+<script>
+$(function () {
+    function syncLegacyUtr() {
+        var m = $('#legacy_pay_method').val();
+        var $u = $('#legacy_pay_utr');
+        if (m === 'online') {
+            $u.prop('required', true);
+            $('#legacy_pay_utr_hint').text('(required)');
+        } else {
+            $u.prop('required', false).val('');
+            $('#legacy_pay_utr_hint').text('(cash — leave empty)');
+        }
+    }
+    $('#legacy_pay_method').on('change', syncLegacyUtr);
+    syncLegacyUtr();
+});
+</script>
+<?php endif; ?>
 </body>
 </html>

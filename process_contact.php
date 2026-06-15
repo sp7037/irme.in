@@ -137,6 +137,37 @@ if (isset($conn) && $conn && !mysqli_connect_errno()) {
     }
 }
 
+/* ---- Phase 3A/3B: guarded central lead capture (additive, non-blocking). ----
+   Runs ONLY when CENTRAL_LEAD_CAPTURE_ENABLED is true. Never blocks the email
+   flow below; any failure is swallowed and logged as a safe code only. ---- */
+if (is_file(__DIR__ . '/include/central_lead_capture.php')) {
+    require_once __DIR__ . '/include/central_lead_capture.php';
+    if (function_exists('central_lead_capture') && central_lead_capture_enabled()) {
+        try {
+            $clc_conn = (isset($conn) && $conn instanceof mysqli) ? $conn : null;
+            if ($clc_conn === null && is_file(__DIR__ . '/include/config.php')) {
+                require_once __DIR__ . '/include/config.php';
+                $clc_conn = (isset($conn) && $conn instanceof mysqli) ? $conn : null;
+            }
+            if ($clc_conn instanceof mysqli) {
+                central_lead_capture($clc_conn, [
+                    '_handler' => 'process_contact',
+                    'source' => 'contact',
+                    'name' => $name,
+                    'mobile' => $phone,
+                    'email' => $email,
+                    'inquiry_message' => ($subject !== '' ? '[' . $subject . '] ' : '') . $message,
+                    'page_url' => (string) ($_POST['redirect_to'] ?? ($_SERVER['HTTP_REFERER'] ?? '')),
+                    'referrer_url' => (string) ($_SERVER['HTTP_REFERER'] ?? ''),
+                ]);
+            }
+        } catch (\Throwable $clc_e) {
+            @error_log('central_lead_capture hook failed safely: process_contact');
+        }
+    }
+}
+/* ---- end guarded capture ---- */
+
 // -------------------------
 // PHPMailer load (YOUR PATH)
 // -------------------------

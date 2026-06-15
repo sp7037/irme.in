@@ -16,6 +16,7 @@ $admin_type = $_SESSION['type'] ?? '1';
 if (file_exists("include/config.php")) {
     include("include/config.php");
 }
+require_once __DIR__ . '/../include/lead_counsellor_crm.php';
 
 // Safe stats defaults
 $stats = [
@@ -24,7 +25,10 @@ $stats = [
     'centers' => 0,
     'certificates' => 0,
     'marksheets' => 0,
-    'exams' => 0
+    'exams' => 0,
+    'lead_pending_first_contact' => 0,
+    'lead_pending_followup_today' => 0,
+    'lead_new_received' => 0
 ];
 
 if (isset($conn) && $conn) {
@@ -76,6 +80,21 @@ if (isset($conn) && $conn) {
                 $row = mysqli_fetch_assoc($count);
                 $stats[$stat_key] = $row['total'] ?? 0;
             }
+        }
+    }
+
+    if (lead_crm_module_ready($conn)) {
+        $leadSql = "SELECT
+            SUM(" . lead_crm_pending_first_contact_condition('sl') . ") AS lead_pending_first_contact,
+            SUM(" . lead_crm_pending_followup_today_condition('sl') . ") AS lead_pending_followup_today,
+            SUM(sl.assigned_counsellor_id IS NULL AND sl.status = 'new') AS lead_new_received
+            FROM seo_leads sl";
+        $result = mysqli_query($conn, $leadSql);
+        if ($result) {
+            $row = mysqli_fetch_assoc($result);
+            $stats['lead_pending_first_contact'] = (int) ($row['lead_pending_first_contact'] ?? 0);
+            $stats['lead_pending_followup_today'] = (int) ($row['lead_pending_followup_today'] ?? 0);
+            $stats['lead_new_received'] = (int) ($row['lead_new_received'] ?? 0);
         }
     }
 }
@@ -142,6 +161,39 @@ $currentDateTime = date('l, F j, Y - g:i A');
                 <div class="welcome-banner fade-in">
                     <h2>Admin Dashboard 🎓</h2>
                     <p>Manage your educational institution efficiently with comprehensive tools and insights.</p>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-lg-4 col-md-6">
+                        <div class="dashboard-card fade-in" style="border-left:5px solid #dc2626;">
+                            <div class="card-icon" style="background:#dc2626;color:#fff"><i class="fas fa-phone-alt"></i></div>
+                            <div class="card-number" style="color:#dc2626"><?= (int)$stats['lead_pending_first_contact'] ?></div>
+                            <div class="card-title">First Contact Pending</div>
+                            <a href="seo_leads.php?f_task=first_contact" class="card-link">
+                                <i class="fas fa-arrow-right"></i> View Inquiries
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-6">
+                        <div class="dashboard-card fade-in" style="border-left:5px solid #dc2626;">
+                            <div class="card-icon" style="background:#dc2626;color:#fff"><i class="fas fa-bell"></i></div>
+                            <div class="card-number" style="color:#dc2626"><?= (int)$stats['lead_pending_followup_today'] ?></div>
+                            <div class="card-title">Follow-ups Waiting Today</div>
+                            <a href="seo_leads.php?f_task=followup_today" class="card-link">
+                                <i class="fas fa-arrow-right"></i> View Follow-ups
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-6">
+                        <div class="dashboard-card fade-in">
+                            <div class="card-icon" style="background:#0f766e;color:#fff"><i class="fas fa-address-book"></i></div>
+                            <div class="card-number"><?= (int)$stats['lead_new_received'] ?></div>
+                            <div class="card-title">New Received Inquiries</div>
+                            <a href="seo_leads.php" class="card-link">
+                                <i class="fas fa-arrow-right"></i> Open Lead Management
+                            </a>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="row">

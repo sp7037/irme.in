@@ -15,10 +15,10 @@ require_once __DIR__ . '/irme_icons.php';
         #telemedicine-section {
             position: relative;
             min-height: 600px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #dc3545 100%);
+            background: linear-gradient(135deg, #0b1f3a 0%, #0f766e 55%, #6b0f1a 100%);
             overflow: hidden;
             margin: 0;
-            border-radius: 20px;
+            border-radius: 8px;
             box-shadow: 0 20px 40px rgba(0,0,0,0.1);
         }
 
@@ -82,7 +82,7 @@ require_once __DIR__ . '/irme_icons.php';
         .content-wrapper {
             background: rgba(255,255,255,0.95);
             backdrop-filter: blur(20px);
-            border-radius: 20px;
+            border-radius: 8px;
             padding: 3rem;
             box-shadow: 0 25px 50px rgba(0,0,0,0.15);
             border: 1px solid rgba(255,255,255,0.3);
@@ -98,7 +98,7 @@ require_once __DIR__ . '/irme_icons.php';
         .telemedicine-title {
             font-size: clamp(2rem, 4vw, 3rem);
             font-weight: 800;
-            background: linear-gradient(135deg, #dc3545, #764ba2);
+            background: linear-gradient(135deg, #6b0f1a, #0b1f3a);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
@@ -125,7 +125,7 @@ require_once __DIR__ . '/irme_icons.php';
         .feature-card {
             background: rgba(255,255,255,0.8);
             border: 2px solid transparent;
-            border-radius: 15px;
+            border-radius: 8px;
             padding: 2rem 1.5rem;
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             position: relative;
@@ -140,7 +140,7 @@ require_once __DIR__ . '/irme_icons.php';
             left: 0;
             right: 0;
             height: 4px;
-            background: linear-gradient(90deg, #dc3545, #764ba2);
+            background: linear-gradient(90deg, #6b0f1a, #b8860b);
             transform: scaleX(0);
             transition: transform 0.3s ease;
         }
@@ -151,7 +151,7 @@ require_once __DIR__ . '/irme_icons.php';
 
         .feature-card:hover {
             transform: translateY(-5px);
-            box-shadow: 0 20px 40px rgba(220,53,69,0.15);
+            box-shadow: 0 20px 40px rgba(11,31,58,0.14);
             border-color: rgba(220,53,69,0.2);
         }
 
@@ -230,7 +230,7 @@ require_once __DIR__ . '/irme_icons.php';
         .stat-number {
             font-size: 2.5rem;
             font-weight: 900;
-            background: linear-gradient(135deg, #dc3545, #764ba2);
+            background: linear-gradient(135deg, #6b0f1a, #0b1f3a);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
@@ -258,7 +258,7 @@ require_once __DIR__ . '/irme_icons.php';
             color: #fff;
             border: none;
             padding: 1rem 2rem;
-            border-radius: 50px;
+            border-radius: 7px;
             font-weight: 600;
             font-size: 0.95rem;
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -302,6 +302,100 @@ require_once __DIR__ . '/irme_icons.php';
         .btn-outline:hover {
             background: #dc3545;
             color: #fff;
+        }
+
+        .telemedicine-portal-cta {
+            margin: 1.25rem auto 0;
+            max-width: 1400px;
+            display: grid;
+            grid-template-columns: minmax(160px, 260px) 1fr;
+            gap: 1.5rem;
+            align-items: center;
+            padding: 1.2rem;
+            border-radius: 8px;
+            border: 1px solid rgba(11,31,58,0.12);
+            background: #fff;
+            box-shadow: 0 10px 24px rgba(11,31,58,0.08);
+        }
+
+        .telemedicine-portal-cta__media {
+            margin: 0;
+            min-height: 132px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            background: #f5f7fb;
+            border: 1px solid rgba(11,31,58,0.08);
+        }
+
+        .telemedicine-portal-cta__media img {
+            display: block;
+            width: min(100%, 220px);
+            height: auto;
+            object-fit: contain;
+        }
+
+        .telemedicine-portal-cta__eyebrow {
+            display: inline-flex;
+            margin-bottom: 0.45rem;
+            color: #6b0f1a;
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .telemedicine-portal-cta__title {
+            margin: 0 0 0.45rem;
+            color: #0b1f3a;
+            font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+            line-height: 1.25;
+            font-weight: 900;
+        }
+
+        .telemedicine-portal-cta__copy {
+            margin: 0;
+            color: #475569;
+            line-height: 1.6;
+            max-width: 70ch;
+        }
+
+        .telemedicine-portal-cta__actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.65rem;
+            margin-top: 1rem;
+        }
+
+        .telemedicine-portal-cta__btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 42px;
+            padding: 0.55rem 0.95rem;
+            border-radius: 7px;
+            background: #0b1f3a;
+            color: #fff;
+            text-decoration: none;
+            font-weight: 800;
+        }
+
+        .telemedicine-portal-cta__btn:hover {
+            background: #6b0f1a;
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .telemedicine-portal-cta__btn--secondary {
+            background: #fff;
+            color: #0b1f3a;
+            border: 1px solid rgba(11,31,58,0.18);
+        }
+
+        .telemedicine-portal-cta__btn--secondary:hover {
+            background: #f5f7fb;
+            color: #6b0f1a;
         }
 
         /* Decorative Elements - Optimized */
@@ -377,7 +471,7 @@ require_once __DIR__ . '/irme_icons.php';
                 min-height: auto;
                 padding: 1rem 0;
                 margin: 1rem 0;
-                border-radius: 15px;
+                border-radius: 8px;
             }
             
             .content-wrapper {
@@ -401,6 +495,15 @@ require_once __DIR__ . '/irme_icons.php';
             .btn-telemedicine, .btn-outline {
                 width: 100%;
                 justify-content: center;
+            }
+
+            .telemedicine-portal-cta {
+                grid-template-columns: 1fr;
+                margin-top: 1rem;
+            }
+
+            .telemedicine-portal-cta__actions {
+                flex-direction: column;
             }
         }
 
@@ -484,7 +587,7 @@ require_once __DIR__ . '/irme_icons.php';
                             Telemedicine Program
                         </h1>
                         <p class="telemedicine-subtitle">
-                            Our <strong>Telemedicine Program</strong> brings healthcare to rural areas using advanced technology, providing virtual consultations, health monitoring, and real-time support to underserved communities.
+                            Our <strong>Telemedicine Program</strong> introduces learners and centers to digital health workflows, remote-care coordination, and responsible use of telemedicine tools in community settings.
                         </p>
                     </div>
                     
@@ -497,10 +600,10 @@ require_once __DIR__ . '/irme_icons.php';
                                 Program Highlights
                             </h3>
                             <ul class="feature-list">
-                                <li>Remote Consultations</li>
-                                <li>Health Monitoring</li>
-                                <li>Emergency Support</li>
-                                <li>Digital Records</li>
+                                <li>Remote-care concepts</li>
+                                <li>Community follow-up basics</li>
+                                <li>Referral coordination</li>
+                                <li>Digital record awareness</li>
                             </ul>
                         </div>
                         
@@ -511,10 +614,10 @@ require_once __DIR__ . '/irme_icons.php';
                                 Provider Benefits
                             </h3>
                             <ul class="feature-list">
-                                <li>Expanded Reach</li>
-                                <li>Streamlined Care</li>
-                                <li>Certified Training</li>
-                                <li>Cost Effective</li>
+                                <li>Center orientation</li>
+                                <li>Workflow guidance</li>
+                                <li>Structured training</li>
+                                <li>Rural access focus</li>
                             </ul>
                         </div>
                         
@@ -525,10 +628,10 @@ require_once __DIR__ . '/irme_icons.php';
                                 Technology
                             </h3>
                             <ul class="feature-list">
-                                <li>HD Video Calls</li>
-                                <li>Mobile Apps</li>
-                                <li>AI Diagnostics</li>
-                                <li>Cloud Storage</li>
+                                <li>Digital learning tools</li>
+                                <li>Mobile-friendly access</li>
+                                <li>Portal orientation</li>
+                                <li>Data privacy awareness</li>
                             </ul>
                         </div>
                         
@@ -541,7 +644,7 @@ require_once __DIR__ . '/irme_icons.php';
                             <ul class="feature-list">
                                 <li>Course Materials</li>
                                 <li>Practice Sessions</li>
-                                <li>24/7 Support</li>
+                                <li>Learner Support</li>
                                 <li>Certification</li>
                             </ul>
                         </div>
@@ -552,35 +655,54 @@ require_once __DIR__ . '/irme_icons.php';
                         <!-- Statistics -->
                         <div class="stats-row">
                             <div class="stat-item">
-                                <span class="stat-number">1000+</span>
-                                <div class="stat-label">Patients</div>
+                                <span class="stat-number">Access</span>
+                                <div class="stat-label">Digital</div>
                             </div>
                             <div class="stat-item">
-                                <span class="stat-number">50+</span>
-                                <div class="stat-label">Centers</div>
+                                <span class="stat-number">Centers</span>
+                                <div class="stat-label">Guidance</div>
                             </div>
                             <div class="stat-item">
-                                <span class="stat-number">24/7</span>
+                                <span class="stat-number">Learners</span>
                                 <div class="stat-label">Support</div>
                             </div>
                             <div class="stat-item">
-                                <span class="stat-number">95%</span>
-                                <div class="stat-label">Success</div>
+                                <span class="stat-number">Practice</span>
+                                <div class="stat-label">Sessions</div>
                             </div>
                         </div>
                         
                         <!-- Call-to-Action Buttons -->
                         <div class="cta-buttons">
-                            <a href="#" class="btn-telemedicine">
+                            <a href="<?= $BASE_URL ?>/telemedicine.php" class="btn-telemedicine">
                                 <?= irme_tm_arrow_right() ?>
                                 Learn More
                             </a>
-                            <a href="#" class="btn-telemedicine btn-outline">
+                            <a href="<?= $BASE_URL ?>/courses.php" class="btn-telemedicine btn-outline">
                                 <?= irme_tm_list() ?>
                                 All Courses
                             </a>
                         </div>
                     </div>
+                </div>
+            </div>
+        </section>
+        <section class="telemedicine-portal-cta" aria-labelledby="telemedicine-portal-heading">
+            <figure class="telemedicine-portal-cta__media">
+                <img src="<?= $BASE_URL ?>/images/logos/IRME_Telemedicine_Logo.webp"
+                     width="320"
+                     height="180"
+                     loading="lazy"
+                     decoding="async"
+                     alt="IRME Telemedicine logo">
+            </figure>
+            <div class="telemedicine-portal-cta__body">
+                <span class="telemedicine-portal-cta__eyebrow">Dedicated portal</span>
+                <h2 id="telemedicine-portal-heading" class="telemedicine-portal-cta__title">Access the IRME Telemedicine Portal</h2>
+                <p class="telemedicine-portal-cta__copy">Telemedicine learners, centers and authorized users can visit the dedicated IRME telemedicine portal for portal-specific workflows. Use the training page for course details and the portal link for telemedicine access.</p>
+                <div class="telemedicine-portal-cta__actions">
+                    <a class="telemedicine-portal-cta__btn" href="https://telemedicine.irme.in/" target="_blank" rel="noopener noreferrer">Open portal</a>
+                    <a class="telemedicine-portal-cta__btn telemedicine-portal-cta__btn--secondary" href="<?= $BASE_URL ?>/telemedicine.php">Explore telemedicine training</a>
                 </div>
             </div>
         </section>

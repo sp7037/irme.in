@@ -85,6 +85,7 @@ if ($conn) {
             <h5 class="mb-0">Membership summary</h5>
             <div>
                 <a href="list.php" class="btn btn-sm btn-primary">Member list</a>
+                <a href="add_offline_member.php" class="btn btn-sm btn-success">Add member (offline)</a>
                 <a href="broadcasts.php" class="btn btn-sm btn-outline-secondary">Broadcasts</a>
                 <a href="cleanup-stale.php" class="btn btn-sm btn-outline-secondary">Stale cleanup</a>
             </div>

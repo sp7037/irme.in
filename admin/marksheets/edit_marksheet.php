@@ -20,6 +20,25 @@ if (!isset($_SESSION['aid']) || empty($_SESSION['aid']) || !isset($_SESSION['typ
     exit();
 }
 
+/**
+ * Subjects JSON may omit "order" (legacy rows). The edit form maps rows to slots 1..10 by order.
+ */
+function marksheet_subjects_for_edit_form($subjects) {
+    if (!is_array($subjects)) {
+        return [];
+    }
+    $out = [];
+    $slot = 1;
+    foreach ($subjects as $sub) {
+        if (!is_array($sub)) {
+            continue;
+        }
+        $sub['order'] = $slot++;
+        $out[] = $sub;
+    }
+    return $out;
+}
+
 // Get marksheet ID
 $marksheet_id = (int)($_GET['id'] ?? 0);
 if (!$marksheet_id) {
@@ -50,9 +69,7 @@ if (!$existing_marksheet) {
 
 // Decode existing subjects data
 $existing_subjects = json_decode($existing_marksheet['subjects_data'], true);
-if (!$existing_subjects) {
-    $existing_subjects = [];
-}
+$existing_subjects = marksheet_subjects_for_edit_form($existing_subjects);
 
 // Handle form submissions
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -172,6 +189,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $existing_marksheet = $stmt->get_result()->fetch_assoc();
                 $stmt->close();
                 $existing_subjects = json_decode($existing_marksheet['subjects_data'], true);
+                $existing_subjects = marksheet_subjects_for_edit_form($existing_subjects);
 
             } catch (Exception $e) {
                 $conn->rollback();
@@ -742,7 +760,7 @@ $students = $conn->query("SELECT id, name, username FROM students WHERE status =
                                 // Find existing subject data for this position
                                 $existing_subject = null;
                                 foreach ($existing_subjects as $subject) {
-                                    if ($subject['order'] == $i) {
+                                    if ((int)($subject['order'] ?? 0) === $i) {
                                         $existing_subject = $subject;
                                         break;
                                     }

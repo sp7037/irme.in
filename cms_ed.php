@@ -1,35 +1,58 @@
  <?php
-$pageTitle = "CMS ED Course | IRME Institute";
-$pageDescription = "Explore IRME Institute's CMS ED Course, designed to equip healthcare professionals with essential medical skills for rural healthcare, following WHO guidelines.";
-$pageKeywords = "CMS ED Course, rural healthcare, WHO guidelines, medical training, healthcare education, IRME Institute, healthcare course eligibility";
+require_once __DIR__ . '/shop/config.php';
+require_once __DIR__ . '/shop/includes/product_image.php';
+
+$cmsEdCoverFallback = $SHOP_BASE . '/assets/images/books/CMSED_Book_title_front.jpeg';
+$cmsEdCoverSrc = $cmsEdCoverFallback;
+if (!empty($conn)) {
+    $slugEsc = mysqli_real_escape_string($conn, 'cms-ed-book');
+    $coverRow = mysqli_fetch_assoc(mysqli_query($conn, "SELECT image_url FROM shop_products WHERE slug='$slugEsc' AND is_active=1 LIMIT 1"));
+    if ($coverRow && trim((string) ($coverRow['image_url'] ?? '')) !== '') {
+        $cmsEdCoverSrc = shop_normalize_product_image_url($coverRow['image_url'], $cmsEdCoverFallback, $SHOP_BASE);
+    }
+}
+$cmsEdCoverWebpFs = __DIR__ . '/shop/assets/images/books/cms-ed-book-cover.webp';
+$cmsEdCoverWebpUrl = $SHOP_BASE . '/assets/images/books/cms-ed-book-cover.webp';
+$cmsEdHasCoverWebp = is_file($cmsEdCoverWebpFs);
+// Absolute URLs so browsers always request https://irme.in/shop/assets/... (avoids stale relative/cache confusion).
+$cmsEdCoverSrcAbs = shop_absolute_public_url($cmsEdCoverSrc);
+$cmsEdCoverFallbackAbs = shop_absolute_public_url($cmsEdCoverFallback);
+$cmsEdCoverWebpUrlAbs = $cmsEdHasCoverWebp ? shop_absolute_public_url($cmsEdCoverWebpUrl) : '';
+
+$pageTitle = "CMS ED (Primary Health Care) Admission 2026 – Fees, Eligibility, Duration & Career Scope | IRME";
+$pageDescription = "CMS ED admission 2026: fees, eligibility, duration, and WHO-aligned primary healthcare training at IRME. Compare options and apply now—get guidance from our admissions team.";
+$pageKeywords = "CMS ED admission 2026, CMS ED fees, CMS ED eligibility, primary health care course, IRME Institute, rural healthcare, WHO guidelines";
 include(__DIR__ . '/include/head.php');
 include(__DIR__ . '/include/header.php');
 ?>
-    <!-- Course Hero -->
-     <?php
-     $courseName = 'Primary Health Care Course (CMS ED)';
-     $courseAbbr = 'CMS ED';
-     $courseIcon = '🏥';
-     $courseDuration = '3 Semesters';
-     $courseDescription = 'Equip healthcare professionals with essential medical skills for rural healthcare, following WHO guidelines and best practices in primary care.';
-     include('include/course-hero.php');
-     ?>
-
      <!-- Breadcrumb Navigation -->
-    <nav aria-label="breadcrumb" class="bg-light py-2">
+    <nav aria-label="breadcrumb" class="irme-breadcrumb-bar">
         <div class="container">
-            <ol class="breadcrumb mb-0">
-                <li class="breadcrumb-item"><a href="<?= $BASE_URL ?>/index.php">Home</a></li>
+            <ol class="breadcrumb irme-breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="index.php">Home</a></li>
                 <li class="breadcrumb-item active" aria-current="page">CMS ED Course</li>
             </ol>
         </div>
     </nav>
+
+    <!-- Course Hero -->
+     <?php
+     require_once __DIR__ . '/include/irme_whatsapp_book.php';
+     $courseName = 'CMS ED (Primary Health Care) Admission 2026';
+     $courseAbbr = 'CMS ED';
+     $courseIcon = 'CMS';
+     $courseDuration = '3 Semesters';
+     $courseDescription = 'Target CMS ED for 2026? See fees, eligibility, and admission steps for IRME’s primary healthcare programme—built for real rural practice. Apply now or get guidance to choose the right intake.';
+     $courseHeroConversionEnhanced = true;
+     $courseTrustGuidanceName = 'CMS ED';
+     include('include/course-hero.php');
+     ?>
     <!-- Course Overview Section -->
-    <section class="course-overview py-5">
+    <section id="course-details" class="course-overview cms-ed-modern py-5">
         <div class="container">
             <div class="text-center mx-auto pb-5" style="max-width: 800px;">
-                <h2><i class="fas fa-book-open icon-dark-red"></i> CMS ED Course Overview</h2>
-                <p class="text-muted">IRME Institute's CMS ED Course is meticulously designed to equip healthcare professionals with essential medical skills for serving rural communities. This course adheres to W.H.O. guidelines, ensuring students are prepared for real-world challenges in primary healthcare.</p>
+                <h2><i class="fas fa-book-open icon-dark-red"></i> CMS ED Course Overview — 2026</h2>
+                <p class="text-muted">Use this overview to align your 2026 CMS ED admission plan—fees, eligibility, and duration—then move forward with confidence. Need help shortlisting options? Apply now and our team will walk you through the next steps.</p>
             </div>
 
             <!-- Eligibility, Duration, and Fee Structure -->
@@ -48,9 +71,32 @@ include(__DIR__ . '/include/header.php');
                 </div>
             </div>
 
+            <div class="section-spacing">
+                <h4><i class="fas fa-star icon-dark-red"></i> Why Choose This Course?</h4>
+                <ul class="text-muted">
+                    <li><i class="fas fa-check icon-english-blue"></i> <strong>Career scope:</strong> CMS ED prepares you for frontline primary care roles where community trust matters most.</li>
+                    <li><i class="fas fa-check icon-dark-red"></i> <strong>Demand in India:</strong> Rural and semi-urban areas need trained workers who can manage common illnesses and refer correctly.</li>
+                    <li><i class="fas fa-check icon-english-blue"></i> <strong>Practical opportunities:</strong> Hands-on training complements assignments so skills stay relevant in the field.</li>
+                    <li><i class="fas fa-check icon-dark-red"></i> <strong>Certification value:</strong> Diploma + pathway support helps you stand out for rural postings and allied health roles.</li>
+                </ul>
+                <p class="small text-muted mb-1">Talk to our admission expert today for guidance.</p>
+                <p class="small text-muted mb-1">Get complete admission support from IRME—from eligibility to documentation.</p>
+                <p class="small text-muted mb-0">Contact now to check eligibility for the 2026 intake.</p>
+            </div>
+
+            <div class="section-spacing">
+                <h4><i class="fas fa-briefcase icon-english-blue"></i> Career Opportunities After CMS ED</h4>
+                <ul class="text-muted">
+                    <li><i class="fas fa-user-nurse icon-dark-red"></i> Primary care practitioner in rural and community settings</li>
+                    <li><i class="fas fa-hands-helping icon-english-blue"></i> Health educator and outreach consultant</li>
+                    <li><i class="fas fa-hospital icon-dark-red"></i> Allied support roles with clinics, NGOs, and camps</li>
+                    <li><i class="fas fa-briefcase icon-english-blue"></i> Self-employment: start your own consultation or training practice</li>
+                </ul>
+            </div>
+
             <!-- Course Procedure and Benefits -->
             <div class="section-spacing">
-                <h4><i class="fas fa-chalkboard-teacher icon-dark-red"></i> Course Procedure & Benefits</h3>
+                <h4><i class="fas fa-chalkboard-teacher icon-dark-red"></i> Course Procedure &amp; Benefits</h4>
                 <p>The CMS ED course features a balanced curriculum, with 70% online assignments and 30% practical training. Students complete assignments, undergo practical sessions, and take a final exam to earn their diploma.</p>
                 <ul class="text-muted">
                     <li><i class="fas fa-check icon-english-blue"></i> Practice W.H.O.-approved medicines in rural areas.</li>
@@ -61,21 +107,20 @@ include(__DIR__ . '/include/header.php');
 
             <!-- W.H.O. Guidelines and Historical Context -->
 <div class="section-spacing">
-    <h4><i class="fas fa-globe icon-english-blue"></i> W.H.O. Guidelines & Historical Background</h3>
+    <h4><i class="fas fa-globe icon-english-blue"></i> W.H.O. Guidelines &amp; Historical Background</h4>
     <p>The CMS ED curriculum follows the World Health Organization's (W.H.O.) recommendations for primary healthcare practices. Established in 1948, W.H.O. has consistently emphasized the importance of primary healthcare in achieving "Health for All." At the primary healthcare level, community health workers and paramedical personnel play a crucial role in health promotion, disease prevention, and the treatment of common illnesses.</p>
     <p>Countries in W.H.O.’s South-East Asia Region have prepared lists of essential drugs based on quality, efficacy, safety, availability, and low cost, derived from the W.H.O. model list of essential drugs. Health workers are trained to use simple drugs to treat common illnesses, gain community trust, and recognize when to refer patients to doctors. This knowledge enables them to manage common ailments effectively while understanding the stages of illness that require medical intervention.</p>
     <p>This initiative equips healthcare workers with the necessary skills to use essential drugs, manage common illnesses, and address emergencies, such as injuries, burns, and poisoning. The W.H.O. guidelines serve as a foundation, providing clear and practical instructions to empower paramedical and community health workers in their critical roles.</p>
-    </a>
 </div>
 
 
             <!-- What You Get After Completion -->
             <div class="section-spacing">
-                <h4"><i class="fas fa-award icon-dark-red"></i> What You Receive Upon Completion</h3>
+                <h4><i class="fas fa-award icon-dark-red"></i> What You Receive Upon Completion</h4>
                 <ul class="text-muted">
                     <li><i class="fas fa-certificate icon-english-blue"></i> Diploma Certificate and Marksheet</li>
                     <li><i class="fas fa-id-badge icon-dark-red"></i> Practice License (All India Rural Areas)</li>
-                    <li><i class="fas fa-book icon-english-blue"></i> <a href="<?= $BASE_URL ?>/shop" class="custom-link">W.H.O.-approved medicine handbook</a></li>
+                    <li><i class="fas fa-book icon-english-blue"></i> <a href="<?= $BASE_URL ?>/cms-ed-book" class="custom-link">CMS ED Handbook — study material &amp; membership offer</a></li>
                     <li><i class="fas fa-user-friends icon-dark-red"></i> Membership in All India Paramedical Council for 5 years</li>
                     <li><i class="fas fa-eye icon-english-blue"></i> <a href="#" id="showCertificatesLink" class="custom-link" onclick="toggleCertificates(event)">Sample Certificates</a></li>
                 </ul>
@@ -147,21 +192,49 @@ include(__DIR__ . '/include/header.php');
             </div>
         </div>
     </section>
+
+    <?php
+    require_once __DIR__ . '/include/irme_related_static_courses.php';
+    irme_render_related_static_courses('cms_ed');
+    require_once __DIR__ . '/include/irme_course_faq_block.php';
+    irme_render_course_faq('cms_ed');
+    ?>
+
     <!-- CMS ED Book SEO Section -->
+<style>
+.cms-ed-book-cover-wrap{display:flex;align-items:center;justify-content:center;min-height:280px;padding:12px;background:linear-gradient(180deg,#f8fafc 0%,#e2e8f0 100%);border-radius:.5rem;}
+.cms-ed-book-cover-img{width:100%;max-width:420px;height:auto;max-height:560px;object-fit:contain;}
+</style>
 <section class="cms-ed-book-section py-5 bg-light">
   <div class="container">
     <div class="row align-items-center g-5">
 
-      <!-- Book Image -->
+      <!-- Book Image (same sources as /shop — avoids broken WP /buy CDN paths) -->
       <div class="col-lg-5 text-center">
-        <img
-          src="https://irme.in/buy/wp-content/uploads/2024/01/CMS_ED_Book.webp"
-          alt="CMS ED Book – WHO Approved Medicine Handbook for Rural Medical Practice"
-          class="img-fluid rounded shadow"
-          width="400"
-          height="500"
-          loading="lazy"
-        >
+        <div class="cms-ed-book-cover-wrap shadow-sm border border-light">
+          <?php if ($cmsEdHasCoverWebp) : ?>
+          <picture>
+            <source type="image/webp" srcset="<?= htmlspecialchars($cmsEdCoverWebpUrlAbs, ENT_QUOTES, 'UTF-8') ?>">
+            <img src="<?= htmlspecialchars($cmsEdCoverSrcAbs, ENT_QUOTES, 'UTF-8') ?>"
+                 alt="CMS ED Book – WHO Approved Medicine Handbook for Rural Medical Practice"
+                 class="cms-ed-book-cover-img img-fluid rounded shadow"
+                 width="400"
+                 height="500"
+                 loading="lazy"
+                 decoding="async"
+                 onerror="this.onerror=null;this.src='<?= htmlspecialchars($cmsEdCoverFallbackAbs, ENT_QUOTES, 'UTF-8') ?>';">
+          </picture>
+          <?php else : ?>
+          <img src="<?= htmlspecialchars($cmsEdCoverSrcAbs, ENT_QUOTES, 'UTF-8') ?>"
+               alt="CMS ED Book – WHO Approved Medicine Handbook for Rural Medical Practice"
+               class="cms-ed-book-cover-img img-fluid rounded shadow"
+               width="400"
+               height="500"
+               loading="lazy"
+               decoding="async"
+               onerror="this.onerror=null;this.src='<?= htmlspecialchars($cmsEdCoverFallbackAbs, ENT_QUOTES, 'UTF-8') ?>';">
+          <?php endif; ?>
+        </div>
       </div>
 
       <!-- SEO Content -->
@@ -188,21 +261,21 @@ include(__DIR__ . '/include/header.php');
 
         <h4 class="mt-4">What This CMS ED Book Covers</h4>
         <ul class="text-muted">
-          <li>✔ W.H.O.-recommended essential medicines list</li>
-          <li>✔ Dosage, indications & contraindications (simplified)</li>
-          <li>✔ Treatment of common illnesses in rural settings</li>
-          <li>✔ Emergency care: burns, injuries, poisoning & first aid</li>
-          <li>✔ Referral guidelines – when to send patients to doctors</li>
-          <li>✔ Exam-oriented + practice-ready explanations</li>
+          <li>W.H.O.-recommended essential medicines list</li>
+          <li>Dosage, indications &amp; contraindications (simplified)</li>
+          <li>Treatment of common illnesses in rural settings</li>
+          <li>Emergency care: burns, injuries, poisoning &amp; first aid</li>
+          <li>Referral guidelines - when to send patients to doctors</li>
+          <li>Exam-oriented + practice-ready explanations</li>
         </ul>
 
         <h4 class="mt-4">Who Should Buy This Book?</h4>
         <ul class="text-muted">
-          <li>✔ CMS ED Course Students</li>
-          <li>✔ Rural Medical Practitioners</li>
-          <li>✔ Community Health Workers</li>
-          <li>✔ Paramedical & Primary Health Care Staff</li>
-          <li>✔ NGOs & Health Training Institutes</li>
+          <li>CMS ED Course Students</li>
+          <li>Rural Medical Practitioners</li>
+          <li>Community Health Workers</li>
+          <li>Paramedical &amp; Primary Health Care Staff</li>
+          <li>NGOs &amp; Health Training Institutes</li>
         </ul>
 
         <div class="mt-4">
@@ -212,10 +285,21 @@ include(__DIR__ . '/include/header.php');
           >
             <i class="fas fa-shopping-cart"></i> Buy CMS ED Book Online
           </a>
+          <a
+            href="<?= $BASE_URL ?>/cms-ed-book"
+            class="btn btn-outline-secondary btn-lg rounded-pill px-4 py-3 ms-md-2 mt-2 mt-md-0"
+          >
+            Best CMS ED Book - details
+          </a>
+          <a href="<?= htmlspecialchars(irme_whatsapp_cms_ed_book_membership_url(), ENT_QUOTES, 'UTF-8') ?>" class="btn btn-success btn-lg rounded-pill px-4 py-3 ms-md-2 mt-2 mt-md-0" target="_blank" rel="noopener noreferrer" onclick="typeof trackWhatsAppClick === 'function' && trackWhatsAppClick('cms_ed_book_section')"><i class="fab fa-whatsapp"></i> WhatsApp</a>
         </div>
 
-        <p class="small text-muted mt-3">
-          🔍 Popular search terms: CMS ED book, WHO CMS ED guidelines, 
+        <p class="small text-muted mt-3 mb-2">
+          Deep dive: <a href="<?= $BASE_URL ?>/cms-ed-book">Best CMS ED Book</a> | <a href="<?= $BASE_URL ?>/cms-ed-book">CMS ED Study Material</a> on the handbook landing page (Primary Health Care / W.H.O.-based FAQ).
+        </p>
+
+        <p class="small text-muted mt-0">
+          Popular search terms: CMS ED book, WHO CMS ED guidelines,
           CMS ED medicine handbook, rural healthcare medicine book, 
           essential drugs WHO primary healthcare.
         </p>
@@ -226,6 +310,7 @@ include(__DIR__ . '/include/header.php');
 </section>
 
 <div class="text-center mt-5">
+                <p class="small fw-semibold text-danger mb-2">Limited seats for 2026 admission – Get guidance before deadlines close.</p>
                 <a href="enquiry.php" class="btn btn-english-blue rounded-pill px-5 py-3"><i class="fas fa-arrow-right"></i> Enquire Now</a>
             </div>
     <!-- Include Footer -->

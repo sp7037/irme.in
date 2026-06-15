@@ -517,7 +517,7 @@ document.querySelectorAll('.order-row').forEach(function(row) {
                     '<tr><th>Status</th><td><span class="badge badge-' + statusCls + '">' + o.status + '</span></td></tr>' +
                     '<tr><th>Shipping Address</th><td>' + escapeHtml(o.shipping_address) + '<br>' + escapeHtml(o.shipping_city) + ', ' + escapeHtml(o.shipping_state) + ' - ' + escapeHtml(o.shipping_pincode) + '</td></tr>' +
                     (o.razorpay_payment_id ? '<tr><th>Payment ID</th><td><small>' + escapeHtml(o.razorpay_payment_id) + '</small></td></tr>' : '') +
-                    (o.dispatch ? '<tr><th>Courier</th><td>' + escapeHtml(o.dispatch.courier_service) + '</td></tr><tr><th>Tracking ID</th><td>' + escapeHtml(o.dispatch.tracking_id) + '</td></tr><tr><th>Dispatch Date</th><td>' + escapeHtml(o.dispatch.dispatch_date) + '</td></tr>' + (o.dispatch.remark ? '<tr><th>Remark</th><td>' + escapeHtml(o.dispatch.remark) + '</td></tr>' : '') : '') +
+                    (o.dispatch ? '<tr><th>Courier</th><td>' + escapeHtml(o.dispatch.courier_service) + '</td></tr><tr><th>Tracking ID</th><td>' + escapeHtml(o.dispatch.tracking_id) + '</td></tr><tr><th>Dispatch Date</th><td>' + escapeHtml(o.dispatch.dispatch_date) + '</td></tr>' + (o.dispatch.remark ? '<tr><th>Remark</th><td>' + escapeHtml(o.dispatch.remark) + '</td></tr>' : '') + dispatchReceiptRow(o.dispatch) : '') +
                     '</table>';
                 if (o.status === 'pending') {
                     html += '<hr class="my-3">' +
@@ -537,6 +537,25 @@ document.querySelectorAll('.order-row').forEach(function(row) {
 });
 function escapeHtml(s) { return (s || '').toString().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function escapeAttr(s) { return (s || '').toString().replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+var siteRoot = '<?= preg_replace('#/shop/?$#', '', $shop_base) ?>';
+function dispatchReceiptUrl(dispatch) {
+    if (!dispatch) return '';
+    if (dispatch.receipt_url) return dispatch.receipt_url;
+    if (!dispatch.receipt_path) return '';
+    return (siteRoot ? siteRoot : '') + '/' + String(dispatch.receipt_path).replace(/^\//, '');
+}
+function dispatchReceiptRow(dispatch) {
+    var url = dispatchReceiptUrl(dispatch);
+    if (!url) return '';
+    var name = (dispatch.receipt_path || '').split('/').pop() || 'Courier receipt';
+    var ext = (name.split('.').pop() || '').toLowerCase();
+    var isImg = ['jpg', 'jpeg', 'png', 'gif', 'webp'].indexOf(ext) >= 0;
+    var cell = '<a href="' + escapeAttr(url) + '" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary"><i class="fas fa-file-alt mr-1"></i>View receipt</a> <span class="text-muted small">(' + escapeHtml(name) + ')</span>';
+    if (isImg) {
+        cell += '<br><a href="' + escapeAttr(url) + '" target="_blank" rel="noopener"><img src="' + escapeAttr(url) + '" alt="Courier receipt" class="img-thumbnail mt-2" style="max-width:280px;max-height:220px;"></a>';
+    }
+    return '<tr><th>Courier Receipt</th><td>' + cell + '</td></tr>';
+}
 
 // Status change: dispatched opens modal, others submit form
 document.querySelectorAll('.status-form').forEach(function(form) {

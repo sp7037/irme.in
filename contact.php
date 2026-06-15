@@ -104,7 +104,8 @@ include(__DIR__ . '/include/header.php');
       <div class="p-4 bg-light rounded shadow-sm h-100">
         <h4>Contact Information</h4>
         <p><strong>Email:</strong> <a href="mailto:info@irme.in">info@irme.in</a></p>
-        <p><strong>WhatsApp:</strong> <a href="https://wa.me/917982762202">+91 79827 62202</a></p>
+        <?php require_once __DIR__ . '/include/irme_contact.php'; ?>
+        <p><strong>WhatsApp:</strong> <a href="<?= htmlspecialchars(irme_whatsapp_counselling_url(), ENT_QUOTES, 'UTF-8') ?>">+91 70374 44888</a></p>
         <p><strong>Address:</strong> Greencity, Deoband, Saharanpur, U.P.</p>
         <p><strong>Phone:</strong> +91 79827 62202</p>
       </div>

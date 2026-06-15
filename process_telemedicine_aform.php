@@ -21,6 +21,42 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $remarks = htmlspecialchars($_POST['remarks']);
 
     if (!empty($name) && !empty($mobile) && !empty($state) && !empty($district) && !empty($village) && !empty($pin)) {
+        /* ---- Phase 3A/3B: guarded central lead capture (additive, non-blocking). ----
+           Runs ONLY when CENTRAL_LEAD_CAPTURE_ENABLED is true. Independent of the
+           email below; any failure is swallowed and logged as a safe code only. ---- */
+        if (is_file(__DIR__ . '/include/central_lead_capture.php')) {
+            require_once __DIR__ . '/include/central_lead_capture.php';
+            if (function_exists('central_lead_capture') && central_lead_capture_enabled()) {
+                try {
+                    $clc_conn = (isset($conn) && $conn instanceof mysqli) ? $conn : null;
+                    if ($clc_conn === null && is_file(__DIR__ . '/include/config.php')) {
+                        require_once __DIR__ . '/include/config.php';
+                        $clc_conn = (isset($conn) && $conn instanceof mysqli) ? $conn : null;
+                    }
+                    if ($clc_conn instanceof mysqli) {
+                        central_lead_capture($clc_conn, [
+                            '_handler' => 'process_telemedicine_aform',
+                            'source' => 'telemedicine_application',
+                            'name' => $name,
+                            'mobile' => preg_replace('/\D+/', '', (string) $mobile),
+                            'course' => 'Telemedicine',
+                            'state' => $state,
+                            'district' => $district,
+                            'city' => $village,
+                            'pin_code' => $pin,
+                            'qualification' => $qualification,
+                            'inquiry_message' => trim((string) $address . "\n" . (string) $experience . "\n" . (string) $remarks),
+                            'page_url' => (string) ($_SERVER['HTTP_REFERER'] ?? ''),
+                            'referrer_url' => (string) ($_SERVER['HTTP_REFERER'] ?? ''),
+                        ]);
+                    }
+                } catch (\Throwable $clc_e) {
+                    @error_log('central_lead_capture hook failed safely: process_telemedicine_aform');
+                }
+            }
+        }
+        /* ---- end guarded capture ---- */
+
         sendEmail('s7037444888@gmail.com', $name, $mobile, $address, $state, $district, $village, $pin, $qualification, $experience, $remarks);
     }
 }

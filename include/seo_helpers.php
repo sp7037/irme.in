@@ -430,10 +430,21 @@ if (!function_exists('seo_site_base_url')) {
     function seo_site_base_url(): string
     {
         $host = seo_detect_host();
-        $forcedHost = strtolower(trim((string) (defined('IRME_CANONICAL_HOST') ? IRME_CANONICAL_HOST : '')));
-        if ($forcedHost !== '' && !seo_is_local_host($host)) {
-            $host = $forcedHost;
+        if (seo_is_local_host($host)) {
+            $scheme = seo_detect_scheme();
+            return $scheme . '://' . $host . seo_base_path();
         }
+
+        $forcedHost = strtolower(trim((string) (defined('IRME_CANONICAL_HOST') ? IRME_CANONICAL_HOST : '')));
+        if ($forcedHost !== '') {
+            return 'https://' . $forcedHost . seo_base_path();
+        }
+
+        // Production public site: always https://irme.in (canonical + og:url + JSON-LD base)
+        if ($host === 'irme.in' || $host === 'www.irme.in') {
+            return 'https://irme.in' . seo_base_path();
+        }
+
         $scheme = seo_detect_scheme();
         return $scheme . '://' . $host . seo_base_path();
     }
@@ -493,6 +504,42 @@ if (!function_exists('seo_course_state_url')) {
     function seo_course_state_url($stateSlug, $courseSlug)
     {
         return seo_absolute_url('/' . trim((string) $stateSlug, '/') . '/' . trim((string) $courseSlug, '/') . '-admission');
+    }
+}
+
+if (!function_exists('seo_course_city_public_absolute_url')) {
+    /**
+     * Public course×city landing URL used in sitemap and routing (canonical host + path).
+     */
+    function seo_course_city_public_absolute_url(string $stateSlug, string $courseSlug, string $citySlug): string
+    {
+        $stateSlug = trim($stateSlug, '/');
+        $courseSlug = trim($courseSlug, '/');
+        $citySlug = trim($citySlug);
+        if ($stateSlug === '' || $courseSlug === '' || $citySlug === '') {
+            return '';
+        }
+        $path = '/' . $stateSlug . '/' . $courseSlug . '-admission?city=' . rawurlencode($citySlug);
+
+        return seo_normalize_public_canonical_url('', $path);
+    }
+}
+
+if (!function_exists('seo_course_city_row_sitemap_loc')) {
+    /**
+     * Absolute loc for course_city_pages sitemap: prefer stored canonical when set; otherwise standard path.
+     */
+    function seo_course_city_row_sitemap_loc(array $row): string
+    {
+        $canon = trim((string) ($row['canonical_url'] ?? ''));
+        if ($canon !== '') {
+            return seo_normalize_public_canonical_url($canon, '');
+        }
+        $stateSlug = trim((string) ($row['state_slug'] ?? ''));
+        $courseSlug = trim((string) ($row['course_slug'] ?? ''));
+        $citySlug = trim((string) ($row['sitemap_city_slug'] ?? $row['city_slug'] ?? ''));
+
+        return seo_course_city_public_absolute_url($stateSlug, $courseSlug, $citySlug);
     }
 }
 
@@ -644,6 +691,49 @@ if (!function_exists('seo_row_allows_index')) {
         $isIndexable = !isset($row['is_indexable']) || (string) $row['is_indexable'] === '1';
         $isExcluded = isset($row['is_excluded']) && (string) $row['is_excluded'] === '1';
         return $isActive && $isPublished && $isIndexable && !$isExcluded;
+    }
+}
+
+if (!function_exists('seo_course_geo_row_is_public_index_follow')) {
+    /**
+     * True when a course_city_pages or course_state_pages row exists and may be indexed
+     * (active + published required; explicit is_indexable=0 forbids index).
+     */
+    function seo_course_geo_row_is_public_index_follow(?array $row): bool
+    {
+        if ($row === null || $row === []) {
+            return false;
+        }
+        if (!seo_is_page_published($row)) {
+            return false;
+        }
+        return !isset($row['is_indexable']) || (string) $row['is_indexable'] === '1';
+    }
+}
+
+if (!function_exists('seo_city_context_robots_from_geo_pages')) {
+    /**
+     * Robots meta for ?city= URLs anchored to course+state routing.
+     * Prefer course_city_pages flags; inherit from course_state_pages when no qualifying city row.
+     *
+     * @return array{robots:string,robots_reason:string}
+     */
+    function seo_city_context_robots_from_geo_pages(?array $cityPage, ?array $statePage): array
+    {
+        if (seo_course_geo_row_is_public_index_follow($cityPage)) {
+            return ['robots' => 'index,follow', 'robots_reason' => 'course_city_pages'];
+        }
+        if ($cityPage !== null && is_array($cityPage)) {
+            return ['robots' => 'noindex,follow', 'robots_reason' => 'course_city_not_publishable'];
+        }
+        if (seo_course_geo_row_is_public_index_follow($statePage)) {
+            return ['robots' => 'index,follow', 'robots_reason' => 'course_state_pages_inherited'];
+        }
+        if ($statePage !== null && is_array($statePage)) {
+            return ['robots' => 'noindex,follow', 'robots_reason' => 'course_state_not_publishable'];
+        }
+
+        return ['robots' => 'noindex,follow', 'robots_reason' => 'no_qualifying_geo_page'];
     }
 }
 
@@ -826,15 +916,27 @@ if (!function_exists('seo_build_city_resolved_seo')) {
         $intro = trim((string) seo_value($sourceRow, ['intro', 'summary', 'short_description'], ''));
         $image = trim((string) seo_value($sourceRow, ['og_image', 'default_og_image', 'featured_image', 'image'], ''));
 
+        require_once __DIR__ . '/seo_focused_admission_courses.php';
+        $focusedCity = ($courseSlug !== '' && seo_is_focused_admission_course($courseSlug));
+
         $content = '';
         if ($ccpRow && seo_is_page_published($ccpRow) && trim((string) ($ccpRow['content_html'] ?? '')) !== '') {
             $content = (string) $ccpRow['content_html'];
+        } elseif ($cspRow && $focusedCity && $stateName !== '') {
+            $content = seo_focused_state_page_html($courseSlug, $stateName);
         } elseif ($cspRow && trim((string) ($cspRow['content_html'] ?? '')) !== '') {
             $content = (string) $cspRow['content_html'];
         } else {
             $content = (string) seo_value($sourceRow, ['content_html', 'content', 'description'], '');
         }
         $contentFormat = ($content !== '' && strpos($content, '<') !== false) ? 'html' : 'text';
+        if ($focusedCity && $courseDisplay !== '' && $cityName !== '' && strpos($content, $cityName) === false) {
+            $lead = seo_focused_city_content_lead($courseSlug, $courseDisplay, $cityName, $stateName);
+            if ($lead !== '') {
+                $content = $lead . $content;
+                $contentFormat = 'html';
+            }
+        }
 
         $citySpecificSeo = seo_city_row_has_specific_seo($cityRow)
             || ($ccpRow && (trim((string) ($ccpRow['title'] ?? '')) !== '' || trim((string) ($ccpRow['meta_description'] ?? '')) !== ''));
@@ -842,35 +944,72 @@ if (!function_exists('seo_build_city_resolved_seo')) {
 
         if ($courseSlug !== '' && $courseDisplay !== '') {
             if ($sourceLabel === 'course_state') {
-                $title = seo_city_course_page_title($courseDisplay, $cityName);
-                $metaDescription = seo_city_course_meta_for_course_state($courseDisplay, $cityName, $stateName);
-                $h1 = seo_city_course_page_h1($courseDisplay, $cityName);
-                $intro = seo_city_course_page_intro($courseDisplay, $cityName, $stateName);
-            } elseif ($sourceLabel === 'course_city') {
-                if ($title === '') {
+                if ($focusedCity) {
+                    $title = seo_focused_city_public_title($courseDisplay, $cityName, $stateName);
+                    $metaDescription = seo_focused_city_public_meta($courseDisplay, $cityName, $stateName);
+                    $h1 = seo_focused_city_public_h1($courseDisplay, $cityName, $stateName);
+                    $intro = seo_focused_city_public_intro($courseDisplay, $cityName, $stateName);
+                } else {
                     $title = seo_city_course_page_title($courseDisplay, $cityName);
-                }
-                if ($metaDescription === '') {
                     $metaDescription = seo_city_course_meta_for_course_state($courseDisplay, $cityName, $stateName);
-                }
-                if ($h1 === '') {
                     $h1 = seo_city_course_page_h1($courseDisplay, $cityName);
-                }
-                if ($intro === '') {
                     $intro = seo_city_course_page_intro($courseDisplay, $cityName, $stateName);
+                }
+            } elseif ($sourceLabel === 'course_city') {
+                if ($focusedCity) {
+                    if ($title === '') {
+                        $title = seo_focused_city_public_title($courseDisplay, $cityName, $stateName);
+                    }
+                    if ($metaDescription === '') {
+                        $metaDescription = seo_focused_city_public_meta($courseDisplay, $cityName, $stateName);
+                    }
+                    if ($h1 === '') {
+                        $h1 = seo_focused_city_public_h1($courseDisplay, $cityName, $stateName);
+                    }
+                    if ($intro === '') {
+                        $intro = seo_focused_city_public_intro($courseDisplay, $cityName, $stateName);
+                    }
+                } else {
+                    if ($title === '') {
+                        $title = seo_city_course_page_title($courseDisplay, $cityName);
+                    }
+                    if ($metaDescription === '') {
+                        $metaDescription = seo_city_course_meta_for_course_state($courseDisplay, $cityName, $stateName);
+                    }
+                    if ($h1 === '') {
+                        $h1 = seo_city_course_page_h1($courseDisplay, $cityName);
+                    }
+                    if ($intro === '') {
+                        $intro = seo_city_course_page_intro($courseDisplay, $cityName, $stateName);
+                    }
                 }
             } elseif ($sourceLabel === 'city' && $courseSlug !== '') {
-                if ($title === '') {
-                    $title = seo_city_course_page_title($courseDisplay, $cityName);
-                }
-                if ($metaDescription === '') {
-                    $metaDescription = seo_city_course_meta_for_course_state($courseDisplay, $cityName, $stateName);
-                }
-                if ($h1 === '') {
-                    $h1 = seo_city_course_page_h1($courseDisplay, $cityName);
-                }
-                if ($intro === '') {
-                    $intro = seo_city_course_page_intro($courseDisplay, $cityName, $stateName);
+                if ($focusedCity) {
+                    if ($title === '') {
+                        $title = seo_focused_city_public_title($courseDisplay, $cityName, $stateName);
+                    }
+                    if ($metaDescription === '') {
+                        $metaDescription = seo_focused_city_public_meta($courseDisplay, $cityName, $stateName);
+                    }
+                    if ($h1 === '') {
+                        $h1 = seo_focused_city_public_h1($courseDisplay, $cityName, $stateName);
+                    }
+                    if ($intro === '') {
+                        $intro = seo_focused_city_public_intro($courseDisplay, $cityName, $stateName);
+                    }
+                } else {
+                    if ($title === '') {
+                        $title = seo_city_course_page_title($courseDisplay, $cityName);
+                    }
+                    if ($metaDescription === '') {
+                        $metaDescription = seo_city_course_meta_for_course_state($courseDisplay, $cityName, $stateName);
+                    }
+                    if ($h1 === '') {
+                        $h1 = seo_city_course_page_h1($courseDisplay, $cityName);
+                    }
+                    if ($intro === '') {
+                        $intro = seo_city_course_page_intro($courseDisplay, $cityName, $stateName);
+                    }
                 }
             }
         }
@@ -910,8 +1049,6 @@ if (!function_exists('seo_build_city_resolved_seo')) {
         $canonicalAfter = seo_normalize_public_canonical_url('', $pathWithCity);
         $canonicalBefore = trim((string) seo_value($sourceRow, ['canonical_url'], ''));
 
-        $indexSource = $ccpRow ?: $cspRow ?: $sourceRow;
-        $sourceAllowsIndex = seo_row_allows_index($indexSource);
         $contentLooksStrong = seo_city_has_minimum_content_signal($content, $cityName, $stateName);
         $cityFallbackRisk = $usedHardFallback || !$contentLooksStrong;
         if (!$citySpecificSeo && $courseSlug === '' && $sourceLabel === 'state') {
@@ -921,15 +1058,9 @@ if (!function_exists('seo_build_city_resolved_seo')) {
             $cityFallbackRisk = false;
         }
 
-        $robotsReason = 'indexable_city_specific';
-        $robots = 'index,follow';
-        if (!$sourceAllowsIndex) {
-            $robots = 'noindex,follow';
-            $robotsReason = 'source_not_publishable';
-        } elseif ($cityFallbackRisk) {
-            $robots = 'noindex,follow';
-            $robotsReason = 'city_fallback_risk';
-        }
+        $geoRobots = seo_city_context_robots_from_geo_pages($ccpRow, $cspRow);
+        $robots = $geoRobots['robots'];
+        $robotsReason = $geoRobots['robots_reason'];
 
         return [
             'type' => 'city',
@@ -1046,48 +1177,84 @@ if (!function_exists('seo_fetch_published_course_state_pages')) {
 
 if (!function_exists('seo_fetch_published_course_city_pages_for_sitemap')) {
     /**
-     * course_city_pages rows suitable for public sitemap (canonical required; joins enforce course/state publish rules).
+     * Public course-city sitemap rows: INNER JOIN seo_cities on ccp.city_id (no state allowlists).
+     * URL shape: https://irme.in/{state_slug}/{course_slug}-admission?city={city_slug}
+     * Each row carries sitemap_lastmod_source ≈ max(ccp,city,state timestamps) when those columns exist.
      */
-    function seo_fetch_published_course_city_pages_for_sitemap()
+    function seo_fetch_published_course_city_pages_for_sitemap(): array
     {
-        if (!seo_table_exists('course_city_pages') || !seo_table_exists('seo_courses') || !seo_table_exists('seo_states')) {
+        if (!seo_table_exists('course_city_pages')
+            || !seo_table_exists('seo_courses')
+            || !seo_table_exists('seo_states')
+            || !seo_table_exists('seo_cities')) {
             return [];
         }
         $db = seo_db();
         if (!$db) {
             return [];
         }
-        $res = mysqli_query($db, 'SHOW COLUMNS FROM course_city_pages');
-        $cols = [];
-        while ($res && ($r = mysqli_fetch_assoc($res))) {
-            $cols[(string) $r['Field']] = true;
-        }
-        if (empty($cols['course_id']) || empty($cols['state_id']) || empty($cols['canonical_url'])) {
+
+        $loadCols = static function (string $table): array {
+            $db = seo_db();
+            $cols = [];
+            $res = mysqli_query($db, 'SHOW COLUMNS FROM `' . str_replace('`', '``', $table) . '`');
+            while ($res && ($r = mysqli_fetch_assoc($res))) {
+                $cols[(string) $r['Field']] = true;
+            }
+
+            return $cols;
+        };
+
+        $ccpCols = $loadCols('course_city_pages');
+        if (empty($ccpCols['course_id'])
+            || empty($ccpCols['state_id'])
+            || empty($ccpCols['city_id'])) {
             return [];
         }
-        $act = !empty($cols['is_active']) ? 'ccp.is_active = 1' : '1';
-        $pub = !empty($cols['is_published']) ? 'ccp.is_published = 1' : '1';
-        $ix = !empty($cols['is_indexable']) ? 'ccp.is_indexable = 1' : '1';
 
-        $orderParts = [];
-        if (!empty($cols['priority_score'])) {
-            $orderParts[] = 'ccp.priority_score DESC';
-        }
-        if (!empty($cols['updated_at'])) {
-            $orderParts[] = 'ccp.updated_at DESC';
-        }
-        $orderParts[] = 'ccp.id DESC';
-        $orderSql = implode(', ', $orderParts);
+        $cityCols = $loadCols('seo_cities');
+        $ssCols = $loadCols('seo_states');
 
-        $sql = "SELECT ccp.*, sc.course_slug, sc.course_name, ss.state_slug, ss.state_name
-                FROM course_city_pages ccp
-                INNER JOIN seo_courses sc ON sc.id = ccp.course_id
-                INNER JOIN seo_states ss ON ss.id = ccp.state_id
-                WHERE {$act} AND {$pub} AND {$ix}
-                  AND TRIM(IFNULL(ccp.canonical_url, '')) <> ''
-                  AND sc.is_active = 1 AND sc.is_published = 1 AND sc.is_indexable = 1
-                  AND ss.is_active = 1 AND ss.is_excluded = 0
-                ORDER BY {$orderSql}";
+        $coalesceTs = static function (array $entityCols, string $alias): string {
+            $parts = [];
+            foreach (['updated_at', 'created_at'] as $c) {
+                if (!empty($entityCols[$c])) {
+                    $parts[] = "{$alias}.{$c}";
+                }
+            }
+
+            return $parts === []
+                ? "'1970-01-03'"
+                : 'COALESCE(' . implode(', ', $parts) . ", '1970-01-03')";
+        };
+
+        $lastmodExpr = 'GREATEST('
+            . $coalesceTs($ccpCols, 'ccp') . ', '
+            . $coalesceTs($cityCols, 'city') . ', '
+            . $coalesceTs($ssCols, 'ss')
+            . ') AS sitemap_lastmod_source';
+
+        $act = !empty($ccpCols['is_active']) ? 'ccp.is_active = 1' : '1';
+        $pub = !empty($ccpCols['is_published']) ? 'ccp.is_published = 1' : '1';
+        $ix = !empty($ccpCols['is_indexable']) ? 'ccp.is_indexable = 1' : '1';
+
+        $sql = "SELECT ccp.*, sc.course_slug, sc.course_name, ss.state_slug, ss.state_name,
+                city.city_slug AS sitemap_city_slug,
+                {$lastmodExpr}
+            FROM course_city_pages ccp
+            INNER JOIN seo_courses sc ON sc.id = ccp.course_id
+            INNER JOIN seo_states ss ON ss.id = ccp.state_id
+            INNER JOIN seo_cities city ON city.id = ccp.city_id
+                AND city.state_id = ccp.state_id
+            WHERE {$act}
+              AND {$pub}
+              AND {$ix}
+              AND ss.is_active = 1
+              AND city.is_active = 1
+              AND sc.is_active = 1
+              AND ccp.city_id IS NOT NULL
+              AND CAST(ccp.city_id AS UNSIGNED) <> 0
+            ORDER BY ss.state_slug ASC, sc.course_slug ASC, city.city_slug ASC";
 
         return seo_select_all($sql);
     }
@@ -1258,10 +1425,21 @@ if (!function_exists('seo_resolve_row_to_view')) {
                 require_once __DIR__ . '/seo_render.php';
             }
             require_once __DIR__ . '/seo_course_state_templates.php';
+            require_once __DIR__ . '/seo_focused_admission_courses.php';
             $courseSlugSvc = trim((string) ($row['course_slug'] ?? ''));
             $courseNameSvc = trim((string) ($row['course_name'] ?? ''));
             $dispSvc = seo_course_display_name($courseNameSvc, $courseSlugSvc);
-            if ($dispSvc !== '') {
+            if (seo_is_focused_admission_course($courseSlugSvc)) {
+                $canon = seo_focused_canonical_public_course_title($courseSlugSvc);
+                if ($canon !== '') {
+                    $dispSvc = $canon;
+                    $title = seo_course_main_page_title($dispSvc);
+                    $h1 = seo_course_main_page_h1($dispSvc);
+                    if (trim((string) $metaDescription) === '') {
+                        $metaDescription = seo_course_main_page_meta($dispSvc);
+                    }
+                }
+            } elseif ($dispSvc !== '') {
                 if (trim((string) $title) === '') {
                     $title = seo_course_main_page_title($dispSvc);
                 }
@@ -1294,6 +1472,35 @@ if (!function_exists('seo_resolve_row_to_view')) {
             if (array_key_exists('content_html', $row) && trim((string) $row['content_html']) !== '') {
                 $content = (string) $row['content_html'];
                 $contentFormat = 'html';
+            }
+        }
+
+        require_once __DIR__ . '/seo_focused_admission_courses.php';
+        if ($type === 'service') {
+            $fslug = trim((string) ($row['course_slug'] ?? ''));
+            if ($fslug !== '' && seo_is_focused_admission_course($fslug)) {
+                $htmlNat = seo_focused_national_page_html($fslug);
+                if ($htmlNat !== '') {
+                    $content = $htmlNat;
+                    $contentFormat = 'html';
+                }
+            }
+        } elseif ($type === 'service_location') {
+            $fslug = trim((string) ($row['course_slug'] ?? ''));
+            $sname = trim((string) ($row['state_name'] ?? ''));
+            if ($fslug !== '' && $sname !== '' && seo_is_focused_admission_course($fslug)) {
+                if (!function_exists('seo_course_display_name')) {
+                    require_once __DIR__ . '/seo_render.php';
+                }
+                $dispF = seo_course_display_name((string) ($row['course_name'] ?? ''), $fslug);
+                $title = seo_focused_csp_public_title($dispF, $sname);
+                $metaDescription = seo_focused_csp_public_meta($dispF, $sname);
+                $h1 = seo_focused_csp_public_h1($dispF, $sname);
+                $content = seo_focused_state_page_html($fslug, $sname);
+                $contentFormat = 'html';
+                if (trim((string) $intro) === '') {
+                    $intro = seo_focused_state_page_intro($fslug, $sname, $dispF);
+                }
             }
         }
 
@@ -1368,6 +1575,31 @@ if (!function_exists('seo_parse_faq_json')) {
 if (!function_exists('seo_get_course_state_faqs')) {
     function seo_get_course_state_faqs($courseSlug, $stateSlug)
     {
+        $courseSlug = trim((string) $courseSlug);
+        $stateSlug = trim((string) $stateSlug);
+        static $focusedAdmissionSlugs = [
+            'community-health',
+            'maternal-child-health-nursing',
+            'child-health-care',
+            'dpharma',
+            'bpharma',
+        ];
+        if ($courseSlug !== '' && in_array($courseSlug, $focusedAdmissionSlugs, true)) {
+            require_once __DIR__ . '/seo_focused_admission_courses.php';
+            if (!function_exists('seo_course_display_name')) {
+                require_once __DIR__ . '/seo_render.php';
+            }
+            $courseRow = seo_get_service_by_slug($courseSlug);
+            $courseName = $courseRow ? trim((string) ($courseRow['course_name'] ?? '')) : '';
+            $disp = seo_course_display_name($courseName, $courseSlug);
+            $stateRow = $stateSlug !== '' ? seo_get_location_by_slug($stateSlug) : null;
+            $stateName = $stateRow ? trim((string) ($stateRow['state_name'] ?? '')) : '';
+            if ($stateName === '' && $stateSlug !== '') {
+                $stateName = ucwords(str_replace('-', ' ', $stateSlug));
+            }
+
+            return seo_focused_faq_entries($courseSlug, $disp, $stateName);
+        }
         if (!seo_table_exists('course_state_pages')) {
             return [];
         }

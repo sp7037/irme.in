@@ -31,9 +31,16 @@ function membership_render_member_id_card_html(array $card, array $options = [])
     $pdfMode = ($mode === 'pdf' || $mode === 'email_attachment');
     $modeClass = $pdfMode ? 'mode-pdf' : 'mode-dashboard';
 
-    $photoHtml = $photoSrc !== ''
-        ? '<img src="' . htmlspecialchars($photoSrc, ENT_QUOTES, 'UTF-8') . '" alt="Member Photo">'
-        : '<div class="id-photo-placeholder"><div class="icon">👤</div><div>Photo Required</div></div>';
+    if ($photoSrc !== '') {
+        $photoHtml = '<img src="' . htmlspecialchars($photoSrc, ENT_QUOTES, 'UTF-8') . '" alt="Member Photo">';
+    } elseif ($pdfMode) {
+        // Dompdf: table layout (not flex) so placeholder matches annual/PDF pipeline reliably.
+        $photoHtml = '<table width="100%" height="100%" cellpadding="0" cellspacing="0" style="height:100%;min-height:200px;border-collapse:collapse;"><tr>'
+            . '<td align="center" valign="middle" style="color:#53678d;font-size:13px;line-height:1.35;">'
+            . '<span style="font-size:28px;line-height:1;display:block;margin-bottom:6px;">👤</span>Photo required</td></tr></table>';
+    } else {
+        $photoHtml = '<div class="id-photo-placeholder"><div class="icon">👤</div><div>Photo Required</div></div>';
+    }
 
     $style = '<style>'
         . '.irm-id-card-wrap{position:relative;}'

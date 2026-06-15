@@ -11,7 +11,8 @@
 // ======= Editable Settings (Update these) =======
 $mbbsPageUrl     = "https://mbbs.irme.in/";         // Your MBBS microsite
 $applyUrl        = "https://www.irme.in/enquiry.php"; // Or your /apply page
-$whatsAppUrl     = "https://wa.me/917037444888?text=I%20want%20admission%20guidance";    // Update if needed
+require_once __DIR__ . '/lead_study_mode.php';
+$whatsAppUrl = irme_admission_whatsapp_url('MBBS Abroad', 'India', '');
 $contactEmail    = "info@irme.in";                  // Update if needed
 $phoneDisplay    = "+91 70374 44888";               // Update if needed
 
