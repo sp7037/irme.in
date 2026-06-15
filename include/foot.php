@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/irme_icons.php';
+require_once __DIR__ . '/mbbs_abroad_popup.php';
 ?>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
 <script>
