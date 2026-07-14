@@ -5,122 +5,107 @@ require_once __DIR__ . '/includes.php';
 
 if (!$conn) {
     counsellor_layout_top('Dashboard');
-    echo '<div class="alert alert-danger">Database unavailable.</div>';
+    echo '<div class="c-alert c-alert-danger">Database unavailable.</div>';
     counsellor_layout_bottom();
     exit;
 }
 counsellor_require_ready($conn);
 $c = counsellor_require_login($conn);
 $cid = (int) $c['id'];
-$firstContactSql = lead_crm_pending_first_contact_condition('');
-$followupTodaySql = lead_crm_pending_followup_today_condition('');
-$openStatusSql = 'status IN ' . lead_crm_sql_in_list(lead_crm_open_statuses());
+$base = counsellor_base_path();
 
-$stats = lead_crm_prepared_all($conn, "SELECT
-    SUM(status IN ('new','assigned')) new_leads,
-    SUM(status='contact_pending') contact_pending,
-    SUM({$firstContactSql}) pending_first_contact,
-    SUM({$followupTodaySql}) pending_followup_today,
-    SUM(" . lead_crm_scheduled_followup_condition('', 'today') . ") follow_today,
-    SUM(" . lead_crm_scheduled_followup_condition('', 'tomorrow') . ") follow_tomorrow,
-    SUM(next_follow_up_at < NOW() AND {$openStatusSql}) overdue,
-    SUM(status IN ('attempted','contacted','follow_up','interested','documents_pending','payment_pending','regular_course_needed','campus_study_needed','regular_campus_needed')) in_progress,
-    SUM(status='converted') converted,
-    SUM(status='closed') closed,
-    SUM(status IN ('fake','duplicate','unreachable')) invalid
-    FROM seo_leads WHERE assigned_counsellor_id = ?", 'i', [$cid])[0] ?? [];
+$counts = cw_queue_counts($conn, $cid);
+$queue = cw_priority_queue($conn, $cid, 12);
+$nextId = cw_next_actionable_id($conn, $cid);
+$dist = caf_tables_ready($conn) ? caf_daily_distinct($conn, $cid) : ['distinct_active' => 0];
 
-$firstContact = lead_crm_prepared_all($conn, "SELECT id, name, mobile, course, state, city, status, next_follow_up_at FROM seo_leads WHERE assigned_counsellor_id = ? AND {$firstContactSql} ORDER BY created_at ASC LIMIT 12", 'i', [$cid]);
-$today = lead_crm_prepared_all($conn, "SELECT id, name, mobile, course, state, city, status, next_follow_up_at FROM seo_leads WHERE assigned_counsellor_id = ? AND {$followupTodaySql} ORDER BY next_follow_up_at ASC LIMIT 12", 'i', [$cid]);
-$tomorrow = lead_crm_prepared_all($conn, "SELECT id, name, mobile, course, state, city, status, next_follow_up_at FROM seo_leads WHERE assigned_counsellor_id = ? AND " . lead_crm_scheduled_followup_condition('', 'tomorrow') . " ORDER BY next_follow_up_at ASC LIMIT 10", 'i', [$cid]);
-$overdue = lead_crm_prepared_all($conn, "SELECT id, name, mobile, course, state, city, status, next_follow_up_at FROM seo_leads WHERE assigned_counsellor_id = ? AND next_follow_up_at < NOW() AND {$openStatusSql} ORDER BY next_follow_up_at ASC LIMIT 10", 'i', [$cid]);
-$recent = lead_crm_prepared_all($conn, "SELECT id, name, mobile, course, state, city, status, created_at FROM seo_leads WHERE assigned_counsellor_id = ? ORDER BY created_at DESC LIMIT 10", 'i', [$cid]);
-$activity = lead_crm_prepared_all($conn, "SELECT la.*, sl.name FROM lead_activities la LEFT JOIN seo_leads sl ON sl.id = la.lead_id WHERE la.counsellor_id = ? ORDER BY la.created_at DESC LIMIT 10", 'i', [$cid]);
+$activity = lead_crm_prepared_all(
+    $conn,
+    "SELECT la.activity_type, la.note, la.created_at, la.actor_type, sl.name
+     FROM lead_activities la LEFT JOIN seo_leads sl ON sl.id = la.lead_id
+     WHERE la.counsellor_id = ? ORDER BY la.created_at DESC, la.id DESC LIMIT 8",
+    'i',
+    [$cid]
+);
 
-function counsellor_dashboard_lead_rows(array $rows): void
-{
-    foreach ($rows as $l) {
-        $next = !empty($l['next_follow_up_at']) ? ' &middot; ' . counsellor_h((string) $l['next_follow_up_at']) : '';
-        ?>
-        <div class="lead-row">
-            <strong><?= counsellor_h((string) $l['name']) ?></strong>
-            <div class="small"><?= counsellor_h((string) $l['mobile']) ?> &middot; <?= counsellor_h((string) $l['course']) ?></div>
-            <div class="small text-muted"><?= counsellor_h(lead_crm_status_label((string) $l['status'])) ?><?= $next ?></div>
-            <a class="btn btn-outline-primary btn-sm mt-1" href="<?= counsellor_h(counsellor_base_path()) ?>/lead.php?id=<?= (int) $l['id'] ?>">View/Update</a>
-        </div>
-        <?php
-    }
-    if (empty($rows)) {
-        echo '<div class="text-muted small">No leads.</div>';
-    }
-}
+$kpis = [
+    ['New uncontacted', $counts['new'], 'is-danger', 'fa-inbox', $base . '/leads.php?quick=new'],
+    ['Due today', $counts['due_today'], 'is-warning', 'fa-calendar-day', $base . '/followups.php?view=today'],
+    ['Overdue', $counts['overdue'], 'is-danger', 'fa-triangle-exclamation', $base . '/followups.php?view=overdue'],
+    ['Upcoming tomorrow', $counts['upcoming'], 'is-primary', 'fa-calendar-plus', $base . '/followups.php?view=upcoming'],
+    ['Interested', $counts['interested'], 'is-success', 'fa-star', $base . '/leads.php?status=interested'],
+    ['In progress', $counts['in_progress'], '', 'fa-spinner', $base . '/leads.php?quick=in_progress'],
+    ['Contacted today', $counts['contacted_today'], '', 'fa-phone', $base . '/leads.php?quick=in_progress'],
+    ['Converted this month', $counts['converted_month'], 'is-success', 'fa-circle-check', $base . '/leads.php?status=converted'],
+];
 
-counsellor_layout_top('Dashboard', $c);
+counsellor_layout_top('Dashboard', $c, 'dashboard');
 ?>
-<style>
-.task-card{border:0;border-left:5px solid #dc2626;border-radius:8px;box-shadow:0 8px 22px rgba(15,23,42,.08)}
-.task-card.due{border-left-color:#f59e0b}
-.task-card.next{border-left-color:#2563eb}
-.task-count{font-size:2rem;font-weight:700;line-height:1}
-.metric-card{border:1px solid #e5e7eb;border-radius:8px}
-.section-card .card-header{background:#fff;font-weight:700}
-</style>
-
-<div class="row mb-3">
-    <div class="col-lg-4 mb-2">
-        <a class="card task-card text-decoration-none text-dark" href="<?= counsellor_h(counsellor_base_path()) ?>/leads.php?due=first_contact">
-            <div class="card-body d-flex justify-content-between align-items-center">
-                <div><div class="text-danger font-weight-bold">New inquiries waiting</div><div class="text-muted small">Not contacted even first time</div></div>
-                <div class="task-count text-danger"><?= (int) ($stats['pending_first_contact'] ?? 0) ?></div>
-            </div>
-        </a>
+<div class="c-flex c-between c-mb-3" style="flex-wrap:wrap;gap:10px;">
+    <div>
+        <h2 style="margin:0;font-size:1.15rem;">Good day, <?= cw_h(explode(' ', (string) $c['full_name'])[0]) ?></h2>
+        <div class="c-muted c-small">Here is what needs your attention. Dashboard-active time today: <b><?= cw_h(caf_fmt_hms((int) $dist['distinct_active'])) ?></b></div>
     </div>
-    <div class="col-lg-4 mb-2">
-        <a class="card task-card due text-decoration-none text-dark" href="<?= counsellor_h(counsellor_base_path()) ?>/leads.php?due=followup_today">
-            <div class="card-body d-flex justify-content-between align-items-center">
-                <div><div class="text-danger font-weight-bold">Follow-ups waiting today</div><div class="text-muted small">Scheduled today and not contacted today</div></div>
-                <div class="task-count text-danger"><?= (int) ($stats['pending_followup_today'] ?? 0) ?></div>
-            </div>
-        </a>
-    </div>
-    <div class="col-lg-4 mb-2">
-        <a class="card task-card next text-decoration-none text-dark" href="<?= counsellor_h(counsellor_base_path()) ?>/leads.php?due=tomorrow">
-            <div class="card-body d-flex justify-content-between align-items-center">
-                <div><div class="text-primary font-weight-bold">Scheduled tomorrow</div><div class="text-muted small">Plan next-day follow-ups</div></div>
-                <div class="task-count text-primary"><?= (int) ($stats['follow_tomorrow'] ?? 0) ?></div>
-            </div>
-        </a>
+    <div class="c-wrap-actions">
+        <?php if ($nextId > 0): ?>
+            <a class="c-btn c-btn-primary" href="<?= cw_h($base) ?>/lead.php?id=<?= $nextId ?>&amp;queue=1"><i class="fa fa-play" aria-hidden="true"></i> Start Next Lead</a>
+        <?php else: ?>
+            <button class="c-btn c-btn-primary" disabled title="No actionable leads right now"><i class="fa fa-play" aria-hidden="true"></i> Start Next Lead</button>
+        <?php endif; ?>
+        <a class="c-btn" href="<?= cw_h($base) ?>/followups.php?view=today">Due Today</a>
+        <a class="c-btn" href="<?= cw_h($base) ?>/followups.php?view=overdue">Overdue</a>
+        <a class="c-btn" href="<?= cw_h($base) ?>/leads.php">My Leads</a>
     </div>
 </div>
 
-<div class="row mb-3">
-<?php foreach ([['New Leads','new_leads'],['Contact Pending','contact_pending'],['Due Today','follow_today'],['Tomorrow','follow_tomorrow'],['Overdue','overdue'],['In Progress','in_progress'],['Converted','converted'],['Closed','closed'],['Fake/Invalid','invalid']] as $card): ?>
-    <div class="col-6 col-md-3 col-xl-2 mb-2"><div class="card metric-card"><div class="card-body py-2"><small class="text-muted"><?= counsellor_h($card[0]) ?></small><h4><?= (int) ($stats[$card[1]] ?? 0) ?></h4></div></div></div>
-<?php endforeach; ?>
-</div>
-
-<div class="row">
-    <?php foreach ([['Not Contacted Yet', $firstContact], ['Today\'s Waiting Follow-ups', $today], ['Tomorrow Scheduled', $tomorrow], ['Overdue Follow-ups', $overdue]] as $section): ?>
-    <div class="col-lg-4 mb-3"><div class="card app-card section-card"><div class="card-header py-2"><?= counsellor_h($section[0]) ?></div><div class="card-body py-2">
-        <?php counsellor_dashboard_lead_rows($section[1]); ?>
-    </div></div></div>
+<div class="c-kpi-grid c-mb-3">
+    <?php foreach ($kpis as $k): ?>
+        <a class="c-kpi <?= cw_h($k[2]) ?>" href="<?= cw_h($k[4]) ?>">
+            <span class="c-kpi-label"><i class="fa <?= cw_h($k[3]) ?>" aria-hidden="true"></i> <?= cw_h($k[0]) ?></span>
+            <span class="c-kpi-value"><?= (int) $k[1] ?></span>
+        </a>
     <?php endforeach; ?>
 </div>
 
-<div class="row">
-    <div class="col-lg-4 mb-3"><div class="card app-card section-card"><div class="card-header py-2">Recently Assigned</div><div class="card-body py-2">
-        <?php counsellor_dashboard_lead_rows($recent); ?>
-    </div></div></div>
-    <div class="col-lg-6 mb-3"><div class="card app-card section-card"><div class="card-header py-2">Recent Activity</div><div class="card-body">
-        <?php foreach ($activity as $a): ?>
-            <div class="lead-row">
-                <strong><?= counsellor_h((string) ($a['name'] ?? 'Lead')) ?></strong>
-                <div class="small"><?= counsellor_h(ucwords(str_replace('_', ' ', (string) $a['activity_type']))) ?> &middot; <?= counsellor_h((string) $a['created_at']) ?></div>
-                <?php if (!empty($a['note'])): ?><div class="small text-muted"><?= counsellor_h((string) $a['note']) ?></div><?php endif; ?>
+<div class="c-row" style="align-items:flex-start;">
+    <div class="c-col" style="flex:2 1 520px;">
+        <div class="c-card">
+            <div class="c-card-head">
+                <h2><i class="fa fa-list-check" aria-hidden="true"></i> Priority Work Queue</h2>
+                <a class="c-small" href="<?= cw_h($base) ?>/leads.php">View all &rarr;</a>
             </div>
-        <?php endforeach; ?>
-        <?php if (empty($activity)): ?><div class="text-muted small">No recent activity.</div><?php endif; ?>
-    </div></div></div>
-    <div class="col-lg-2 mb-3"><div class="card app-card section-card"><div class="card-header py-2">Lead Desk</div><div class="card-body"><a class="btn btn-primary btn-sm btn-block" href="<?= counsellor_h(counsellor_base_path()) ?>/leads.php">Open All</a></div></div></div>
+            <div class="c-queue">
+                <?php if (empty($queue)): ?>
+                    <?php cw_render_empty('Your queue is clear — no leads need action right now.', 'fa-mug-hot'); ?>
+                <?php else: ?>
+                    <?php foreach ($queue as $l) { cw_render_lead_row($l, $base); } ?>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
+    <div class="c-col" style="flex:1 1 300px;">
+        <div class="c-card">
+            <div class="c-card-head"><h2><i class="fa fa-clock-rotate-left" aria-hidden="true"></i> Recent Activity</h2></div>
+            <div class="c-card-body" style="padding-top:6px;padding-bottom:6px;">
+                <?php if (empty($activity)): ?>
+                    <?php cw_render_empty('No activity logged yet today.', 'fa-clock'); ?>
+                <?php else: ?>
+                    <ul class="c-timeline">
+                        <?php foreach ($activity as $a): ?>
+                            <?php $isNote = ($a['activity_type'] ?? '') === 'note_added'; ?>
+                            <li class="c-tl-item <?= $isNote ? 'is-note' : 'is-system' ?>">
+                                <span class="c-tl-dot"><i class="fa <?= $isNote ? 'fa-pen' : 'fa-circle-info' ?>" aria-hidden="true"></i></span>
+                                <div class="c-tl-body">
+                                    <div class="c-tl-head"><?= cw_h(ucwords(str_replace('_', ' ', (string) $a['activity_type']))) ?><?php if (!empty($a['name'])): ?> · <?= cw_h((string) $a['name']) ?><?php endif; ?></div>
+                                    <div class="c-tl-time"><?= cw_h(cw_ist_short((string) $a['created_at'], 'd M, h:i A')) ?></div>
+                                    <?php if (!empty($a['note'])): ?><div class="c-tl-note is-clamped"><?= cw_h((string) $a['note']) ?></div><button type="button" class="c-readmore" style="display:none">Read more</button><?php endif; ?>
+                                </div>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
 </div>
 <?php counsellor_layout_bottom(); ?>

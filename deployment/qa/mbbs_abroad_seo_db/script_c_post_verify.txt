@@ -1,0 +1,63 @@
+﻿+-------------+--------+
+| verify_item | value  |
++-------------+--------+
+| database    | irmein |
++-------------+--------+
++-----------------------------+------------+
+| verify_item                 | rows_count |
++-----------------------------+------------+
+| mbbs_abroad_exact_row_count |          1 |
++-----------------------------+------------+
++----+------------------+-------------+-------------+-------------+-----------+--------------+--------------+----------------+---------------+------------------+------------------------------+-------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------+--------------------------------+------------------+---------------------+---------------------+
+| id | source_course_id | course_slug | course_code | course_name | is_active | is_published | is_indexable | priority_score | quality_score | source_page_path | canonical_url                | default_title_tpl                                                                         | default_meta_description_tpl                                                                                                                                       | default_h1_tpl                 | default_og_image | created_at          | updated_at          |
++----+------------------+-------------+-------------+-------------+-----------+--------------+--------------+----------------+---------------+------------------+------------------------------+-------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------+--------------------------------+------------------+---------------------+---------------------+
+| 29 |             NULL | mbbs-abroad | MBBSABROAD  | MBBS Abroad |         0 |            0 |            0 |             70 |             0 | /mbbs-abroad/    | https://irme.in/mbbs-abroad/ | MBBS Abroad Admission Guidance 2026 | University Comparison & Verified Consultants | IRME | Explore MBBS Abroad admission guidance, university comparison, fees and eligibility support, verified consultant discovery, and transparent information with IRME. | MBBS Abroad Admission Guidance | NULL             | 2026-06-15 19:50:03 | 2026-06-15 19:50:03 |
++----+------------------+-------------+-------------+-------------+-----------+--------------+--------------+----------------+---------------+------------------+------------------------------+-------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------+--------------------------------+------------------+---------------------+---------------------+
++----------------------------+------------+
+| verify_item                | rows_count |
++----------------------------+------------+
+| state_rows_for_mbbs_abroad |          0 |
++----------------------------+------------+
++---------------------------+------------+
+| verify_item               | rows_count |
++---------------------------+------------+
+| city_rows_for_mbbs_abroad |          0 |
++---------------------------+------------+
++-----------------------------------------------------+------------+
+| verify_item                                         | rows_count |
++-----------------------------------------------------+------------+
+| published_course_sitemap_candidates_for_mbbs_abroad |          0 |
++-----------------------------------------------------+------------+
++----------------------------------------------------+------------+
+| verify_item                                        | rows_count |
++----------------------------------------------------+------------+
+| published_state_sitemap_candidates_for_mbbs_abroad |          0 |
++----------------------------------------------------+------------+
++---------------------------------------------------+------------+
+| verify_item                                       | rows_count |
++---------------------------------------------------+------------+
+| published_city_sitemap_candidates_for_mbbs_abroad |          0 |
++---------------------------------------------------+------------+
++-----------------+--------------------+------------+
+| verify_item     | table_name         | rows_count |
++-----------------+--------------------+------------+
+| row_count_after | seo_courses        |         29 |
+| row_count_after | seo_states         |         17 |
+| row_count_after | seo_cities         |        173 |
+| row_count_after | course_state_pages |        228 |
+| row_count_after | course_city_pages  |       3103 |
+| row_count_after | seo_leads          |         99 |
++-----------------+--------------------+------------+
++----+-------------+---------------------------------------------------+-----------+--------------+--------------+----------------+---------------+------------------+---------------------------------+-----------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------+---------------------+
+| id | course_slug | course_name                                       | is_active | is_published | is_indexable | priority_score | quality_score | source_page_path | canonical_url                   | default_title_tpl                                                                                         | default_meta_description_tpl                                                                                                                                                | default_h1_tpl                                                   | updated_at          |
++----+-------------+---------------------------------------------------+-----------+--------------+--------------+----------------+---------------+------------------+---------------------------------+-----------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------+---------------------+
+| 20 | bnys        | Bachelor of Naturopathy and Yogic Sciences (BNYS) |         1 |            1 |            1 |             95 |             0 | NULL             | NULL                            | Bachelor of Naturopathy and Yogic Sciences (BNYS) Admission 2026 | Fees, Eligibility, Career Scope | IRME | Explore Bachelor of Naturopathy and Yogic Sciences (BNYS) admission 2026, fees, eligibility, syllabus overview, and career scope. Get trusted admission guidance with IRME. | Bachelor of Naturopathy and Yogic Sciences (BNYS) Admission 2026 | 2026-04-05 10:49:43 |
+|  8 | bpharma     | B.Pharm (Bachelor of Pharmacy)                    |         1 |            1 |            1 |             86 |            65 | /courses/bpharma | https://irme.in/courses/bpharma | B.Pharm (Bachelor of Pharmacy) Admission 2026 | Fees, Eligibility, Career Scope | IRME                    | Apply for B.Pharm (Bachelor of Pharmacy). Check eligibility, duration, fees, online admission process, scope and career guidance. Contact IRME for admission support.       | B.Pharm (Bachelor of Pharmacy) Admission 2026                    | 2026-04-25 16:24:58 |
+|  1 | cms-ed      | Primary Health Care (CMS ED)                      |         1 |            1 |            1 |            100 |             0 | /cms_ed.php      | NULL                            | Primary Health Care (CMS ED) Admission 2026 | Fees, Eligibility, Career Scope | IRME                      | Explore Primary Health Care (CMS ED) admission 2026, fees, eligibility, syllabus overview, and career scope. Get trusted admission guidance with IRME.                      | Primary Health Care (CMS ED) Admission 2026                      | 2026-04-05 10:49:43 |
+|  7 | dpharma     | D.Pharm (Diploma in Pharmacy)                     |         1 |            1 |            1 |             86 |            65 | /courses/dpharma | https://irme.in/courses/dpharma | D.Pharm (Diploma in Pharmacy) Admission 2026 | Fees, Eligibility, Career Scope | IRME                     | Apply for D.Pharm (Diploma in Pharmacy). Check eligibility, duration, fees, online admission process, scope and career guidance. Contact IRME for admission support.        | D.Pharm (Diploma in Pharmacy) Admission 2026                     | 2026-04-25 16:24:41 |
++----+-------------+---------------------------------------------------+-----------+--------------+--------------+----------------+---------------+------------------+---------------------------------+-----------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------------------------------------------------------------+---------------------+
++-----------------------------------+----------------------------+
+| verify_item                       | existing_mbbs_abroad_leads |
++-----------------------------------+----------------------------+
+| central_lead_mapping_string_check |                          5 |
++-----------------------------------+----------------------------+

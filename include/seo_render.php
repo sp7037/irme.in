@@ -177,6 +177,7 @@ if (!function_exists('seo_format_course_abbreviation')) {
             'dmlt' => 'DMLT',
             'bnys' => 'BNYS',
             'bams' => 'BAMS',
+            'mbbs' => 'MBBS',
             'bems' => 'BEMS',
             'emt' => 'EMT',
             'ott' => 'OTT',
@@ -437,7 +438,7 @@ if (!function_exists('seo_get_related_cities_for_course_state')) {
                 'title' => seo_link_course_admission_in_city('', $courseSlug, $cityName),
                 'url' => seo_build_city_course_url($stateSlug, $courseSlug, $citySlug),
             ];
-            if (count($links) >= max(1, min(10, $limit))) {
+            if (count($links) >= max(1, min(80, $limit))) {
                 break;
             }
         }
@@ -518,6 +519,13 @@ if (!function_exists('seo_get_related_links')) {
             if ($slug === '') {
                 return;
             }
+            if ($slug === 'mbbs-abroad') {
+                $links['static_program_hub'][] = [
+                    'title' => 'MBBS Abroad Guidance Overview',
+                    'url' => seo_build_canonical_url('/mbbs-abroad/'),
+                ];
+                return;
+            }
             $path = seo_resolve_static_course_hub_href($slug);
             if ($path === null) {
                 return;
@@ -593,86 +601,95 @@ if (!function_exists('seo_get_related_links')) {
                 ];
             }
         } elseif (($seoData['type'] ?? '') === 'service_location' && $serviceSlug !== '' && $locationSlug !== '') {
-            $maybeAddStaticHub($serviceSlug);
-            $links['parents'][] = [
-                'title' => seo_course_display_name('', $serviceSlug) . ' — course overview',
-                'url' => seo_course_url($serviceSlug),
-            ];
+            if ($serviceSlug === 'mbbs-abroad') {
+                $links['parents'][] = [
+                    'title' => 'MBBS Abroad Guidance Overview',
+                    'url' => seo_build_canonical_url('/mbbs-abroad/'),
+                ];
+            } else {
+                $links['parents'][] = [
+                    'title' => seo_course_display_name('', $serviceSlug) . ' — course overview',
+                    'url' => seo_course_url($serviceSlug),
+                ];
+            }
             $links['parents'][] = [
                 'title' => 'Explore ' . $stateName,
                 'url' => seo_state_url($locationSlug),
             ];
 
-            $sameState = seo_select_all(
-                "SELECT csp.title, sc.course_slug, sc.course_name
-                 FROM course_state_pages csp
-                 INNER JOIN seo_courses sc ON sc.id = csp.course_id
-                 INNER JOIN seo_states ss ON ss.id = csp.state_id
-                 WHERE ss.state_slug = ?
-                   AND sc.course_slug <> ?
-                   AND csp.is_active = 1 AND csp.is_published = 1 AND csp.is_indexable = 1
-                   AND sc.is_active = 1 AND sc.is_published = 1 AND sc.is_indexable = 1
-                   AND ss.is_active = 1 AND ss.is_excluded = 0
-                 ORDER BY csp.priority_score DESC
-                 LIMIT 6",
-                'ss',
-                $locationSlug,
-                $serviceSlug
-            );
-            foreach ($sameState as $row) {
-                $cslug = (string) ($row['course_slug'] ?? '');
-                $cname = (string) ($row['course_name'] ?? '');
-                $fallback = seo_link_course_in_state($cname, $cslug, $stateName);
-                $links['same_state_other_courses'][] = [
-                    'title' => seo_pretty_internal_link_title(
-                        isset($row['title']) ? (string) $row['title'] : null,
-                        $fallback,
-                        $cname,
-                        $cslug,
-                        $stateName,
-                        $locationSlug
-                    ),
-                    'url' => seo_course_state_url($locationSlug, $row['course_slug']),
-                ];
-            }
+            if ($serviceSlug !== 'mbbs-abroad') {
+                $sameState = seo_select_all(
+                    "SELECT csp.title, sc.course_slug, sc.course_name
+                     FROM course_state_pages csp
+                     INNER JOIN seo_courses sc ON sc.id = csp.course_id
+                     INNER JOIN seo_states ss ON ss.id = csp.state_id
+                     WHERE ss.state_slug = ?
+                       AND sc.course_slug <> ?
+                       AND csp.is_active = 1 AND csp.is_published = 1 AND csp.is_indexable = 1
+                       AND sc.is_active = 1 AND sc.is_published = 1 AND sc.is_indexable = 1
+                       AND ss.is_active = 1 AND ss.is_excluded = 0
+                     ORDER BY csp.priority_score DESC
+                     LIMIT 6",
+                    'ss',
+                    $locationSlug,
+                    $serviceSlug
+                );
+                foreach ($sameState as $row) {
+                    $cslug = (string) ($row['course_slug'] ?? '');
+                    $cname = (string) ($row['course_name'] ?? '');
+                    $fallback = seo_link_course_in_state($cname, $cslug, $stateName);
+                    $links['same_state_other_courses'][] = [
+                        'title' => seo_pretty_internal_link_title(
+                            isset($row['title']) ? (string) $row['title'] : null,
+                            $fallback,
+                            $cname,
+                            $cslug,
+                            $stateName,
+                            $locationSlug
+                        ),
+                        'url' => seo_course_state_url($locationSlug, $row['course_slug']),
+                    ];
+                }
 
-            $sameCourse = seo_select_all(
-                "SELECT csp.title, ss.state_slug, ss.state_name
-                 FROM course_state_pages csp
-                 INNER JOIN seo_courses sc ON sc.id = csp.course_id
-                 INNER JOIN seo_states ss ON ss.id = csp.state_id
-                 WHERE sc.course_slug = ?
-                   AND ss.state_slug <> ?
-                   AND csp.is_active = 1 AND csp.is_published = 1 AND csp.is_indexable = 1
-                   AND sc.is_active = 1 AND sc.is_published = 1 AND sc.is_indexable = 1
-                   AND ss.is_active = 1 AND ss.is_excluded = 0
-                 ORDER BY csp.priority_score DESC
-                 LIMIT 6",
-                'ss',
-                $serviceSlug,
-                $locationSlug
-            );
-            foreach ($sameCourse as $row) {
-                $st = trim((string) ($row['state_name'] ?? ''));
-                $stSlug = trim((string) ($row['state_slug'] ?? ''));
-                $fallback = seo_link_course_in_state('', $serviceSlug, $st);
-                $links['same_course_other_states'][] = [
-                    'title' => seo_pretty_internal_link_title(
-                        isset($row['title']) ? (string) $row['title'] : null,
-                        $fallback,
-                        '',
-                        $serviceSlug,
-                        $st,
-                        $stSlug
-                    ),
-                    'url' => seo_course_state_url($row['state_slug'], $serviceSlug),
-                ];
+                $sameCourse = seo_select_all(
+                    "SELECT csp.title, ss.state_slug, ss.state_name
+                     FROM course_state_pages csp
+                     INNER JOIN seo_courses sc ON sc.id = csp.course_id
+                     INNER JOIN seo_states ss ON ss.id = csp.state_id
+                     WHERE sc.course_slug = ?
+                       AND ss.state_slug <> ?
+                       AND csp.is_active = 1 AND csp.is_published = 1 AND csp.is_indexable = 1
+                       AND sc.is_active = 1 AND sc.is_published = 1 AND sc.is_indexable = 1
+                       AND ss.is_active = 1 AND ss.is_excluded = 0
+                     ORDER BY csp.priority_score DESC
+                     LIMIT 6",
+                    'ss',
+                    $serviceSlug,
+                    $locationSlug
+                );
+                foreach ($sameCourse as $row) {
+                    $st = trim((string) ($row['state_name'] ?? ''));
+                    $stSlug = trim((string) ($row['state_slug'] ?? ''));
+                    $fallback = seo_link_course_in_state('', $serviceSlug, $st);
+                    $links['same_course_other_states'][] = [
+                        'title' => seo_pretty_internal_link_title(
+                            isset($row['title']) ? (string) $row['title'] : null,
+                            $fallback,
+                            '',
+                            $serviceSlug,
+                            $st,
+                            $stSlug
+                        ),
+                        'url' => seo_course_state_url($row['state_slug'], $serviceSlug),
+                    ];
+                }
             }
 
             // Course-state page without ?city=: show in-state city links from course_city_pages (not seo_cities alone).
             if (!$isCityContext) {
                 require_once __DIR__ . '/seo_static_course_links.php';
-                $links['course_state_same_state_cities'] = seo_fetch_course_city_links_for_course_state($locationSlug, $serviceSlug, 16);
+                $cityLinkLimit = $serviceSlug === 'mbbs-abroad' ? 80 : 16;
+                $links['course_state_same_state_cities'] = seo_fetch_course_city_links_for_course_state($locationSlug, $serviceSlug, $cityLinkLimit);
             }
         }
 
@@ -687,17 +704,33 @@ if (!function_exists('seo_get_related_links')) {
 
             if ($serviceSlug !== '') {
                 // Course-state-city pages.
-                $maybeAddStaticHub($serviceSlug);
-                $links['parents'][] = [
-                    'title' => seo_course_display_name('', $serviceSlug) . ' — course overview',
-                    'url' => seo_course_url($serviceSlug),
-                ];
+                if ($serviceSlug === 'mbbs-abroad') {
+                    $links['parents'][] = [
+                        'title' => 'MBBS Abroad Guidance Overview',
+                        'url' => seo_build_canonical_url('/mbbs-abroad/'),
+                    ];
+                    if ($locationSlug !== '') {
+                        $links['parents'][] = [
+                            'title' => 'MBBS Abroad Admission in ' . $stateName,
+                            'url' => seo_course_state_url($locationSlug, $serviceSlug),
+                        ];
+                    }
+                } else {
+                    $maybeAddStaticHub($serviceSlug);
+                    $links['parents'][] = [
+                        'title' => seo_course_display_name('', $serviceSlug) . ' — course overview',
+                        'url' => seo_course_url($serviceSlug),
+                    ];
+                }
                 $links['parents'][] = [
                     'title' => 'Explore ' . $stateName,
                     'url' => seo_state_url($locationSlug),
                 ];
-                $links['city_other_courses'] = seo_get_city_courses_for_state($locationSlug, $citySlug, $cityName, $serviceSlug, 8);
-                $links['city_same_course_other_cities'] = seo_get_related_cities_for_course_state($locationSlug, $serviceSlug, $citySlug, 8);
+                if ($serviceSlug !== 'mbbs-abroad') {
+                    $links['city_other_courses'] = seo_get_city_courses_for_state($locationSlug, $citySlug, $cityName, $serviceSlug, 8);
+                }
+                $cityRelatedLimit = $serviceSlug === 'mbbs-abroad' ? 80 : 8;
+                $links['city_same_course_other_cities'] = seo_get_related_cities_for_course_state($locationSlug, $serviceSlug, $citySlug, $cityRelatedLimit);
             } else {
                 // State-city pages.
                 $links['city_popular_courses'] = seo_get_city_courses_for_state($locationSlug, $citySlug, $cityName, null, 8);
@@ -724,8 +757,6 @@ if (!function_exists('seo_render_internal_links')) {
             return '';
         }
 
-        $html = '<section class="py-4"><div class="container">';
-
         $stateNameForCityHeading = trim((string) ($seoData['raw']['state_name'] ?? ''));
         if ($stateNameForCityHeading === '') {
             $stateNameForCityHeading = ucwords(str_replace('-', ' ', (string) ($seoData['context']['location_slug'] ?? '')));
@@ -734,13 +765,30 @@ if (!function_exists('seo_render_internal_links')) {
             $stateNameForCityHeading = 'This State';
         }
 
+        $isMbbsAbroad = trim((string) ($seoData['context']['service_slug'] ?? '')) === 'mbbs-abroad';
+        if ($isMbbsAbroad) {
+            $html = '<section class="irme-related-links irme-related-links-mbbs py-4"><style>
+.irme-related-links-mbbs .irme-link-section{margin-bottom:26px;}
+.irme-related-links-mbbs .irme-link-heading{font-size:1.35rem;font-weight:700;margin:0 0 14px;color:#111827;}
+.irme-related-links-mbbs .irme-link-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;}
+.irme-related-links-mbbs .irme-link-card{display:flex;align-items:center;gap:12px;min-height:62px;padding:13px 14px;border:1px solid #dbe7f3;border-radius:8px;background:#fff;text-decoration:none;color:#0f172a;box-shadow:0 6px 18px rgba(15,23,42,.05);transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease,background .16s ease;}
+.irme-related-links-mbbs .irme-link-card:hover{transform:translateY(-2px);border-color:#0b63b6;background:#f8fbff;box-shadow:0 12px 28px rgba(15,23,42,.10);color:#0b63b6;text-decoration:none;}
+.irme-related-links-mbbs .irme-link-icon{flex:0 0 34px;width:34px;height:34px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;background:#eaf4ff;color:#0b63b6;font-size:15px;}
+.irme-related-links-mbbs .irme-link-text{font-weight:600;line-height:1.3;}
+.irme-related-links-mbbs .irme-link-note{display:block;margin-top:2px;font-size:.76rem;color:#64748b;font-weight:500;}
+@media (max-width:575.98px){.irme-related-links-mbbs .irme-link-grid{grid-template-columns:1fr}.irme-related-links-mbbs .irme-link-card{min-height:58px}}
+</style><div class="container-fluid px-3 px-lg-5">';
+        } else {
+            $html = '<section class="py-4"><div class="container">';
+        }
+
         $sections = [
-            'static_program_hub' => 'IRME program overview (static hub)',
+            'static_program_hub' => $isMbbsAbroad ? 'MBBS Abroad Guidance Links' : 'IRME program overview (static hub)',
             'city_parent_state' => 'Explore Parent State Page',
             'parents' => 'Explore Parent Pages',
-            'course_state_same_state_cities' => 'This Course in ' . $stateNameForCityHeading . ' Cities',
+            'course_state_same_state_cities' => $isMbbsAbroad ? 'MBBS Abroad in ' . $stateNameForCityHeading . ' Cities' : 'This Course in ' . $stateNameForCityHeading . ' Cities',
             'city_other_courses' => 'Other Courses In This City',
-            'city_same_course_other_cities' => 'This Course In Other Cities Of This State',
+            'city_same_course_other_cities' => $isMbbsAbroad ? 'MBBS Abroad In Other ' . $stateNameForCityHeading . ' Cities' : 'This Course In Other Cities Of This State',
             'city_popular_courses' => 'Explore Popular Courses In This City',
             'city_other_cities_in_state' => 'Other Cities In This State',
             'same_state_other_courses' => 'Other Courses In This State',
@@ -753,12 +801,28 @@ if (!function_exists('seo_render_internal_links')) {
             if (empty($links[$key])) {
                 continue;
             }
-            $html .= '<h3 class="h5 mt-3 mb-2">' . seo_safe_output($heading) . '</h3><div class="row g-2 mb-2">';
-            foreach ($links[$key] as $link) {
-                $html .= '<div class="col-md-6"><a class="text-decoration-none" href="' . seo_safe_output($link['url']) . '">';
-                $html .= seo_safe_output($link['title']) . '</a></div>';
+            if ($isMbbsAbroad) {
+                $isCityGroup = in_array($key, ['course_state_same_state_cities', 'city_same_course_other_cities', 'city_other_cities_in_state'], true);
+                $iconClass = $isCityGroup ? 'fas fa-location-dot' : 'fas fa-compass';
+                $note = $isCityGroup ? 'City guidance page' : 'Related guidance page';
+                $html .= '<div class="irme-link-section">';
+                $html .= '<h3 class="irme-link-heading">' . seo_safe_output($heading) . '</h3>';
+                $html .= '<div class="irme-link-grid">';
+                foreach ($links[$key] as $link) {
+                    $html .= '<a class="irme-link-card" href="' . seo_safe_output($link['url']) . '">';
+                    $html .= '<span class="irme-link-icon" aria-hidden="true"><i class="' . $iconClass . '"></i></span>';
+                    $html .= '<span><span class="irme-link-text">' . seo_safe_output($link['title']) . '</span><span class="irme-link-note">' . seo_safe_output($note) . '</span></span>';
+                    $html .= '</a>';
+                }
+                $html .= '</div></div>';
+            } else {
+                $html .= '<h3 class="h5 mt-3 mb-2">' . seo_safe_output($heading) . '</h3><div class="row g-2 mb-2">';
+                foreach ($links[$key] as $link) {
+                    $html .= '<div class="col-md-6"><a class="text-decoration-none" href="' . seo_safe_output($link['url']) . '">';
+                    $html .= seo_safe_output($link['title']) . '</a></div>';
+                }
+                $html .= '</div>';
             }
-            $html .= '</div>';
         }
         $html .= '</div></section>';
         return $html;

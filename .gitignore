@@ -18,6 +18,17 @@ school_db
 !/docs/.gitkeep
 !/docs/RAZORPAY_WEBHOOK_SETUP.md
 
+# ----- Secrets / credentials (NEVER commit) -----
+/include/config.php
+/admin/include/config.php
+*.env
+.env
+
+# ----- Local DB dumps (data, not code) -----
+/Database_BK/*.sql
+/Database_BK/*.csv
+/deployment/backups/*.sql
+
 # ----- Logs and debug -----
 *.log
 /logs/*.log

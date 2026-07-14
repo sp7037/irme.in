@@ -1,5 +1,8 @@
 <?php
 include('include/config.php');
+require_once dirname(__DIR__) . '/include/student_application.php';
+irme_student_application_ensure_schema($conn);
+$activeMenu = 'students_status';
 if($_SESSION['aid']=='' && $_SESSION['type']=='')
 {
   header('location:index.php');
@@ -101,7 +104,8 @@ include_once($sidebar);
                             
                              <div class="card-header d-flex justify-content-between align-items-center">
                                 <div>
-                                    <strong class="card-title">unActive Students List</strong>  <span style="color:red"><?=$msg?></span>
+                                    <strong class="card-title">Inactive Students</strong>
+                                <small class="text-muted ml-2">(Archived / suspended by admin)</small>  <span style="color:red"><?=$msg?></span>
                                 </div>
                                 <div>
                                     <!-- Bulk actions -->
@@ -129,7 +133,7 @@ include_once($sidebar);
                                     <tbody>
                 <?php 
                 $sno=1;
-                $fetch_query=mysqli_query($conn,"select * from students where  status=0 order by id desc");
+                $fetch_query=mysqli_query($conn,"SELECT * FROM students WHERE status = 0 AND application_status = 'approved' ORDER BY id DESC");
                 while($data=mysqli_fetch_array($fetch_query))
                 {
                     $center=mysqli_fetch_array(mysqli_query($conn,"select * from center where id='".$data['centerid']."'"));

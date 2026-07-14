@@ -133,6 +133,44 @@ function webhook_mark_order_paid($conn, $orderId, $paymentId, $orderRow) {
     return $ok;
 }
 
+// Helper: mark student registration fee paid (webhook)
+function webhook_mark_student_reg_fee_paid($conn, $studentId, $paymentId, $rzOrderId, $amountPaise) {
+    require_once dirname(__DIR__) . '/include/student_application.php';
+    $studentId = (int) $studentId;
+    $res = mysqli_query($conn, "SELECT id, amount, registration_fee_status, email, name, courseid FROM students WHERE id = {$studentId} LIMIT 1");
+    $row = $res ? mysqli_fetch_assoc($res) : null;
+    if (!$row || ($row['registration_fee_status'] ?? '') === 'paid') {
+        return $row ? true : false;
+    }
+    $expectedPaise = (int) round((float) ($row['amount'] ?? IRME_STUDENT_REG_FEE_INR) * 100);
+    if ($expectedPaise < 1) {
+        $expectedPaise = (int) IRME_STUDENT_REG_FEE_INR * 100;
+    }
+    if ($amountPaise !== $expectedPaise) {
+        webhook_log('Student reg fee amount mismatch', ['student_id' => $studentId, 'expected_paise' => $expectedPaise, 'got_paise' => $amountPaise]);
+        return false;
+    }
+    if (!irme_student_mark_reg_fee_paid($conn, $studentId, $paymentId, $rzOrderId)) {
+        return false;
+    }
+    $courseName = 'your course';
+    $cq = mysqli_query($conn, 'SELECT coursename FROM course WHERE id = ' . (int) ($row['courseid'] ?? 0) . ' LIMIT 1');
+    if ($cq && ($cr = mysqli_fetch_assoc($cq))) {
+        $courseName = $cr['coursename'];
+    }
+    try {
+        irme_send_registration_fee_paid_email((string) $row['email'], (string) $row['name'], $courseName, $paymentId);
+    } catch (Throwable $e) {
+        webhook_log('Student reg fee email failed', ['student_id' => $studentId, 'err' => $e->getMessage()]);
+    }
+    return true;
+}
+
+function webhook_find_student_by_rz_order($conn, $rzOrderId) {
+    $esc = mysqli_real_escape_string($conn, $rzOrderId);
+    return mysqli_fetch_assoc(mysqli_query($conn, "SELECT id, amount, registration_fee_status FROM students WHERE orderid = '{$esc}' LIMIT 1"));
+}
+
 // Process by event type (keep minimal work for fast response)
 if ($eventName === 'payment.captured') {
     $entity = $payload['payload']['payment']['entity'] ?? null;
@@ -165,7 +203,14 @@ if ($eventName === 'payment.captured') {
                 webhook_log('Amount mismatch', ['order_id' => $orderRow['id'], 'expected_paise' => $expectedPaise, 'got_paise' => $amountPaise]);
             }
         } else {
-            webhook_log('Order not found for razorpay_order_id', ['rz_order_id' => $rzOrderId]);
+            $studentRow = webhook_find_student_by_rz_order($conn, $rzOrderId);
+            if ($studentRow && ($studentRow['registration_fee_status'] ?? '') !== 'paid') {
+                if (webhook_mark_student_reg_fee_paid($conn, (int) $studentRow['id'], $paymentId, $rzOrderId, $amountPaise)) {
+                    mysqli_query($conn, "UPDATE razorpay_webhook_events SET order_id=" . (int) $studentRow['id'] . " WHERE event_id='$eventIdEsc'");
+                }
+            } else {
+                webhook_log('Order not found for razorpay_order_id', ['rz_order_id' => $rzOrderId]);
+            }
         }
     }
 } elseif ($eventName === 'order.paid') {
@@ -192,6 +237,12 @@ if ($eventName === 'payment.captured') {
                         webhook_log('Order email failed', ['order_id' => $orderRow['id'], 'err' => $e->getMessage()]);
                     }
                 }
+            } elseif (!$orderRow) {
+                $studentRow = webhook_find_student_by_rz_order($conn, $rzOrderId);
+                if ($studentRow && ($studentRow['registration_fee_status'] ?? '') !== 'paid') {
+                    $amountPaise = (int)($orderEntity['amount_paid'] ?? $orderEntity['amount'] ?? 0);
+                    webhook_mark_student_reg_fee_paid($conn, (int) $studentRow['id'], $paymentId, $rzOrderId, $amountPaise);
+                }
             }
         }
     }
@@ -200,6 +251,8 @@ if ($eventName === 'payment.captured') {
     if ($entity && !empty($entity['order_id'])) {
         $rzOrderIdEsc = mysqli_real_escape_string($conn, $entity['order_id']);
         mysqli_query($conn, "UPDATE shop_orders SET status='failed' WHERE razorpay_order_id='$rzOrderIdEsc' AND status='pending'");
+        require_once dirname(__DIR__) . '/include/student_application.php';
+        irme_student_mark_reg_fee_failed($conn, $entity['order_id']);
     }
 } elseif (strpos($eventName, 'refund.') === 0) {
     $entity = $payload['payload']['refund']['entity'] ?? $payload['payload']['payment']['entity'] ?? null;

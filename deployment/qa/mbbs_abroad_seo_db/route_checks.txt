@@ -1,0 +1,16 @@
+﻿
+Url                                                Status ContainsMbbsSlug ContainsPhpWarning Canonical                
+---                                                ------ ---------------- ------------------ ---------                
+/irme.in/mbbs-abroad/                                 200             True              False https://irme.in/mbbs-a...
+/irme.in/courses/bnys                                 200             True              False https://irme.in/course...
+/irme.in/assam/bnys-admission                         200             True              False https://irme.in/assam/...
+/irme.in/assam/bnys-admission?city=guwahati           200             True              False https://irme.in/assam/...
+/irme.in/courses/mbbs-abroad                          404            False              False                          
+/irme.in/assam/mbbs-abroad-admission                  404            False              False                          
+/irme.in/assam/mbbs-abroad-admission?city=guwahati    404            False              False                          
+/irme.in/sitemap_courses.php                          200            False              False                          
+/irme.in/sitemap_course_states.php                    200            False              False                          
+/irme.in/sitemap_course_cities.php                    200            False              False                          
+
+
+

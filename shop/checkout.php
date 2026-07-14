@@ -4,7 +4,12 @@
  */
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/includes/product_image.php';
+require_once __DIR__ . '/includes/shop_settings.php';
 require_once __DIR__ . '/../include/irme_whatsapp_book.php';
+
+$shopCheckout = shop_get_checkout_settings($conn);
+$codEnabled = $shopCheckout['cod_enabled'];
+$codShippingCharge = $shopCheckout['cod_shipping_charge'];
 
 $slug = $_GET['product'] ?? 'cms-ed-book';
 $slug = mysqli_real_escape_string($conn, $slug);
@@ -69,6 +74,8 @@ if ($errPayment === 'payment' && $errPending) {
                         <input type="hidden" name="coupon_code" id="couponCodeInput" value="">
                         <input type="hidden" name="discount_amount" id="discountAmountInput" value="0">
                         <input type="hidden" name="total" id="totalInput" value="<?= $subtotal ?>">
+                        <input type="hidden" name="shipping_charge" id="shippingChargeInput" value="0">
+                        <input type="hidden" name="payment_method" id="paymentMethodInput" value="razorpay">
 
                         <div class="row g-3">
                             <div class="col-12">
@@ -80,8 +87,9 @@ if ($errPayment === 'payment' && $errPending) {
                                 <input type="email" name="customer_email" class="form-control shop-input" required>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">Phone</label>
-                                <input type="tel" name="customer_phone" class="form-control shop-input" maxlength="20">
+                                <label class="form-label">Phone <span id="phoneRequiredMark" class="text-danger" style="display:none">*</span></label>
+                                <input type="tel" name="customer_phone" id="customerPhone" class="form-control shop-input" maxlength="20">
+                                <small id="phoneCodHint" class="text-muted" style="display:none">Required for Cash on Delivery</small>
                             </div>
 
                             <div class="col-12"><hr class="my-3"></div>
@@ -107,15 +115,23 @@ if ($errPayment === 'payment' && $errPending) {
                             </div>
 
                             <div class="col-12"><hr class="my-3"></div>
-                            <div class="col-md-8">
-                                <label class="form-label">Coupon Code</label>
-                                <input type="text" id="couponInput" class="form-control shop-input" placeholder="Enter coupon">
+                            <div class="col-12">
+                                <button type="button" class="coupon-toggle-link" id="couponToggleBtn" aria-expanded="false" aria-controls="couponFormWrap">
+                                    <i class="fas fa-tag me-1"></i> Have a coupon code?
+                                </button>
+                                <div class="coupon-form-wrap is-hidden" id="couponFormWrap">
+                                    <p class="coupon-form-hint mb-2">Please enter your coupon if you have one.</p>
+                                    <div class="row g-2">
+                                        <div class="col-md-8">
+                                            <input type="text" id="couponInput" class="form-control shop-input" placeholder="Enter coupon code" autocomplete="off">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <button type="button" id="applyCouponBtn" class="btn btn-outline-secondary w-100">Apply</button>
+                                        </div>
+                                    </div>
+                                    <div id="couponMsg" class="mt-2"></div>
+                                </div>
                             </div>
-                            <div class="col-md-4">
-                                <label class="form-label">&nbsp;</label>
-                                <button type="button" id="applyCouponBtn" class="btn btn-outline-secondary w-100">Apply</button>
-                            </div>
-                            <div class="col-12" id="couponMsg"></div>
                         </div>
                     </form>
                 </div>
@@ -131,16 +147,44 @@ if ($errPayment === 'payment' && $errPending) {
                         </div>
                     </div>
                     <hr>
-                    <div class="d-flex justify-content-between mb-2"><span>Subtotal</span><span id="subtotalDisplay">₹<?= number_format($subtotal, 0) ?></span></div>
-                    <div class="d-flex justify-content-between mb-2 text-success" id="discountRow" style="display:none"><span>Coupon</span><span id="discountDisplay">-₹0</span></div>
+                    <div class="checkout-summary-row"><span>Subtotal</span><span id="subtotalDisplay">₹<?= number_format($subtotal, 0) ?></span></div>
+                    <div class="checkout-summary-row text-success is-hidden" id="discountRow"><span>Coupon</span><span id="discountDisplay">-₹0</span></div>
+                    <div class="checkout-summary-row is-hidden" id="shippingRow"><span>COD shipping</span><span id="shippingDisplay">₹0</span></div>
+                    <div class="checkout-summary-row text-success" id="freeDeliveryRow"><span><i class="fas fa-truck me-1"></i> Delivery</span><span>Free</span></div>
                     <hr>
                     <div class="d-flex justify-content-between fs-5 fw-bold"><span>Total</span><span id="totalDisplay">₹<?= number_format($subtotal, 0) ?></span></div>
 
-                    <button type="submit" form="checkoutForm" id="payBtn" class="btn shop-btn-primary w-100 mt-4" disabled>
-                        <i class="fas fa-lock me-2"></i> <span id="payBtnText">Proceed to Pay</span>
+                    <div class="payment-methods mt-4">
+                        <p class="payment-methods-label mb-2">Choose payment</p>
+                        <div class="payment-option payment-option--active" data-method="razorpay" role="button" tabindex="0" aria-pressed="true">
+                            <div class="payment-option__main">
+                                <span class="payment-option__radio"></span>
+                                <div>
+                                    <strong>Pay Now</strong>
+                                    <span class="payment-option__badge">Recommended</span>
+                                    <p class="payment-option__hint mb-0">UPI, cards, netbanking · <span class="text-success">Free delivery</span></p>
+                                </div>
+                            </div>
+                            <i class="fas fa-shield-alt payment-option__icon"></i>
+                        </div>
+                        <?php if ($codEnabled): ?>
+                        <div class="payment-option payment-option--cod" data-method="cod" role="button" tabindex="0" aria-pressed="false">
+                            <div class="payment-option__main">
+                                <span class="payment-option__radio"></span>
+                                <div>
+                                    <strong>Cash on Delivery</strong>
+                                    <p class="payment-option__hint mb-0">Pay when you receive · +₹<?= number_format($codShippingCharge, 0) ?> shipping</p>
+                                </div>
+                            </div>
+                        </div>
+                        <?php endif; ?>
+                    </div>
+
+                    <button type="submit" form="checkoutForm" id="payBtn" class="btn shop-btn-primary shop-pay-btn w-100 mt-3" disabled>
+                        <i class="fas fa-lock me-2" id="payBtnIcon"></i> <span id="payBtnText">Pay Now — ₹<?= number_format($subtotal, 0) ?></span>
                     </button>
-                    <p id="payBtnHint" class="small text-muted mt-2" style="display:none">Enter a valid 6-digit PIN code to enable payment</p>
-                    <p class="small text-muted mt-2 text-center">Secure payment via Razorpay</p>
+                    <p id="payBtnHint" class="small text-muted mt-2" style="display:none">Enter a valid 6-digit PIN code to continue</p>
+                    <p class="small text-muted mt-2 text-center" id="paymentFooterNote">Secure checkout powered by Razorpay</p>
                     <?php if (($product['slug'] ?? '') === 'cms-ed-book'): ?>
                     <a href="<?= htmlspecialchars(irme_whatsapp_cms_ed_book_membership_url(), ENT_QUOTES, 'UTF-8') ?>" class="btn btn-success w-100 mt-2" target="_blank" rel="noopener noreferrer" onclick="typeof trackWhatsAppClick === 'function' && trackWhatsAppClick('checkout_book_wa')"><i class="fab fa-whatsapp me-2"></i>Buy on WhatsApp</a>
                     <a href="<?= htmlspecialchars($BASE_URL . '/cms-ed-book', ENT_QUOTES, 'UTF-8') ?>" class="btn btn-outline-secondary w-100 mt-2 btn-sm">Handbook &amp; membership details</a>
@@ -151,52 +195,141 @@ if ($errPayment === 'payment' && $errPending) {
     </div>
 </section>
 
+<link rel="stylesheet" href="<?= $SHOP_BASE ?>/assets/shop.css?v=3">
 <script>
 (function() {
     const base = '<?= $apiBase ?>';
     const subtotalVal = <?= $subtotal ?>;
-    let discountVal = 0, totalVal = subtotalVal;
+    const codShipping = <?= $codEnabled ? $codShippingCharge : 0 ?>;
+    const codEnabled = <?= $codEnabled ? 'true' : 'false' ?>;
+    let discountVal = 0, shippingVal = 0, totalVal = subtotalVal;
     let pincodeValid = false;
+    let paymentMethod = 'razorpay';
 
     const pincodeInput = document.getElementById('pincodeInput');
     const stateInput = document.getElementById('stateInput');
     const cityInput = document.getElementById('cityInput');
     const pincodeFeedback = document.getElementById('pincodeFeedback');
     const payBtn = document.getElementById('payBtn');
+    const payBtnText = document.getElementById('payBtnText');
+    const payBtnIcon = document.getElementById('payBtnIcon');
     const couponInput = document.getElementById('couponInput');
     const applyCouponBtn = document.getElementById('applyCouponBtn');
     const couponMsg = document.getElementById('couponMsg');
     const couponCodeInput = document.getElementById('couponCodeInput');
     const discountAmountInput = document.getElementById('discountAmountInput');
     const totalInput = document.getElementById('totalInput');
+    const shippingChargeInput = document.getElementById('shippingChargeInput');
+    const paymentMethodInput = document.getElementById('paymentMethodInput');
+    const paymentOptions = document.querySelectorAll('.payment-option');
+    const discountRow = document.getElementById('discountRow');
+    const shippingRow = document.getElementById('shippingRow');
+    const freeDeliveryRow = document.getElementById('freeDeliveryRow');
+    const couponToggleBtn = document.getElementById('couponToggleBtn');
+    const couponFormWrap = document.getElementById('couponFormWrap');
 
-    function updateTotals() {
-        totalVal = Math.max(0, subtotalVal - discountVal);
-        document.getElementById('subtotalDisplay').textContent = '₹' + subtotalVal.toFixed(0);
-        document.getElementById('totalDisplay').textContent = '₹' + totalVal.toFixed(0);
+    if (couponToggleBtn && couponFormWrap) {
+        couponToggleBtn.addEventListener('click', function() {
+            const open = couponFormWrap.classList.toggle('is-hidden');
+            couponToggleBtn.setAttribute('aria-expanded', open ? 'false' : 'true');
+            couponToggleBtn.classList.toggle('coupon-toggle-link--open', !open);
+            if (!open) {
+                document.getElementById('couponInput').focus();
+            }
+        });
+    }
+
+    function formatRs(n) { return '₹' + Math.round(n).toLocaleString('en-IN'); }
+
+    function showRow(el, show) {
+        if (!el) return;
+        el.classList.toggle('is-hidden', !show);
+    }
+
+    function updatePaymentUI() {
+        const baseTotal = Math.max(0, subtotalVal - discountVal);
+        shippingVal = (paymentMethod === 'cod' && codEnabled) ? codShipping : 0;
+        totalVal = baseTotal + shippingVal;
+
+        document.getElementById('subtotalDisplay').textContent = formatRs(subtotalVal);
+        document.getElementById('totalDisplay').textContent = formatRs(totalVal);
         totalInput.value = totalVal;
         discountAmountInput.value = discountVal;
-        if (discountVal > 0) {
-            document.getElementById('discountRow').style.display = 'flex';
-            document.getElementById('discountDisplay').textContent = '-₹' + discountVal.toFixed(0);
+        shippingChargeInput.value = shippingVal;
+        paymentMethodInput.value = paymentMethod;
+
+        if (paymentMethod === 'cod' && shippingVal > 0) {
+            showRow(shippingRow, true);
+            showRow(freeDeliveryRow, false);
+            document.getElementById('shippingDisplay').textContent = formatRs(shippingVal);
         } else {
-            document.getElementById('discountRow').style.display = 'none';
+            showRow(shippingRow, false);
+            showRow(freeDeliveryRow, true);
+        }
+
+        if (discountVal > 0) {
+            showRow(discountRow, true);
+            document.getElementById('discountDisplay').textContent = '-' + formatRs(discountVal);
+        } else {
+            showRow(discountRow, false);
+        }
+
+        if (paymentMethod === 'cod') {
+            payBtnText.textContent = 'Place COD Order — ' + formatRs(totalVal);
+            payBtnIcon.className = 'fas fa-box me-2';
+            document.getElementById('paymentFooterNote').textContent = 'You pay cash when the book is delivered';
+            document.getElementById('phoneRequiredMark').style.display = 'inline';
+            document.getElementById('phoneCodHint').style.display = 'block';
+            document.getElementById('customerPhone').setAttribute('required', 'required');
+        } else {
+            payBtnText.textContent = 'Pay Now — ' + formatRs(totalVal);
+            payBtnIcon.className = 'fas fa-lock me-2';
+            document.getElementById('paymentFooterNote').textContent = 'Secure checkout powered by Razorpay';
+            document.getElementById('phoneRequiredMark').style.display = 'none';
+            document.getElementById('phoneCodHint').style.display = 'none';
+            document.getElementById('customerPhone').removeAttribute('required');
         }
     }
 
-    function checkPayEnabled() {
-        payBtn.disabled = !pincodeValid;
-        document.getElementById('payBtnHint').style.display = pincodeValid ? 'none' : 'block';
+    function setPaymentMethod(method) {
+        if (method === 'cod' && !codEnabled) return;
+        paymentMethod = method;
+        paymentOptions.forEach(function(opt) {
+            const active = opt.getAttribute('data-method') === method;
+            opt.classList.toggle('payment-option--active', active);
+            opt.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        updatePaymentUI();
     }
 
-    // Prevent double submit and show loading
+    paymentOptions.forEach(function(opt) {
+        opt.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            setPaymentMethod(opt.getAttribute('data-method'));
+        });
+        opt.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setPaymentMethod(opt.getAttribute('data-method'));
+            }
+        });
+    });
+
+    function checkPayEnabled() {
+        const ready = pincodeValid;
+        payBtn.disabled = !ready;
+        payBtn.classList.toggle('shop-pay-btn--ready', ready);
+        document.getElementById('payBtnHint').style.display = ready ? 'none' : 'block';
+    }
+
     const checkoutForm = document.getElementById('checkoutForm');
     checkoutForm.addEventListener('submit', function() {
         payBtn.disabled = true;
-        document.getElementById('payBtnText').textContent = 'Redirecting...';
+        payBtn.classList.remove('shop-pay-btn--ready');
+        payBtnText.textContent = paymentMethod === 'cod' ? 'Placing order…' : 'Redirecting to payment…';
     });
 
-    // PIN code lookup
     let pincodeTimeout;
     pincodeInput.addEventListener('input', function() {
         const pin = this.value.replace(/\D/g, '');
@@ -240,7 +373,6 @@ if ($errPayment === 'payment' && $errPending) {
         }, 400);
     });
 
-    // Coupon
     applyCouponBtn.addEventListener('click', function() {
         const code = couponInput.value.trim();
         if (!code) return;
@@ -256,25 +388,23 @@ if ($errPayment === 'payment' && $errPending) {
             .then(function(data) {
                 if (data.success) {
                     discountVal = parseFloat(data.discount) || 0;
-                    totalVal = parseFloat(data.total) || Math.max(0, subtotalVal - discountVal);
                     couponCodeInput.value = code;
                     couponMsg.innerHTML = '<span class="text-success">' + (data.message || 'Coupon applied!') + '</span>';
-                    updateTotals();
                 } else {
                     couponCodeInput.value = '';
                     discountVal = 0;
                     couponMsg.innerHTML = '<span class="text-danger">' + (data.error || 'Invalid coupon') + '</span>';
-                    updateTotals();
                 }
+                updatePaymentUI();
             })
             .catch(function() {
                 couponMsg.innerHTML = '<span class="text-danger">Could not apply coupon. Check connection or try again.</span>';
             });
     });
 
-    updateTotals();
+    updatePaymentUI();
+    checkPayEnabled();
 })();
 </script>
-<link rel="stylesheet" href="<?= $SHOP_BASE ?>/assets/shop.css">
 <?php include dirname(__DIR__) . '/include/footer.php'; ?>
 <?php include dirname(__DIR__) . '/include/foot.php'; ?>

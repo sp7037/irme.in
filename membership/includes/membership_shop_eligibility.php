@@ -28,7 +28,7 @@ function membership_get_cms_ed_product_id($conn): ?int
 
 /**
  * Find a paid (or dispatched) book order for email + optional phone match.
- * Strongest signal: status IN ('paid','dispatched') AND razorpay_payment_id IS NOT NULL.
+ * Strongest signal: status IN ('paid','shiprocket_sent','dispatched') AND razorpay_payment_id IS NOT NULL.
  *
  * @return array|null shop_orders row or null
  */
@@ -48,7 +48,7 @@ function membership_find_verified_book_order_for_contact($conn, string $email, s
     $sql = "SELECT o.* FROM shop_orders o
             INNER JOIN shop_order_items i ON i.order_id = o.id AND i.product_id = " . (int) $pid . "
             WHERE LOWER(TRIM(o.customer_email)) = '$emailEsc'
-              AND o.status IN ('paid','dispatched')
+              AND o.status IN ('paid','shiprocket_sent','dispatched')
               AND o.razorpay_payment_id IS NOT NULL AND o.razorpay_payment_id != ''
             ORDER BY o.id DESC LIMIT 1";
     $r = mysqli_query($conn, $sql);
@@ -66,7 +66,7 @@ function membership_find_verified_book_order_for_contact($conn, string $email, s
                 INNER JOIN shop_order_items i ON i.order_id = o.id AND i.product_id = " . (int) $pid . "
                 WHERE LOWER(TRIM(o.customer_email)) = '$emailEsc'
                   AND REPLACE(REPLACE(REPLACE(REPLACE(o.customer_phone,' ',''),'-',''),'+',''),'(','') LIKE '%" . $digitsEsc . "%'
-                  AND o.status IN ('paid','dispatched')
+                  AND o.status IN ('paid','shiprocket_sent','dispatched')
                   AND o.razorpay_payment_id IS NOT NULL AND o.razorpay_payment_id != ''
                 ORDER BY o.id DESC LIMIT 1";
             $r2 = mysqli_query($conn, $sql2);
@@ -110,7 +110,7 @@ function membership_find_verified_book_order_by_order_number($conn, string $orde
             INNER JOIN shop_order_items i ON i.order_id = o.id AND i.product_id = " . (int) $pid . "
             WHERE o.order_number = '$onEsc'
               AND LOWER(TRIM(o.customer_email)) = '$emailEsc'
-              AND o.status IN ('paid','dispatched')
+              AND o.status IN ('paid','shiprocket_sent','dispatched')
               AND o.razorpay_payment_id IS NOT NULL AND o.razorpay_payment_id != ''
             LIMIT 1";
     $r = mysqli_query($conn, $sql);

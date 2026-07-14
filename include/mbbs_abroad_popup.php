@@ -20,6 +20,13 @@ if (!function_exists('irme_mbbs_popup_should_render')) {
         $path = strtolower((string) parse_url($uri, PHP_URL_PATH));
         $script = strtolower((string) ($_SERVER['SCRIPT_NAME'] ?? ''));
         $haystack = $path . ' ' . $script;
+        $pathSegments = array_values(array_filter(explode('/', trim($path, '/')), static function ($part) {
+            return $part !== '';
+        }));
+        $lastPathSegment = (string) end($pathSegments);
+        if ($lastPathSegment === 'mbbs-abroad' || $lastPathSegment === 'mbbs-abroad.php') {
+            return false;
+        }
 
         $excludedPrefixes = [
             '/admin',
@@ -55,7 +62,6 @@ if (!function_exists('irme_mbbs_popup_should_render')) {
             'contact.php',
             'whatsapp-counselling',
             'mbbs-abroad-popup-lead',
-            'mbbs-abroad',
         ];
         foreach ($excludedNeedles as $needle) {
             if (strpos($haystack, $needle) !== false) {
@@ -85,14 +91,14 @@ $csrfToken = irme_mbbs_popup_csrf_create();
 $renderedAt = (string) time();
 ?>
 <style>
-.irme-mbbs-promo{position:fixed;right:22px;bottom:86px;z-index:998;display:none;width:min(360px,calc(100vw - 32px));font-family:inherit}
-.irme-mbbs-promo.is-visible{display:block}
-.irme-mbbs-tab{position:fixed;right:0;top:45%;z-index:997;display:none;writing-mode:vertical-rl;transform:translateY(-50%) rotate(180deg);border:0;border-radius:10px 0 0 10px;background:#0b5cab;color:#fff;box-shadow:0 14px 34px rgba(15,23,42,.2);font-weight:800;font-size:13px;letter-spacing:.2px;padding:14px 9px;cursor:pointer;overflow:hidden}
+.irme-mbbs-promo{position:fixed;right:0;top:50%;bottom:auto;z-index:998;display:block;width:min(360px,calc(100vw - 46px));font-family:inherit;transform:translate(108%,-50%);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .26s ease,transform .26s ease,visibility 0s linear .26s}
+.irme-mbbs-promo.is-visible{transform:translate(0,-50%);opacity:1;visibility:visible;pointer-events:auto;transition:opacity .26s ease,transform .26s ease,visibility 0s linear 0s}
+.irme-mbbs-tab{position:fixed;right:0;top:50%;z-index:997;display:none;writing-mode:vertical-rl;transform:translateY(-50%) rotate(180deg);border:0;border-radius:10px 0 0 10px;background:#0b5cab;color:#fff;box-shadow:0 14px 34px rgba(15,23,42,.2);font-weight:800;font-size:13px;letter-spacing:.2px;padding:14px 9px;cursor:pointer;overflow:hidden}
 .irme-mbbs-tab.is-visible{display:inline-flex;align-items:center;justify-content:center}
 .irme-mbbs-tab.is-visible::before{content:"";position:absolute;inset:-35%;background:linear-gradient(0deg,transparent,rgba(255,193,7,.24),rgba(255,111,97,.74),rgba(255,224,130,.32),transparent);transform:translateY(-120%);animation:irme-mbbs-tab-shine 4.8s ease-in-out infinite}
 .irme-mbbs-tab.is-visible::after{content:"";position:absolute;inset:-3px;border-radius:12px 0 0 12px;border:2px solid rgba(255,111,97,.78);animation:irme-mbbs-tab-pulse 3.6s ease-in-out infinite;pointer-events:none}
 .irme-mbbs-card,.irme-mbbs-modal-panel{background:#fff;border:1px solid rgba(15,23,42,.12);border-radius:14px;box-shadow:0 18px 48px rgba(15,23,42,.18);color:#172033}
-.irme-mbbs-card{padding:16px 16px 14px}
+.irme-mbbs-card{padding:16px 16px 14px;border-right:0;border-radius:14px 0 0 14px}
 .irme-mbbs-close{position:absolute;right:10px;top:8px;border:0;background:#eef2f7;color:#172033;border-radius:999px;width:32px;height:32px;line-height:32px;text-align:center;font-size:20px;cursor:pointer}
 .irme-mbbs-close:focus,.irme-mbbs-tab:focus,.irme-mbbs-btn:focus,.irme-mbbs-link:focus,.irme-mbbs-input:focus,.irme-mbbs-textarea:focus{outline:3px solid rgba(21,101,216,.28);outline-offset:2px}
 .irme-mbbs-label{position:relative;display:inline-block;margin:0 36px 8px 0;padding:4px 9px;border-radius:999px;background:#eaf4ff;color:#0b5cab;font-size:12px;font-weight:700;overflow:hidden;isolation:isolate}
@@ -122,8 +128,8 @@ $renderedAt = (string) time();
 .irme-mbbs-consent{font-size:12px;color:#596a80;line-height:1.4}
 .mbbs-popup-hp{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important}
 @media (max-width: 767px){
-  .irme-mbbs-promo{left:12px;right:12px;bottom:78px;width:auto}
-  .irme-mbbs-tab{top:auto;right:10px;bottom:92px;writing-mode:horizontal-tb;transform:none;border-radius:999px;padding:10px 14px}
+  .irme-mbbs-promo{right:0;left:auto;top:50%;bottom:auto;width:min(330px,calc(100vw - 42px))}
+  .irme-mbbs-tab{right:0;top:50%;bottom:auto;writing-mode:vertical-rl;transform:translateY(-50%) rotate(180deg);border-radius:10px 0 0 10px;padding:13px 8px;max-height:72vh}
   .irme-mbbs-card{padding:14px}
   .irme-mbbs-card h2{font-size:20px}
   .irme-mbbs-modal{align-items:center;padding:10px}
@@ -131,10 +137,10 @@ $renderedAt = (string) time();
   .irme-mbbs-modal-panel .irme-mbbs-close{margin:-4px -4px 4px auto}
 }
 @media (prefers-reduced-motion: no-preference){
-  .irme-mbbs-promo{transform:translateY(10px);opacity:0;transition:opacity .22s ease,transform .22s ease}
-  .irme-mbbs-promo.is-visible{transform:translateY(0);opacity:1}
+  .irme-mbbs-promo{transition:opacity .26s ease,transform .26s ease,visibility 0s linear .26s}
 }
 @media (prefers-reduced-motion: reduce){
+  .irme-mbbs-promo{transition:none}
   .irme-mbbs-tab.is-visible::before,.irme-mbbs-tab.is-visible::after,.irme-mbbs-label::after{animation:none}
 }
 @keyframes irme-mbbs-tab-shine{0%,42%{transform:translateY(-120%)}58%,100%{transform:translateY(120%)}}
@@ -142,7 +148,7 @@ $renderedAt = (string) time();
 @keyframes irme-mbbs-label-shine{0%,38%{transform:translateX(-125%)}62%,100%{transform:translateX(125%)}}
 </style>
 
-<div class="irme-mbbs-promo" id="irme-mbbs-promo" role="dialog" aria-labelledby="irme-mbbs-title" aria-describedby="irme-mbbs-desc" data-endpoint="<?= irme_mbbs_popup_h($endpoint) ?>" data-success-url="<?= irme_mbbs_popup_h($landingUrl) ?>">
+<div class="irme-mbbs-promo" id="irme-mbbs-promo" role="dialog" aria-hidden="true" aria-labelledby="irme-mbbs-title" aria-describedby="irme-mbbs-desc" data-endpoint="<?= irme_mbbs_popup_h($endpoint) ?>" data-success-url="<?= irme_mbbs_popup_h($landingUrl) ?>">
   <div class="irme-mbbs-card">
     <button type="button" class="irme-mbbs-close" data-mbbs-close-card aria-label="Close MBBS Abroad popup">&times;</button>
     <span class="irme-mbbs-label">MBBS Abroad Guidance</span>
@@ -156,7 +162,7 @@ $renderedAt = (string) time();
   </div>
 </div>
 
-<button type="button" class="irme-mbbs-tab" id="irme-mbbs-tab" aria-label="Open MBBS Abroad guidance" data-mbbs-open-tab>MBBS Abroad</button>
+<button type="button" class="irme-mbbs-tab" id="irme-mbbs-tab" aria-label="Open MBBS Abroad guidance" aria-expanded="false" data-mbbs-open-tab>MBBS Abroad</button>
 
 <div class="irme-mbbs-modal" id="irme-mbbs-modal" aria-hidden="true">
   <div class="irme-mbbs-modal-panel" role="dialog" aria-modal="true" aria-labelledby="irme-mbbs-form-title" aria-describedby="irme-mbbs-form-help">
@@ -221,56 +227,42 @@ $renderedAt = (string) time();
 
   var endpoint = form.getAttribute('action') || promo.getAttribute('data-endpoint');
   var successUrl = promo.getAttribute('data-success-url') || '/mbbs-abroad/?submitted=1';
-  var submitKey = 'irmeMbbsPopupSubmittedUntil';
-  var sessionCloseKey = 'irmeMbbsPopupSessionCloseCount';
-  var day = 24 * 60 * 60 * 1000;
-  var reopenDelay = 24000;
-  var maxAutoReopens = 2;
+  var autoPeekDelay = 1400;
+  var autoHideDelay = 3000;
   var submitBtn = document.getElementById('irme-mbbs-submit');
   var statusBox = document.getElementById('irme-mbbs-status');
   var lastFocus = null;
-  var reopenTimer = null;
+  var autoHideTimer = null;
 
-  function storageGet(key) {
-    try { return parseInt(window.localStorage.getItem(key) || '0', 10) || 0; } catch (e) { return 0; }
-  }
-  function storageSet(key, value) {
-    try { window.localStorage.setItem(key, String(value)); } catch (e) {}
-  }
-  function sessionGet(key) {
-    try { return parseInt(window.sessionStorage.getItem(key) || '0', 10) || 0; } catch (e) { return 0; }
-  }
-  function sessionSet(key, value) {
-    try { window.sessionStorage.setItem(key, String(value)); } catch (e) {}
-  }
-  function hiddenByFrequency() {
-    return storageGet(submitKey) > Date.now();
-  }
-  function showPromo() {
-    if (hiddenByFrequency()) return;
-    if (reopenTimer) {
-      window.clearTimeout(reopenTimer);
-      reopenTimer = null;
+  function clearAutoHide() {
+    if (autoHideTimer) {
+      window.clearTimeout(autoHideTimer);
+      autoHideTimer = null;
     }
+  }
+  function setTabExpanded(isExpanded) {
+    if (tabButton) tabButton.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
+  }
+  function showPromo(options) {
+    options = options || {};
+    clearAutoHide();
     if (tabButton) tabButton.classList.remove('is-visible');
+    setTabExpanded(true);
+    promo.setAttribute('aria-hidden', 'false');
     promo.classList.add('is-visible');
+    if (options.autoHide) {
+      autoHideTimer = window.setTimeout(closePromo, autoHideDelay);
+    }
   }
   function showTab() {
-    if (hiddenByFrequency()) return;
+    setTabExpanded(false);
     if (tabButton) tabButton.classList.add('is-visible');
   }
-  function closePromo(options) {
-    options = options || {};
+  function closePromo() {
+    clearAutoHide();
     promo.classList.remove('is-visible');
+    promo.setAttribute('aria-hidden', 'true');
     showTab();
-    if (options.autoReopen) {
-      var count = sessionGet(sessionCloseKey);
-      sessionSet(sessionCloseKey, count + 1);
-      if (count < maxAutoReopens) {
-        if (reopenTimer) window.clearTimeout(reopenTimer);
-        reopenTimer = window.setTimeout(showPromo, reopenDelay);
-      }
-    }
   }
   function openModal() {
     lastFocus = document.activeElement;
@@ -334,21 +326,18 @@ $renderedAt = (string) time();
     statusBox.appendChild(text);
     statusBox.appendChild(link);
   }
-
-  window.setTimeout(function(){
-    if (sessionGet(sessionCloseKey) > 0) showTab();
-    else showPromo();
-  }, 6500);
-  promo.querySelector('[data-mbbs-close-card]').addEventListener('click', function(){ closePromo({ autoReopen: true }); });
-  if (tabButton) tabButton.addEventListener('click', showPromo);
-  promo.querySelector('[data-mbbs-open-form]').addEventListener('click', function(){ fillContext(); openModal(); });
+  showTab();
+  window.setTimeout(function(){ showPromo({ autoHide: true }); }, autoPeekDelay);
+  promo.querySelector('[data-mbbs-close-card]').addEventListener('click', closePromo);
+  if (tabButton) tabButton.addEventListener('click', function(){ showPromo({ autoHide: false }); });
+  promo.querySelector('[data-mbbs-open-form]').addEventListener('click', function(){ clearAutoHide(); fillContext(); openModal(); });
   modal.querySelector('[data-mbbs-close-modal]').addEventListener('click', closeModal);
   modal.addEventListener('click', function(e){ if (e.target === modal) closeModal(); });
   document.addEventListener('keydown', function(e){
     if (e.key === 'Escape') {
       if (modal.classList.contains('is-open')) closeModal();
       else if (promo.classList.contains('is-visible')) {
-        closePromo({ autoReopen: true });
+        closePromo();
       }
     }
   });
@@ -381,10 +370,11 @@ $renderedAt = (string) time();
         var response = result.response;
         var data = result.data;
         if (response.ok && data && data.ok) {
-          storageSet(submitKey, Date.now() + (30 * day));
-          if (reopenTimer) window.clearTimeout(reopenTimer);
+          clearAutoHide();
           if (tabButton) tabButton.classList.remove('is-visible');
+          setTabExpanded(false);
           promo.classList.remove('is-visible');
+          promo.setAttribute('aria-hidden', 'true');
           showSuccessRedirect('Thank you. Your MBBS Abroad guidance request has been received. Our team will contact you shortly.');
           form.reset();
           window.setTimeout(function(){ window.location.href = successUrl; }, 2200);

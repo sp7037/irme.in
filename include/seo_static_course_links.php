@@ -292,7 +292,8 @@ if (!function_exists('seo_static_fetch_course_city_link_rows')) {
                 LEFT JOIN seo_cities ci ON ci.id = ccp.city_id
                 WHERE ccp.course_id = ?
                   AND ccp.is_active = 1 AND ccp.is_published = 1 AND ccp.is_indexable = 1
-                  AND sc.is_active = 1 AND sc.is_published = 1 AND sc.is_indexable = 1
+                  AND sc.is_active = 1 AND sc.is_published = 1
+                  AND (sc.is_indexable = 1 OR sc.course_slug = 'mbbs-abroad')
                   AND ss.is_active = 1 AND ss.is_excluded = 0
                   AND (ci.id IS NULL OR ci.is_active = 1)
                 ORDER BY ss.state_name ASC, IFNULL(ci.city_name, '') ASC
@@ -307,7 +308,8 @@ if (!function_exists('seo_static_fetch_course_city_link_rows')) {
                 INNER JOIN seo_states ss ON ss.id = ccp.state_id
                 WHERE ccp.course_id = ?
                   AND ccp.is_active = 1 AND ccp.is_published = 1 AND ccp.is_indexable = 1
-                  AND sc.is_active = 1 AND sc.is_published = 1 AND sc.is_indexable = 1
+                  AND sc.is_active = 1 AND sc.is_published = 1
+                  AND (sc.is_indexable = 1 OR sc.course_slug = 'mbbs-abroad')
                   AND ss.is_active = 1 AND ss.is_excluded = 0
                 ORDER BY ss.state_name ASC, city_name ASC
                 LIMIT {$lim}";
@@ -396,7 +398,8 @@ if (!function_exists('seo_fetch_course_city_links_for_course_state')) {
                 WHERE ss.state_slug = ?
                   AND sc.course_slug = ?
                   AND ccp.is_active = 1 AND ccp.is_published = 1 AND ccp.is_indexable = 1
-                  AND sc.is_active = 1 AND sc.is_published = 1 AND sc.is_indexable = 1
+                  AND sc.is_active = 1 AND sc.is_published = 1
+                  AND (sc.is_indexable = 1 OR sc.course_slug = 'mbbs-abroad')
                   AND ss.is_active = 1 AND ss.is_excluded = 0
                   AND (ci.id IS NULL OR ci.is_active = 1)
                   {$excludedSql}
@@ -414,7 +417,8 @@ if (!function_exists('seo_fetch_course_city_links_for_course_state')) {
                 WHERE ss.state_slug = ?
                   AND sc.course_slug = ?
                   AND ccp.is_active = 1 AND ccp.is_published = 1 AND ccp.is_indexable = 1
-                  AND sc.is_active = 1 AND sc.is_published = 1 AND sc.is_indexable = 1
+                  AND sc.is_active = 1 AND sc.is_published = 1
+                  AND (sc.is_indexable = 1 OR sc.course_slug = 'mbbs-abroad')
                   AND ss.is_active = 1 AND ss.is_excluded = 0
                 ORDER BY city_name ASC
                 LIMIT {$lim}";

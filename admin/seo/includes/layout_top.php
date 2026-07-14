@@ -43,4 +43,8 @@
                 <a class="btn btn-sm btn-outline-primary" href="<?= $admin_base ?>/seo/insights.php">Insights</a>
                 <a class="btn btn-sm btn-outline-primary" href="<?= $admin_base ?>/seo/tools.php">Tools</a>
                 <a class="btn btn-sm btn-outline-success" href="<?= $admin_base ?>/seo_leads.php">Lead Management</a>
+                <a class="btn btn-sm btn-outline-dark" href="<?= $admin_base ?>/counsellors.php">Counsellors</a>
+                <a class="btn btn-sm btn-outline-dark" href="<?= $admin_base ?>/counsellor_monitor.php">Live Activity Monitor</a>
+                <a class="btn btn-sm btn-outline-dark" href="<?= $admin_base ?>/counsellor_activity.php">Activity Reports</a>
+                <a class="btn btn-sm btn-outline-dark" href="<?= $admin_base ?>/lead_reports.php">Lead Reports</a>
             </div>

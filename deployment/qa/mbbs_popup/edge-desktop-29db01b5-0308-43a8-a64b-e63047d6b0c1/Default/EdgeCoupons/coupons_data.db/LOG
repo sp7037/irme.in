@@ -1,0 +1,5 @@
+2026/06/15-14:05:22.695 5c24 Creating DB D:\xampp\htdocs\irme.in\deployment\qa\mbbs_popup\edge-desktop-29db01b5-0308-43a8-a64b-e63047d6b0c1\Default\EdgeCoupons/coupons_data.db since it was missing.
+2026/06/15-14:05:22.786 5c24 Reusing MANIFEST D:\xampp\htdocs\irme.in\deployment\qa\mbbs_popup\edge-desktop-29db01b5-0308-43a8-a64b-e63047d6b0c1\Default\EdgeCoupons/coupons_data.db/MANIFEST-000001
+2026/06/15-14:05:30.864 3728 Level-0 table #5: started
+2026/06/15-14:05:30.870 3728 Level-0 table #5: 682669 bytes OK
+2026/06/15-14:05:30.877 3728 Delete type=0 #3

@@ -1,5 +1,6 @@
 <?php
 include("include/config.php");
+require_once dirname(__DIR__) . '/include/student_application.php';
 if($_SESSION['aid']=='' && $_SESSION['type']=='')
 {
   header('location:index.php');
@@ -127,22 +128,37 @@ include_once($sidebar);
                  
                  
                   <tr>
-                  <th>Head Photo</th>
-                 <th>Attach 1</th>
-                 <th>Attach 2</th>
-                 <th>Attach 3</th>
-                 <th>Attach 4</th>
-                
+                  <th>Photo</th>
+                 <th>PAN Doc</th>
+                 <th>Aadhaar</th>
+                 <th>10th</th>
+                 <th>12th</th>
+                 <th>Higher Qual.</th>
                 </tr>
               </thead>
                                     <tbody>
-            
+                <?php
+                $docLabels = irme_student_document_labels();
+                ?>
                 <tr class="gradeA">
-                  <td><a target="_blank" href="../simg/header/<?=$data['photo'];?>"><img src="../simg/header/<?=$data['photo'];?>" style="height:150;width:150px;"></a></td>
-                  <td><a target="_blank" href="../simg/image1/<?=$data['image'];?>" style="color:blue;">Attach 1</a></td>
-                  <td><a target="_blank" href="../simg/image2/<?=$data['image1'];?>" style="color:blue;">Attach 2</a></td>
-                  <td><a target="_blank" href="../simg/image3/<?=$data['image2'];?>" style="color:blue;">Attach 3</a></td>
-                   <td><a target="_blank" href="../simg/image4/<?=$data['image3'];?>" style="color:blue;">Attach 4</a></td>
+                  <?php foreach (array_keys($docLabels) as $docField):
+                    $fn = trim((string)($data[$docField] ?? ''));
+                    $url = $fn !== '' ? '../' . irme_student_doc_url($docField, $fn) : '';
+                    $label = $docLabels[$docField]['label'];
+                  ?>
+                  <td>
+                    <?php if ($fn === ''): ?>
+                      <span class="text-muted">—</span>
+                    <?php elseif ($docField === 'photo' && irme_student_is_image_file($fn)): ?>
+                      <a target="_blank" href="<?= htmlspecialchars($url) ?>"><img src="<?= htmlspecialchars($url) ?>" alt="<?= htmlspecialchars($label) ?>" style="height:120px;width:120px;object-fit:cover;border-radius:4px;"></a>
+                    <?php elseif (irme_student_is_image_file($fn)): ?>
+                      <a target="_blank" href="<?= htmlspecialchars($url) ?>"><img src="<?= htmlspecialchars($url) ?>" alt="<?= htmlspecialchars($label) ?>" style="max-height:80px;max-width:100px;object-fit:cover;"></a><br>
+                      <small><a target="_blank" href="<?= htmlspecialchars($url) ?>"><?= htmlspecialchars($label) ?></a></small>
+                    <?php else: ?>
+                      <a target="_blank" href="<?= htmlspecialchars($url) ?>" class="btn btn-sm btn-outline-primary"><i class="fa fa-file-pdf"></i> <?= htmlspecialchars($label) ?></a>
+                    <?php endif; ?>
+                  </td>
+                  <?php endforeach; ?>
                </tr>
                  
                  

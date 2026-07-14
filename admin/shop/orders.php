@@ -12,8 +12,35 @@ $activeMenu = 'shop';
 
 include __DIR__ . '/../include/config.php';
 
-// Run migration if needed (add dispatched status)
-@mysqli_query($conn, "ALTER TABLE shop_orders MODIFY COLUMN status ENUM('pending','paid','failed','cancelled','dispatched') DEFAULT 'pending'");
+$shopSettingsFile = __DIR__ . '/../../shop/includes/shop_settings.php';
+if (!is_file($shopSettingsFile)) {
+    $root = dirname(dirname(__DIR__));
+    $shopSettingsFile = $root . '/shop/includes/shop_settings.php';
+}
+if (is_file($shopSettingsFile)) {
+    require_once $shopSettingsFile;
+}
+
+if ($conn && function_exists('shop_ensure_settings_schema')) {
+    @shop_ensure_settings_schema($conn);
+}
+if ($conn && function_exists('shop_backfill_cod_orders')) {
+    @shop_backfill_cod_orders($conn);
+}
+
+$shiprocketEnabled = false;
+$codShippingForJs = 80;
+if ($conn && function_exists('shop_get_setting')) {
+    $shiprocketEnabled = shop_get_setting($conn, 'shiprocket_enabled', '0') === '1';
+    $codShippingForJs = function_exists('shop_get_cod_shipping_charge')
+        ? (float) shop_get_cod_shipping_charge($conn)
+        : (float) shop_get_setting($conn, 'cod_shipping_charge', '80');
+}
+
+// Run migration if needed (order status values)
+@mysqli_query($conn, "ALTER TABLE shop_orders MODIFY COLUMN status ENUM('pending','paid','shiprocket_sent','failed','cancelled','dispatched') DEFAULT 'pending'");
+// Backfill: orders already pushed to Shiprocket should show as Sent to Shiprocket
+@mysqli_query($conn, "UPDATE shop_orders SET status='shiprocket_sent' WHERE status='paid' AND shiprocket_shipment_id IS NOT NULL AND shiprocket_shipment_id != ''");
 
 // Reminder log for pending payment follow-ups (email / WhatsApp)
 @mysqli_query($conn, "CREATE TABLE IF NOT EXISTS shop_order_reminder_log (
@@ -66,7 +93,8 @@ $where = "1=1";
 if ($filter === 'pending') $where = "status='pending'";
 elseif ($filter === 'paid') $where = "status='paid'";
 elseif ($filter === 'dispatched') $where = "status='dispatched'";
-elseif ($filter === 'successful') $where = "status IN ('paid','dispatched')";
+elseif ($filter === 'shiprocket') $where = "status='shiprocket_sent'";
+elseif ($filter === 'successful') $where = "status IN ('paid','shiprocket_sent','dispatched')";
 
 $perPage = 10;
 $page = max(1, (int)($_GET['page'] ?? 1));
@@ -184,6 +212,7 @@ $currentDateTime = date('l, F j, Y - g:i A');
                         <a href="?filter=all" class="btn btn-<?= $filter === 'all' ? 'primary' : 'outline-secondary' ?>">All</a>
                         <a href="?filter=pending" class="btn btn-<?= $filter === 'pending' ? 'warning' : 'outline-secondary' ?>">Pending</a>
                         <a href="?filter=paid" class="btn btn-<?= $filter === 'paid' ? 'success' : 'outline-secondary' ?>">Paid</a>
+                        <a href="?filter=shiprocket" class="btn btn-<?= $filter === 'shiprocket' ? 'primary' : 'outline-secondary' ?>">Sent to Shiprocket</a>
                         <a href="?filter=dispatched" class="btn btn-<?= $filter === 'dispatched' ? 'info' : 'outline-secondary' ?>">Dispatched</a>
                         <a href="?filter=successful" class="btn btn-<?= $filter === 'successful' ? 'success' : 'outline-secondary' ?>">Paid + Dispatched</a>
                     </div>
@@ -201,6 +230,7 @@ $currentDateTime = date('l, F j, Y - g:i A');
                                     <th>Customer</th>
                                     <th>Phone</th>
                                     <th>Total</th>
+                                    <th>Payment</th>
                                     <th>Status</th>
                                     <th>Date</th>
                                     <th>Actions</th>
@@ -210,7 +240,8 @@ $currentDateTime = date('l, F j, Y - g:i A');
                             <?php
                             $srNo = $offset + 1;
                             foreach ($orders as $o):
-                                $statusClass = ['pending'=>'warning','paid'=>'success','dispatched'=>'info','failed'=>'danger','cancelled'=>'secondary'][$o['status']] ?? 'secondary';
+                                $statusLabels = ['pending'=>'Pending','paid'=>'Paid','shiprocket_sent'=>'Sent to Shiprocket','dispatched'=>'Dispatched','failed'=>'Failed','cancelled'=>'Cancelled'];
+                                $statusClass = ['pending'=>'warning','paid'=>'success','shiprocket_sent'=>'primary','dispatched'=>'info','failed'=>'danger','cancelled'=>'secondary'][$o['status']] ?? 'secondary';
                                 $oid = (int) $o['id'];
                                 $rl = $reminderLast[$oid] ?? ['email' => null, 'whatsapp' => null];
                                 $lastEmailLbl = !empty($rl['email']) ? date('d M Y, g:i A', strtotime($rl['email'])) : 'Never sent';
@@ -226,23 +257,30 @@ $currentDateTime = date('l, F j, Y - g:i A');
                                 <td><?= htmlspecialchars($o['customer_phone'] ?? '-') ?></td>
                                 <td>₹<?= number_format($o['total'], 0) ?></td>
                                 <td>
+                                    <?php if (function_exists('shop_order_is_cod') && shop_order_is_cod($o, $conn)): ?>
+                                    <span class="badge badge-secondary">COD</span>
+                                    <?php else: ?>
+                                    <span class="badge badge-light border">Online</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td>
                                     <form method="post" class="d-inline status-form" onclick="event.stopPropagation()" data-order-id="<?= $oid ?>" data-current-status="<?= htmlspecialchars($o['status']) ?>">
                                         <input type="hidden" name="update_status" value="1">
                                         <input type="hidden" name="order_id" value="<?= $oid ?>">
-                                        <select name="status" class="form-control form-control-sm status-select" style="width:auto;min-width:100px">
-                                            <option value="pending" <?= $o['status']==='pending'?'selected':'' ?>>Pending</option>
-                                            <option value="paid" <?= $o['status']==='paid'?'selected':'' ?>>Paid</option>
-                                            <option value="dispatched" <?= $o['status']==='dispatched'?'selected':'' ?>>Dispatched</option>
-                                            <option value="failed" <?= $o['status']==='failed'?'selected':'' ?>>Failed</option>
-                                            <option value="cancelled" <?= $o['status']==='cancelled'?'selected':'' ?>>Cancelled</option>
+                                        <select name="status" class="form-control form-control-sm status-select" style="width:auto;min-width:130px">
+                                            <?php foreach ($statusLabels as $stVal => $stLbl):
+                                                if ($stVal === 'shiprocket_sent' && $o['status'] !== 'shiprocket_sent') continue;
+                                            ?>
+                                            <option value="<?= htmlspecialchars($stVal) ?>" <?= $o['status']===$stVal?'selected':'' ?>><?= htmlspecialchars($stLbl) ?></option>
+                                            <?php endforeach; ?>
                                         </select>
                                     </form>
                                 </td>
                                 <td><?= date('d M Y H:i', strtotime($o['created_at'])) ?></td>
-                                <td onclick="event.stopPropagation()">
-                                    <small class="text-primary d-inline-block mr-2">View details</small>
+                                <td>
+                                    <button type="button" class="btn btn-link btn-sm p-0 text-primary view-order-btn" data-order-id="<?= $oid ?>">View details</button>
                                     <?php if ($o['status'] === 'pending'): ?>
-                                    <form method="post" class="d-inline" onsubmit="return confirm('Delete this pending order? This cannot be undone.');">
+                                    <form method="post" class="d-inline" onclick="event.stopPropagation()" onsubmit="return confirm('Delete this pending order? This cannot be undone.');">
                                         <input type="hidden" name="delete_order" value="1">
                                         <input type="hidden" name="order_id" value="<?= $oid ?>">
                                         <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete pending order"><i class="fas fa-trash-alt"></i></button>
@@ -252,7 +290,7 @@ $currentDateTime = date('l, F j, Y - g:i A');
                             </tr>
                             <?php if ($o['status'] === 'pending'): ?>
                             <tr class="pending-reminder-subrow order-row" style="cursor:pointer" data-id="<?= $oid ?>" title="Open order details">
-                                <td colspan="8" class="p-0 border-top-0">
+                                <td colspan="9" class="p-0 border-top-0">
                                     <div class="pending-reminder-bar">
                                         <div class="d-flex flex-wrap align-items-center" style="gap:8px;">
                                             <span class="badge badge-warning text-dark mr-1">Pending payment</span>
@@ -269,7 +307,7 @@ $currentDateTime = date('l, F j, Y - g:i A');
                             <?php endif; ?>
                             <?php endforeach; ?>
                             <?php if (empty($orders)): ?>
-                            <tr><td colspan="8" class="text-center text-muted py-4">No orders found.</td></tr>
+                            <tr><td colspan="9" class="text-center text-muted py-4">No orders found.</td></tr>
                             <?php endif; ?>
                             </tbody>
                         </table>
@@ -387,6 +425,8 @@ $currentDateTime = date('l, F j, Y - g:i A');
 <script>
 var apiBase = '<?= $shop_base ?>/api';
 var reminderApi = '<?= $admin_base ?>/shop/pending-reminder-api.php';
+var shiprocketEnabled = <?= $shiprocketEnabled ? 'true' : 'false' ?>;
+var codShippingCharge = <?= json_encode($codShippingForJs) ?>;
 
 function updateReminderLabels(orderId, lastEmailAt, lastWaAt) {
     if (lastEmailAt) {
@@ -491,50 +531,169 @@ $(document).on('click', '.reminder-history-btn', function(e) {
         });
 });
 
+function orderIsCod(o) {
+    if (!o) return false;
+    if (o.payment_method === 'cod' || o.gateway === 'cod') return true;
+    if (o.razorpay_payment_id) return false;
+    var sub = parseFloat(o.subtotal) || 0;
+    var disc = parseFloat(o.discount_amount) || 0;
+    var total = parseFloat(o.total) || 0;
+    var ship = parseFloat(o.shipping_charge) || 0;
+    var net = Math.max(0, sub - disc);
+    if (ship > 0 && Math.abs(total - (net + ship)) < 0.02) return true;
+    if (total > net + 0.01 && codShippingCharge > 0 && Math.abs(total - (net + codShippingCharge)) < 0.02) return true;
+    return false;
+}
+
+function openOrderModal(id) {
+    if (!id) return;
+    document.getElementById('modalBody').innerHTML = '<p class="text-muted">Loading...</p>';
+    $('#orderModal').modal('show');
+    fetch(apiBase + '/order-detail.php?id=' + id)
+        .then(function(r) { return r.json(); })
+        .then(function(o) {
+            if (o.error) { document.getElementById('modalBody').innerHTML = '<p class="text-danger">' + o.error + '</p>'; return; }
+            document.getElementById('modalOrderNo').textContent = o.order_number;
+            var items = (o.items || []).map(function(i) {
+                return '<tr><td>' + escapeHtml(i.product_title) + '</td><td>' + i.quantity + '</td><td>₹' + parseFloat(i.total).toFixed(0) + '</td></tr>';
+            }).join('');
+            var isCod = orderIsCod(o);
+            var statusLabels = {pending:'Pending',paid:'Paid',shiprocket_sent:'Sent to Shiprocket',dispatched:'Dispatched',failed:'Failed',cancelled:'Cancelled'};
+            var statusCls = {pending:'warning',paid:'success',shiprocket_sent:'primary',dispatched:'info',failed:'danger',cancelled:'secondary'}[o.status] || 'secondary';
+            var statusLabel = statusLabels[o.status] || o.status;
+            if (isCod && o.status === 'paid') statusLabel = 'Confirmed (COD)';
+            var payMethod = isCod ? 'Cash on Delivery' : 'Online (Razorpay)';
+            var shipCharge = parseFloat(o.shipping_charge || 0);
+            if (isCod && shipCharge <= 0) {
+                var net = Math.max(0, (parseFloat(o.subtotal) || 0) - (parseFloat(o.discount_amount) || 0));
+                shipCharge = Math.max(0, (parseFloat(o.total) || 0) - net);
+            }
+            var html = '<table class="table table-sm mb-3"><thead><tr><th>Item</th><th>Qty</th><th>Amount</th></tr></thead><tbody>' + items + '</tbody></table>' +
+                '<table class="table table-sm">' +
+                '<tr><th>Customer</th><td>' + escapeHtml(o.customer_name) + '</td></tr>' +
+                '<tr><th>Email</th><td>' + escapeHtml(o.customer_email) + '</td></tr>' +
+                '<tr><th>Phone</th><td>' + escapeHtml(o.customer_phone || '-') + '</td></tr>' +
+                '<tr><th>Payment</th><td>' + (isCod ? '<span class="badge badge-secondary">COD</span> ' : '') + escapeHtml(payMethod) + '</td></tr>' +
+                '<tr><th>Subtotal</th><td>₹' + parseFloat(o.subtotal).toFixed(0) + '</td></tr>' +
+                '<tr><th>Discount</th><td>' + (parseFloat(o.discount_amount) > 0 ? '-₹' + parseFloat(o.discount_amount).toFixed(0) + (o.coupon_code ? ' (' + escapeHtml(o.coupon_code) + ')' : '') : '-') + '</td></tr>' +
+                (isCod && shipCharge > 0 ? '<tr><th>COD Shipping</th><td>₹' + shipCharge.toFixed(0) + '</td></tr>' : '') +
+                (!isCod ? '<tr><th>Delivery</th><td class="text-success">Free</td></tr>' : '') +
+                '<tr><th>Total</th><td><strong>₹' + parseFloat(o.total).toFixed(0) + '</strong>' + (isCod ? ' <small class="text-muted">(collect on delivery)</small>' : '') + '</td></tr>' +
+                '<tr><th>Status</th><td><span id="modalOrderStatus" class="badge badge-' + statusCls + '">' + escapeHtml(statusLabel) + '</span></td></tr>' +
+                '<tr><th>Shipping Address</th><td>' + escapeHtml(o.shipping_address) + '<br>' + escapeHtml(o.shipping_city) + ', ' + escapeHtml(o.shipping_state) + ' - ' + escapeHtml(o.shipping_pincode) + '</td></tr>' +
+                (!isCod && o.razorpay_payment_id ? '<tr><th>Payment ID</th><td><small>' + escapeHtml(o.razorpay_payment_id) + '</small></td></tr>' : '') +
+                (o.shiprocket_awb ? '<tr><th>Shiprocket AWB</th><td>' + escapeHtml(o.shiprocket_awb) + '</td></tr>' : '') +
+                (o.dispatch ? '<tr><th>Courier</th><td>' + escapeHtml(o.dispatch.courier_service) + '</td></tr><tr><th>Tracking ID</th><td>' + escapeHtml(o.dispatch.tracking_id) + '</td></tr><tr><th>Dispatch Date</th><td>' + escapeHtml(o.dispatch.dispatch_date) + '</td></tr>' + (o.dispatch.remark ? '<tr><th>Remark</th><td>' + escapeHtml(o.dispatch.remark) + '</td></tr>' : '') + dispatchReceiptRow(o.dispatch) : '') +
+                '</table>';
+            if (o.status === 'paid' || o.status === 'shiprocket_sent' || o.status === 'dispatched') {
+                html += '<hr class="my-3"><div class="border rounded p-3 bg-light">' +
+                    '<h6 class="mb-2"><i class="fas fa-shipping-fast mr-1"></i> Shiprocket</h6>';
+                if (shiprocketEnabled) {
+                    html += '<p class="small text-muted mb-2">Push this order to Shiprocket to create a shipment and assign AWB automatically.</p>' +
+                        '<button type="button" class="btn btn-sm btn-outline-primary shiprocket-push-btn" data-order-id="' + o.id + '">' +
+                        (o.shiprocket_shipment_id ? '<i class="fas fa-redo mr-1"></i> Refresh Shiprocket' : '<i class="fas fa-paper-plane mr-1"></i> Push to Shiprocket') +
+                        '</button><span class="small text-muted ml-2 shiprocket-status" data-order-id="' + o.id + '"></span>';
+                } else {
+                    html += '<p class="small text-muted mb-0">Enable Shiprocket in <strong>Admin → Shop → Products → Shop Settings</strong>, then save your API email, password, and pickup location.</p>';
+                }
+                html += '</div>';
+            }
+            if (o.status === 'pending') {
+                html += '<hr class="my-3">' +
+                    '<div class="border rounded p-3 bg-light">' +
+                    '<h6 class="text-warning mb-2"><i class="fas fa-exclamation-circle"></i> Payment pending — send reminder</h6>' +
+                    '<p class="small text-muted mb-2">Email and WhatsApp include a short <strong>product summary</strong>, link to review checkout, and the secure pay link. WhatsApp needs a valid 10-digit Indian mobile on the order.</p>' +
+                    '<div class="d-flex flex-wrap" style="gap:8px;">' +
+                    '<button type="button" class="btn btn-sm btn-remind-email send-pending-email-btn" data-order-id="' + o.id + '" data-order-no="' + escapeAttr(o.order_number) + '"><i class="fas fa-envelope mr-1"></i> Send payment email</button>' +
+                    '<button type="button" class="btn btn-sm btn-remind-wa open-pending-wa-btn" data-order-id="' + o.id + '"><i class="fab fa-whatsapp mr-1"></i> Open WhatsApp</button>' +
+                    '<button type="button" class="btn btn-sm btn-outline-secondary reminder-history-btn" data-order-id="' + o.id + '" data-order-no="' + escapeAttr(o.order_number) + '"><i class="fas fa-history mr-1"></i> History</button>' +
+                    '</div></div>';
+            }
+            document.getElementById('modalBody').innerHTML = html;
+        })
+        .catch(function() { document.getElementById('modalBody').innerHTML = '<p class="text-danger">Failed to load.</p>'; });
+}
+
+$(document).on('click', '.view-order-btn', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    openOrderModal($(this).data('order-id'));
+});
+
 document.querySelectorAll('.order-row').forEach(function(row) {
     row.addEventListener('click', function(e) {
-        if (e.target.tagName === 'SELECT' || e.target.tagName === 'FORM') return;
-        var id = this.getAttribute('data-id');
-        document.getElementById('modalBody').innerHTML = '<p class="text-muted">Loading...</p>';
-        $('#orderModal').modal('show');
-        fetch(apiBase + '/order-detail.php?id=' + id)
-            .then(function(r) { return r.json(); })
-            .then(function(o) {
-                if (o.error) { document.getElementById('modalBody').innerHTML = '<p class="text-danger">' + o.error + '</p>'; return; }
-                document.getElementById('modalOrderNo').textContent = o.order_number;
-                var items = (o.items || []).map(function(i) {
-                    return '<tr><td>' + escapeHtml(i.product_title) + '</td><td>' + i.quantity + '</td><td>₹' + parseFloat(i.total).toFixed(0) + '</td></tr>';
-                }).join('');
-                var statusCls = {pending:'warning',paid:'success',dispatched:'info',failed:'danger',cancelled:'secondary'}[o.status] || 'secondary';
-                var html = '<table class="table table-sm mb-3"><thead><tr><th>Item</th><th>Qty</th><th>Amount</th></tr></thead><tbody>' + items + '</tbody></table>' +
-                    '<table class="table table-sm">' +
-                    '<tr><th>Customer</th><td>' + escapeHtml(o.customer_name) + '</td></tr>' +
-                    '<tr><th>Email</th><td>' + escapeHtml(o.customer_email) + '</td></tr>' +
-                    '<tr><th>Phone</th><td>' + escapeHtml(o.customer_phone || '-') + '</td></tr>' +
-                    '<tr><th>Subtotal</th><td>₹' + parseFloat(o.subtotal).toFixed(0) + '</td></tr>' +
-                    '<tr><th>Discount</th><td>' + (parseFloat(o.discount_amount) > 0 ? '-₹' + parseFloat(o.discount_amount).toFixed(0) + (o.coupon_code ? ' (' + escapeHtml(o.coupon_code) + ')' : '') : '-') + '</td></tr>' +
-                    '<tr><th>Total</th><td><strong>₹' + parseFloat(o.total).toFixed(0) + '</strong></td></tr>' +
-                    '<tr><th>Status</th><td><span class="badge badge-' + statusCls + '">' + o.status + '</span></td></tr>' +
-                    '<tr><th>Shipping Address</th><td>' + escapeHtml(o.shipping_address) + '<br>' + escapeHtml(o.shipping_city) + ', ' + escapeHtml(o.shipping_state) + ' - ' + escapeHtml(o.shipping_pincode) + '</td></tr>' +
-                    (o.razorpay_payment_id ? '<tr><th>Payment ID</th><td><small>' + escapeHtml(o.razorpay_payment_id) + '</small></td></tr>' : '') +
-                    (o.dispatch ? '<tr><th>Courier</th><td>' + escapeHtml(o.dispatch.courier_service) + '</td></tr><tr><th>Tracking ID</th><td>' + escapeHtml(o.dispatch.tracking_id) + '</td></tr><tr><th>Dispatch Date</th><td>' + escapeHtml(o.dispatch.dispatch_date) + '</td></tr>' + (o.dispatch.remark ? '<tr><th>Remark</th><td>' + escapeHtml(o.dispatch.remark) + '</td></tr>' : '') + dispatchReceiptRow(o.dispatch) : '') +
-                    '</table>';
-                if (o.status === 'pending') {
-                    html += '<hr class="my-3">' +
-                        '<div class="border rounded p-3 bg-light">' +
-                        '<h6 class="text-warning mb-2"><i class="fas fa-exclamation-circle"></i> Payment pending — send reminder</h6>' +
-                        '<p class="small text-muted mb-2">Email and WhatsApp include a short <strong>product summary</strong>, link to review checkout, and the secure pay link. WhatsApp needs a valid 10-digit Indian mobile on the order.</p>' +
-                        '<div class="d-flex flex-wrap" style="gap:8px;">' +
-                        '<button type="button" class="btn btn-sm btn-remind-email send-pending-email-btn" data-order-id="' + o.id + '" data-order-no="' + escapeAttr(o.order_number) + '"><i class="fas fa-envelope mr-1"></i> Send payment email</button>' +
-                        '<button type="button" class="btn btn-sm btn-remind-wa open-pending-wa-btn" data-order-id="' + o.id + '"><i class="fab fa-whatsapp mr-1"></i> Open WhatsApp</button>' +
-                        '<button type="button" class="btn btn-sm btn-outline-secondary reminder-history-btn" data-order-id="' + o.id + '" data-order-no="' + escapeAttr(o.order_number) + '"><i class="fas fa-history mr-1"></i> History</button>' +
-                        '</div></div>';
-                }
-                document.getElementById('modalBody').innerHTML = html;
-            })
-            .catch(function() { document.getElementById('modalBody').innerHTML = '<p class="text-danger">Failed to load.</p>'; });
+        if (e.target.closest('select, form, button, .status-form, .view-order-btn')) return;
+        openOrderModal(this.getAttribute('data-id'));
     });
 });
+
+function orderStatusLabel(status, isCod) {
+    var labels = {pending:'Pending',paid:'Paid',shiprocket_sent:'Sent to Shiprocket',dispatched:'Dispatched',failed:'Failed',cancelled:'Cancelled'};
+    if (isCod && status === 'paid') return 'Confirmed (COD)';
+    return labels[status] || status;
+}
+function orderStatusBadgeClass(status) {
+    return {pending:'warning',paid:'success',shiprocket_sent:'primary',dispatched:'info',failed:'danger',cancelled:'secondary'}[status] || 'secondary';
+}
+function updateOrderStatusInList(orderId, status) {
+    var form = document.querySelector('.status-form[data-order-id="' + orderId + '"]');
+    if (!form) return;
+    var sel = form.querySelector('.status-select');
+    if (!sel) return;
+    if (!sel.querySelector('option[value="' + status + '"]')) {
+        var opt = document.createElement('option');
+        opt.value = status;
+        opt.textContent = orderStatusLabel(status, false);
+        sel.appendChild(opt);
+    }
+    sel.value = status;
+    form.setAttribute('data-current-status', status);
+}
+
+$(document).on('click', '.shiprocket-push-btn', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    var btn = $(this);
+    var orderId = btn.data('order-id');
+    var statusEl = $('.shiprocket-status[data-order-id="' + orderId + '"]');
+    if (!orderId || btn.prop('disabled')) return;
+    btn.prop('disabled', true);
+    statusEl.text('Sending to Shiprocket…');
+    var fd = new FormData();
+    fd.append('order_id', String(orderId));
+    fetch(apiBase + '/shiprocket-create.php', { method: 'POST', body: fd, credentials: 'same-origin' })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            btn.prop('disabled', false);
+            if (data.success) {
+                var msg = data.already_created ? 'Already on Shiprocket' : 'Shipment created';
+                if (data.awb) msg += ' — AWB: ' + data.awb;
+                if (data.courier_name) msg += ' (' + data.courier_name + ')';
+                statusEl.html('<span class="text-success">' + escapeHtml(msg) + '</span>');
+                if (data.awb && !$('#trackingId').val()) {
+                    $('#trackingId').val(data.awb);
+                    if (data.courier_name) $('#courierService').val(data.courier_name);
+                }
+                var newStatus = data.status || (data.shipment_id && !data.already_created ? 'shiprocket_sent' : '');
+                if (newStatus === 'shiprocket_sent') {
+                    updateOrderStatusInList(orderId, newStatus);
+                    var badge = document.getElementById('modalOrderStatus');
+                    if (badge) {
+                        badge.className = 'badge badge-' + orderStatusBadgeClass(newStatus);
+                        badge.textContent = orderStatusLabel(newStatus, false);
+                    }
+                    btn.html('<i class="fas fa-redo mr-1"></i> Refresh Shiprocket');
+                }
+            } else {
+                statusEl.html('<span class="text-danger">' + escapeHtml(data.error || 'Shiprocket failed') + '</span>');
+            }
+        })
+        .catch(function() {
+            btn.prop('disabled', false);
+            statusEl.html('<span class="text-danger">Network error</span>');
+        });
+});
+
 function escapeHtml(s) { return (s || '').toString().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function escapeAttr(s) { return (s || '').toString().replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
 var siteRoot = '<?= preg_replace('#/shop/?$#', '', $shop_base) ?>';

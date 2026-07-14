@@ -7,6 +7,7 @@ require_once __DIR__ . '/config.php';
 $orderId = (int)($_GET['order'] ?? 0);
 $paymentFailed = isset($_GET['payment']) && $_GET['payment'] === 'failed';
 $pendingConfirm = isset($_GET['pending']) && $_GET['pending'] === '1';
+$isCod = isset($_GET['cod']) && $_GET['cod'] === '1';
 $order = null;
 if ($orderId) {
     $order = mysqli_fetch_assoc(mysqli_query($conn, "SELECT * FROM shop_orders WHERE id=$orderId"));
@@ -29,6 +30,10 @@ include dirname(__DIR__) . '/include/header.php';
             <div class="mb-4"><i class="fas fa-check-circle text-success" style="font-size: 4rem;"></i></div>
             <h2 class="mb-2">Payment Received</h2>
             <p class="text-muted mb-4">We have received your payment. Your order will be confirmed shortly and you will get an email. If you have already paid, no further action is needed.</p>
+            <?php elseif ($isCod): ?>
+            <div class="mb-4"><i class="fas fa-check-circle text-success" style="font-size: 4rem;"></i></div>
+            <h2 class="mb-2">Order Placed!</h2>
+            <p class="text-muted mb-4">Your Cash on Delivery order is confirmed. Please keep the exact amount ready when the courier delivers your book.</p>
             <?php else: ?>
             <div class="mb-4"><i class="fas fa-check-circle text-success" style="font-size: 4rem;"></i></div>
             <h2 class="mb-2">Thank You!</h2>
@@ -36,7 +41,10 @@ include dirname(__DIR__) . '/include/header.php';
             <?php endif; ?>
             <?php if ($order && ($pendingConfirm || !$paymentFailed)): ?>
             <p><strong>Order No:</strong> <?= htmlspecialchars($order['order_number']) ?></p>
-            <p><strong>Amount:</strong> ₹<?= number_format($order['total'], 0) ?></p>
+            <p><strong>Amount:</strong> ₹<?= number_format($order['total'], 0) ?><?php if (!empty($order['shipping_charge']) && floatval($order['shipping_charge']) > 0): ?> <small class="text-muted">(incl. ₹<?= number_format($order['shipping_charge'], 0) ?> COD shipping)</small><?php endif; ?></p>
+            <?php if (($order['payment_method'] ?? '') === 'cod'): ?>
+            <p><strong>Payment:</strong> Cash on Delivery</p>
+            <?php endif; ?>
             <p><strong>Email:</strong> <?= htmlspecialchars($order['customer_email']) ?></p>
             <?php if (!empty($order['customer_phone'])): ?>
             <p><strong>Phone:</strong> <?= htmlspecialchars($order['customer_phone']) ?></p>

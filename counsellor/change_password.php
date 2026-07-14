@@ -34,14 +34,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
 }
 
-counsellor_layout_top('Change Password', $c);
+counsellor_layout_top('Change Password', $c, 'profile');
 ?>
-<?php if ($flash): ?><div class="alert alert-<?= counsellor_h($flash[0]) ?>"><?= counsellor_h($flash[1]) ?></div><?php endif; ?>
-<form method="post" class="card app-card"><div class="card-body">
+<a class="c-small c-muted" href="<?= counsellor_h(counsellor_base_path()) ?>/profile.php">&larr; Back to profile</a>
+<?php if ($flash): ?><div class="c-alert c-alert-<?= counsellor_h($flash[0]) ?> c-mt-3" role="status" aria-live="polite"><?= counsellor_h($flash[1]) ?></div><?php endif; ?>
+<form method="post" class="c-card c-mt-3" data-c-guard style="max-width:460px;"><div class="c-card-body">
     <input type="hidden" name="csrf_token" value="<?= counsellor_h($csrf) ?>">
-    <div class="form-group"><label>Current password</label><input type="password" name="current_password" class="form-control" required></div>
-    <div class="form-group"><label>New password</label><input type="password" name="new_password" class="form-control" required minlength="8"></div>
-    <div class="form-group"><label>Confirm new password</label><input type="password" name="confirm_password" class="form-control" required minlength="8"></div>
-    <button class="btn btn-primary" type="submit">Change Password</button>
+    <div class="c-field"><label for="cp-cur">Current password</label><input id="cp-cur" type="password" name="current_password" class="form-control form-control-sm" required autocomplete="current-password"></div>
+    <div class="c-field"><label for="cp-new">New password</label><input id="cp-new" type="password" name="new_password" class="form-control form-control-sm" required minlength="8" autocomplete="new-password"></div>
+    <div class="c-field"><label for="cp-conf">Confirm new password</label><input id="cp-conf" type="password" name="confirm_password" class="form-control form-control-sm" required minlength="8" autocomplete="new-password"></div>
+    <button class="c-btn c-btn-primary" type="submit">Change Password</button>
 </div></form>
 <?php counsellor_layout_bottom(); ?>

@@ -72,6 +72,7 @@ if (!isset($admin_base)) {
                         <i class="menu-icon fa fa-user-graduate"></i> Students
                     </a>
                     <ul class="dropdown-menu <?= ($activeMenu === 'students_status') ? 'show' : '' ?>">
+                        <li><a href="<?= $admin_base ?>/new_applications.php"><i class="fa fa-inbox"></i> New Applications</a></li>
                         <li><a href="<?= $admin_base ?>/activestudents.php"><i class="fa fa-user-check"></i> Active Students</a></li>
                         <li><a href="<?= $admin_base ?>/blocktudents.php"><i class="fa fa-user-times"></i> Inactive Students</a></li>
                         <li><a href="<?= $admin_base ?>/add_students.php"><i class="fa fa-user-plus"></i> Add New Student</a></li>

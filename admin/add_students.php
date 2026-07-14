@@ -2,6 +2,8 @@
 @ob_start();
 @session_start();
 include("include/config.php");
+require_once dirname(__DIR__) . '/include/student_application.php';
+irme_student_application_ensure_schema($conn);
 
 if($_SESSION['aid']=='' && $_SESSION['type']=='')
 {
@@ -116,7 +118,7 @@ if(isset($_POST['submit']))
 	    $query=mysqli_query($conn,"insert into students set centerid='".$centerid."',courseid='".$courseid."',username='".$username."',name='".$name."',fathername='".$fathername."',phone='".$mobile."',
 	    email='".$email."',age='".$age."',gender='".$gender."',qualification='".$qualification."',
 	    address='".$address."',photo='".$imagename."',image='".$imagename1."',image1='".$imagename2."',image2='".$imagename3."',image3='".$imagename4."',
-	    password='".$password."',created='".$time."',transactionid='admin',orderid='admin',created_by='1',status='1',session='".$session."'");
+	    password='".$password."',created='".$time."',transactionid='admin',orderid='admin',created_by='1',status='1',application_status='approved',session='".$session."'");
 	    if($query)
 	    { 
             // Ensure upload directories exist (local & live)

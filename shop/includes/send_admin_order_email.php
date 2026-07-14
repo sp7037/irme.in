@@ -13,10 +13,17 @@ function shop_get_order_summary_html($conn, $order) {
         }
     }
     $paymentDisplay = $order['razorpay_payment_id'] ?? $order['phonepe_provider_txn_id'] ?? $order['phonepe_txn_id'] ?? '-';
+    $isCod = (($order['payment_method'] ?? '') === 'cod' || ($order['gateway'] ?? '') === 'cod');
+    if ($isCod) {
+        $paymentDisplay = 'Cash on Delivery';
+    }
+    $paymentLabel = $isCod ? 'Payment' : 'Payment ID';
     $phoneRow = !empty($order['customer_phone']) ? '<tr><td style="padding:12px 16px;border:1px solid #e8ecf0;background:#f8fafc;font-weight:600;color:#334155;">Phone</td><td style="padding:12px 16px;border:1px solid #e8ecf0;">' . htmlspecialchars($order['customer_phone']) . '</td></tr>' : '';
     return [
         'items' => $items,
         'paymentDisplay' => $paymentDisplay,
+        'paymentLabel' => $paymentLabel,
+        'isCod' => $isCod,
         'phoneRow' => $phoneRow,
     ];
 }
@@ -45,7 +52,7 @@ function shop_send_admin_new_order($conn, $orderId) {
         </table>
         <div style="padding:32px;">
             <p style="margin:0 0 20px;font-size:16px;color:#334155;line-height:1.6;"><strong>Dear IRME Shop Admin,</strong></p>
-            <p style="margin:0 0 24px;font-size:16px;color:#475569;line-height:1.6;">You have received a new paid order today. Please process and dispatch at the earliest.</p>
+            <p style="margin:0 0 24px;font-size:16px;color:#475569;line-height:1.6;">You have received a new ' . ($sum['isCod'] ? 'COD' : 'paid') . ' order today. Please process and dispatch at the earliest.</p>
             <div style="margin:24px 0;padding:16px;background:#fef2f2;border-radius:8px;border-left:4px solid #c9302c;">
                 <p style="margin:0;font-size:18px;font-weight:600;color:#991b1b;">Order No. ' . htmlspecialchars($order['order_number']) . '</p>
                 <p style="margin:8px 0 0;font-size:14px;color:#b91c1c;">' . $orderDate . '</p>
@@ -54,10 +61,11 @@ function shop_send_admin_new_order($conn, $orderId) {
                 <tr><td style="padding:12px 16px;border:1px solid #e8ecf0;background:#f8fafc;font-weight:600;color:#334155;width:140px;">Customer</td><td style="padding:12px 16px;border:1px solid #e8ecf0;">' . htmlspecialchars($order['customer_name']) . '</td></tr>
                 <tr><td style="padding:12px 16px;border:1px solid #e8ecf0;background:#f8fafc;font-weight:600;color:#334155;">Email</td><td style="padding:12px 16px;border:1px solid #e8ecf0;">' . htmlspecialchars($order['customer_email']) . '</td></tr>
                 ' . $sum['phoneRow'] . '
-                <tr><td style="padding:12px 16px;border:1px solid #e8ecf0;background:#f8fafc;font-weight:600;color:#334155;">Payment ID</td><td style="padding:12px 16px;border:1px solid #e8ecf0;"><small>' . htmlspecialchars($sum['paymentDisplay']) . '</small></td></tr>
+                <tr><td style="padding:12px 16px;border:1px solid #e8ecf0;background:#f8fafc;font-weight:600;color:#334155;">' . $sum['paymentLabel'] . '</td><td style="padding:12px 16px;border:1px solid #e8ecf0;"><small>' . htmlspecialchars($sum['paymentDisplay']) . '</small></td></tr>
                 <tr><td style="padding:12px 16px;border:1px solid #e8ecf0;background:#f8fafc;font-weight:600;color:#334155;">Items</td><td style="padding:12px 16px;border:1px solid #e8ecf0;">' . implode('<br>', $sum['items']) . '</td></tr>
                 <tr><td style="padding:12px 16px;border:1px solid #e8ecf0;background:#f8fafc;font-weight:600;color:#334155;">Subtotal</td><td style="padding:12px 16px;border:1px solid #e8ecf0;">₹' . number_format($order['subtotal'], 0) . '</td></tr>
                 <tr><td style="padding:12px 16px;border:1px solid #e8ecf0;background:#f8fafc;font-weight:600;color:#334155;">Discount</td><td style="padding:12px 16px;border:1px solid #e8ecf0;">' . (floatval($order['discount_amount']) > 0 ? '-₹' . number_format($order['discount_amount'], 0) . ($order['coupon_code'] ? ' (' . htmlspecialchars($order['coupon_code']) . ')' : '') : '-') . '</td></tr>
+                ' . (floatval($order['shipping_charge'] ?? 0) > 0 ? '<tr><td style="padding:12px 16px;border:1px solid #e8ecf0;background:#f8fafc;font-weight:600;color:#334155;">COD Shipping</td><td style="padding:12px 16px;border:1px solid #e8ecf0;">₹' . number_format($order['shipping_charge'], 0) . '</td></tr>' : '') . '
                 <tr><td style="padding:12px 16px;border:1px solid #e8ecf0;background:#f8fafc;font-weight:600;color:#334155;">Total</td><td style="padding:12px 16px;border:1px solid #e8ecf0;font-weight:600;color:#1e3a5f;font-size:18px;">₹' . number_format($order['total'], 0) . '</td></tr>
             </table>
             <div style="margin:24px 0;padding:20px;background:#f1f5f9;border-radius:8px;border-left:4px solid #1e3a5f;">

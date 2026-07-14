@@ -1,0 +1,7 @@
+﻿Script B first local execution summary
+Timestamp: 2026-06-15 19:50:03 Asia/Calcutta
+Precondition: conflicting_mbbs_rows_outside_target_slug=0; existing_target_rows=0; decision=OK
+Write result: inserted_rows=1; updated_rows=0
+Inserted row: id=29; course_slug=mbbs-abroad; course_code=MBBSABROAD; course_name=MBBS Abroad; is_active=0; is_published=0; is_indexable=0; source_page_path=/mbbs-abroad/; canonical_url=https://irme.in/mbbs-abroad/
+State rows for mbbs-abroad: 0
+City rows for mbbs-abroad: 0

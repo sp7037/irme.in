@@ -28,15 +28,24 @@ $stats = [
     'exams' => 0,
     'lead_pending_first_contact' => 0,
     'lead_pending_followup_today' => 0,
-    'lead_new_received' => 0
+    'lead_new_received' => 0,
+    'pending_applications' => 0
 ];
 
 if (isset($conn) && $conn) {
     // Students
-    $result = mysqli_query($conn, "SELECT COUNT(*) as total FROM students");
+    $result = mysqli_query($conn, "SELECT COUNT(*) as total FROM students WHERE status = 1 AND (application_status = 'approved' OR application_status IS NULL OR application_status = '')");
     if ($result) {
         $row = mysqli_fetch_assoc($result);
         $stats['students'] = $row['total'] ?? 0;
+    }
+
+    require_once dirname(__DIR__) . '/include/student_application.php';
+    irme_student_application_ensure_schema($conn);
+    $result = mysqli_query($conn, "SELECT COUNT(*) as total FROM students WHERE application_status = 'pending'");
+    if ($result) {
+        $row = mysqli_fetch_assoc($result);
+        $stats['pending_applications'] = $row['total'] ?? 0;
     }
 
     // Courses
@@ -201,9 +210,20 @@ $currentDateTime = date('l, F j, Y - g:i A');
                         <div class="dashboard-card fade-in">
                             <div class="card-icon students"><i class="fas fa-user-graduate"></i></div>
                             <div class="card-number"><?= (int)$stats['students'] ?></div>
-                            <div class="card-title">Total Students</div>
-                            <a href="students.php" class="card-link">
+                            <div class="card-title">Active Students</div>
+                            <a href="activestudents.php" class="card-link">
                                 <i class="fas fa-arrow-right"></i> Manage Students
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4 col-md-6">
+                        <div class="dashboard-card fade-in">
+                            <div class="card-icon" style="background:#f59e0b;color:#fff"><i class="fas fa-inbox"></i></div>
+                            <div class="card-number"><?= (int)$stats['pending_applications'] ?></div>
+                            <div class="card-title">New Applications</div>
+                            <a href="new_applications.php" class="card-link">
+                                <i class="fas fa-arrow-right"></i> Review Applications
                             </a>
                         </div>
                     </div>

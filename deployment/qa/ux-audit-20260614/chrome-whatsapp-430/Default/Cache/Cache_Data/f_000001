@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WhatsApp Counselling | IRME Institute</title>
+  <meta name="description" content="Submit a short counselling request before continuing to WhatsApp.">
+  <meta name="keywords" content="IRME Institute, CMS ED, BNYS, Telemedicine">
+  <link rel="canonical" href="http://127.0.0.1/irme.in/irme.in/whatsapp-counselling.php">
+    
+    <!-- Open Graph -->
+  <meta property="og:title" content="WhatsApp Counselling | IRME Institute">
+  <meta property="og:description" content="Submit a short counselling request before continuing to WhatsApp.">
+  <meta property="og:url" content="http://127.0.0.1/irme.in/irme.in/whatsapp-counselling.php">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="IRME Institute">
+  <meta property="og:image" content="https://irme.in/images/IRME_New_Logo.webp">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="WhatsApp Counselling | IRME Institute">
+  <meta name="twitter:description" content="Submit a short counselling request before continuing to WhatsApp.">
+  <meta name="twitter:image" content="https://irme.in/images/IRME_New_Logo.webp">
+
+  <style id="irme-critical-css">:root{--gov-red:#6b0f1a;--gov-blue:#0b1f3a;--gov-black:#0b0b0f;--gov-gold:#b8860b;--gov-soft:#f6f7f9}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body.gov-body{background:#fff;color:#111;overflow-x:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.gov-topbar{background:var(--gov-black);color:#fff;border-bottom:2px solid var(--gov-gold)}
+.gov-toplink{color:#fff;text-decoration:none;opacity:.9}
+.gov-brandbar{background:#fff;border-bottom:1px solid #e7e7e7}
+.gov-logo{height:56px;width:auto;max-width:100%;object-fit:contain}
+.gov-logo-who{height:40px;opacity:.9}
+.gov-title-main{font-weight:800;letter-spacing:.5px;color:var(--gov-red);text-transform:uppercase;font-size:16px}
+.gov-title-sub{font-size:12px;color:var(--gov-blue);opacity:.9}
+.gov-title-trust{font-size:11px;color:#4a5568;font-weight:700}
+.container{width:100%;max-width:1140px;margin-left:auto;margin-right:auto;padding-left:12px;padding-right:12px}
+.row{--bs-gutter-x:1.5rem;--bs-gutter-y:0;display:flex;flex-wrap:wrap;margin-top:calc(-1 * var(--bs-gutter-y));margin-right:calc(-0.5 * var(--bs-gutter-x));margin-left:calc(-0.5 * var(--bs-gutter-x))}
+.row>*{flex-shrink:0;width:100%;max-width:100%;padding-right:calc(var(--bs-gutter-x) * .5);padding-left:calc(var(--bs-gutter-x) * .5);margin-top:var(--bs-gutter-y)}
+.row.g-2{--bs-gutter-x:0.5rem;--bs-gutter-y:0.5rem}
+.row.g-3{--bs-gutter-x:1rem;--bs-gutter-y:1rem}
+.row.g-4{--bs-gutter-x:1.5rem;--bs-gutter-y:1.5rem}
+.col-6{flex:0 0 auto;width:50%}
+.col-12{flex:0 0 auto;width:100%}
+@media (min-width:576px){.col-sm-6{flex:0 0 auto;width:50%}}
+@media (min-width:768px){
+.col-md-3{flex:0 0 auto;width:25%}
+.col-md-4{flex:0 0 auto;width:33.33333333%}
+.col-md-6{flex:0 0 auto;width:50%}
+.col-md-8{flex:0 0 auto;width:66.66666667%}
+}
+@media (min-width:992px){
+.col-lg-2{flex:0 0 auto;width:16.66666667%}
+.col-lg-3{flex:0 0 auto;width:25%}
+.col-lg-4{flex:0 0 auto;width:33.33333333%}
+.col-lg-5{flex:0 0 auto;width:41.66666667%}
+.col-lg-6{flex:0 0 auto;width:50%}
+.col-lg-7{flex:0 0 auto;width:58.33333333%}
+.col-lg-8{flex:0 0 auto;width:66.66666667%}
+}
+.d-flex{display:flex!important}
+.align-items-center{align-items:center!important}
+.justify-content-between{justify-content:space-between!important}
+.justify-content-end{justify-content:flex-end!important}
+.text-end{text-align:right!important}
+.text-center{text-align:center!important}
+.gap-2{gap:.5rem!important}
+.gap-3{gap:1rem!important}
+.py-1{padding-top:.25rem!important;padding-bottom:.25rem!important}
+.py-2{padding-top:.5rem!important;padding-bottom:.5rem!important}
+.small{font-size:.875em!important}
+.d-none{display:none!important}
+.order-2{order:2!important}
+.order-3{order:3!important}
+@media (min-width:768px){
+.d-md-inline{display:inline!important}
+.order-md-2{order:2!important}
+.order-md-3{order:3!important}
+}
+.section-pad{padding:3rem 0}
+.bg-soft{background:var(--gov-soft)}
+.cta-gov-section{background:rgba(255,255,255,.92);padding:60px 0}
+.gov-navbar{background:linear-gradient(90deg,var(--gov-blue),var(--gov-red));border-top:1px solid rgba(255,255,255,.12);border-bottom:2px solid var(--gov-gold)}
+.navbar{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:0}
+.navbar-nav{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;list-style:none;margin:0;padding:0;align-items:center}
+.nav-link{display:block;padding:.85rem 1rem;color:#fff!important;font-weight:600;text-decoration:none}
+.nav-link.active{background:rgba(255,255,255,.12)}
+.gov-nav-apply{background:var(--gov-gold);color:#111!important;border-radius:8px;font-weight:800!important}
+.gov-nav-whatsapp{border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.08);border-radius:8px;font-weight:800!important}
+.navbar-toggler{background:transparent;border:0;padding:.25rem .5rem}
+@media (max-width:991.98px){
+.gov-navbar .navbar-toggler{border:2px solid rgba(255,255,255,.92)!important;border-radius:8px;background:rgba(0,0,0,.38);padding:.5rem .65rem!important;min-width:44px;min-height:44px;display:inline-flex!important;align-items:center;justify-content:center}
+.gov-navbar .navbar-toggler-icon{filter:none!important;background-image:none!important;width:1.35rem;height:2px;background:#fff;border-radius:2px;box-shadow:0 -6px 0 #fff,0 6px 0 #fff;display:inline-block;vertical-align:middle}
+.navbar-collapse:not(.show){display:none}
+}
+@media (min-width:992px){
+.navbar-expand-lg .navbar-toggler{display:none!important}
+.navbar-expand-lg .navbar-collapse{display:flex!important;flex-basis:auto;justify-content:center}
+}
+.gov-hero{position:relative;width:100%;height:65vh;max-height:560px;min-height:420px;overflow:hidden;margin:0!important;padding:0!important}
+.gov-hero-bg{position:absolute;inset:0;z-index:0}
+.gov-hero-lcp{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block;pointer-events:none}
+.gov-hero-video{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;object-position:center;display:block;filter:brightness(1.18) contrast(1.08) saturate(1.12)}
+.gov-hero-overlay{position:absolute;inset:0;z-index:2;pointer-events:none}
+.gov-hero::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(11,31,58,.34) 0%,rgba(11,31,58,.08) 46%,rgba(107,15,26,.3) 100%),linear-gradient(0deg,rgba(0,0,0,.18),rgba(0,0,0,.02))}
+.gov-hero-card{position:absolute;right:5%;top:50%;transform:translateY(-50%);width:min(560px,92%);max-width:560px;background:rgba(7,16,32,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:10px;padding:1.35rem 1.45rem;border:1px solid rgba(255,255,255,.22);box-shadow:0 22px 60px rgba(0,0,0,.32);pointer-events:auto;z-index:3;color:#fff}
+.gov-hero-logo{display:flex;justify-content:center;margin-bottom:10px}
+.gov-hero-logo img{max-width:120px;height:auto;display:block;filter:drop-shadow(0 2px 6px rgba(0,0,0,.45))}
+.gov-hero-kicker{display:inline-block;font-weight:800;letter-spacing:.6px;text-transform:uppercase;font-size:12px;color:rgba(255,255,255,.92);border-left:4px solid var(--gov-gold);padding-left:.75rem;margin-bottom:.75rem}
+.gov-hero-title{font-weight:900;line-height:1.1;margin:0 0 .75rem 0;text-shadow:0 10px 30px rgba(0,0,0,.35);font-size:clamp(1.55rem,3.4vw,2.35rem);color:#fff}
+.gov-hero-subtitle{font-size:1.05rem;color:rgba(255,255,255,.92);max-width:56ch;margin-bottom:.5rem}
+.gov-hero-trust{display:grid;grid-template-columns:1fr;gap:.38rem;margin:.85rem 0 .65rem;color:rgba(255,255,255,.92);font-size:.88rem}
+.gov-hero-trust span{position:relative;padding-left:1rem}
+.gov-hero-trust span:before{content:"";position:absolute;left:0;top:.58em;width:.4rem;height:.4rem;border-radius:50%;background:var(--gov-gold)}
+.gov-hero-programs{display:flex;flex-wrap:wrap;gap:.5rem;margin:.5rem 0}
+.gov-hero-programs .tag{display:inline-block;padding:.35rem .65rem;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(0,0,0,.2);font-size:.85rem;font-weight:700}
+.gov-hero-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.75rem}
+.gov-btn{display:inline-block;padding:.5rem 1rem;border-radius:8px;font-weight:700;text-decoration:none;font-size:.9rem}
+.gov-btn-primary{background:var(--gov-gold);color:#111;border:0}
+.gov-btn-outline{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6)}
+.gov-btn-link{background:transparent;color:#fff;border:0;text-decoration:underline}
+@media (max-width:576px){
+.gov-hero{height:50vh;min-height:360px}
+.gov-hero-card{left:50%;right:auto;top:55%;transform:translate(-50%,-50%);width:94%}
+.gov-hero-logo img{max-width:96px}
+.gov-hero-title{font-size:1.45rem}
+}</style>
+
+      <!-- Google Fonts (non-blocking; display=swap — system fonts in critical CSS until applied) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&amp;family=Roboto:wght@300;400;500;700&amp;display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&amp;family=Roboto:wght@300;400;500;700&amp;display=swap"></noscript>
+  
+      <!-- Bootstrap 5 (full — most pages) -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="preload" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"></noscript>
+  
+    <!-- Font Awesome (optional — homepage uses inline SVGs; other pages may still load this) -->
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+  <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"></noscript>
+  
+  <!-- Site CSS (full theme; async) -->
+  <link rel="preload" href="/irme.in/css/default.css?v=29" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="/irme.in/css/default.css?v=29"></noscript>
+<link rel="preload" href="/irme.in/css/navigation.css?v=29" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="/irme.in/css/navigation.css?v=29"></noscript>
+<link rel="preload" href="/irme.in/css/style.css?v=29" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="/irme.in/css/style.css?v=29"></noscript>
+<link rel="preload" href="/irme.in/css/responsive.css?v=29" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="/irme.in/css/responsive.css?v=29"></noscript>
+<link rel="preload" href="/irme.in/css/gov-theme.css?v=29" as="style" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="/irme.in/css/gov-theme.css?v=29"></noscript>
+  
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":["Organization","EducationalOrganization"],"@id":"http://127.0.0.1/irme.in/#irme-org","name":"IRME Institute","url":"http://127.0.0.1/irme.in/","logo":"http://127.0.0.1/irme.in/images/IRME_New_Logo.webp","contactPoint":{"@type":"ContactPoint","url":"http://127.0.0.1/irme.in/contact.php","contactType":"customer service"}}</script>
+
+  
+  </head>
+<body class="gov-body">
+
+<header class="gov-header">
+
+  <!-- Top info strip (government sites style) -->
+  <div class="gov-topbar">
+    <div class="container d-flex align-items-center justify-content-between py-1">
+      <div class="d-flex align-items-center gap-3 small">
+        <a class="gov-toplink gov-toplink-contact" href="mailto:info@irme.in"><svg class="irme-inline-svg irme-inline-svg--sm me-1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M48 64C21.5 64 0 85.5 0 112c0 15.1 7.1 29.3 19.2 38.4L236.8 313.6c11.4 8.5 27 8.5 38.4 0L492.8 150.4c12.1-9.1 19.2-23.3 19.2-38.4c0-26.5-21.5-48-48-48H48zM0 176V384c0 35.3 28.7 64 64 64H448c35.3 0 64-28.7 64-64V176L294.4 339.2c-22.8 17.1-54 17.1-76.8 0L0 176z"/></svg> info@irme.in</a>
+        <a class="gov-toplink gov-toplink-contact d-none d-md-inline" href="tel:+917037444888"><svg class="irme-inline-svg irme-inline-svg--sm me-1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M164.9 24.6c-7.7-18.6-28-28.5-47.4-23.2l-88 24C12.1 30.2 0 46 0 64C0 311.4 200.6 512 448 512c18 0 33.8-12.1 38.6-29.5l24-88c5.3-19.4-4.6-39.7-23.2-47.4l-96-40c-16.3-6.8-35.2-2.1-46.3 11.6L304.7 368C234.3 334.7 177.3 277.7 144 207.3L193.3 167c13.7-11.2 18.4-30 11.6-46.3l-40-96z"/></svg> +91 70374 44888</a>
+      </div>
+
+      <div class="d-flex align-items-center gap-2 small">
+        <a class="gov-toplink" href="/irme.in/telemedicine.php">Telemedicine</a>
+        <a class="gov-toplink" href="/irme.in/verify_student.php">Verify Certificate</a>
+        <a class="gov-toplink" href="/irme.in/contact.php">Contact</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Logos row -->
+  <div class="gov-brandbar">
+    <div class="container py-2">
+      <div class="row align-items-center g-2">
+
+        <div class="col-6 col-md-3">
+          <a href="/irme.in/index.php" class="gov-brand-logo-link d-inline-flex align-items-center gap-2 text-decoration-none" aria-label="IRME Institute home">
+            <img src="/irme.in/images/logo.webp" alt="IRME" class="gov-logo" width="200" height="54" loading="eager">
+          </a>
+        </div>
+
+        <div class="col-12 col-md-6 text-center order-3 order-md-2">
+          <div class="gov-title">
+            <div class="gov-title-main">INSTITUTE OF RURAL MEDICAL EDUCATION</div>
+            <div class="gov-title-trust">Admissions support for students across Indian states</div>
+            <div class="gov-title-sub">Primary Health Care | Skill-Based Training | Telemedicine</div>
+          </div>
+        </div>
+
+<div class="col-6 col-md-3 text-end order-2 order-md-3">
+  <div class="d-inline-flex align-items-center justify-content-end gap-3">
+
+    <img src="/irme.in/images/tarbiyat-logo.webp"
+         alt="Tarbiyat Sociotech Foundation"
+         class="gov-logo"
+         width="131"
+         height="141"
+         loading="eager">
+
+    <img src="/irme.in/images/who-logo.webp"
+         alt="World Health Organization"
+         class="gov-logo gov-logo-who"
+         width="200"
+         height="176"
+         loading="eager">
+
+  </div>
+</div>
+
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Centered menu -->
+  <nav class="navbar navbar-expand-lg gov-navbar gov-navbar--mega sticky-top">
+    <div class="container-fluid px-3 px-xl-4">
+
+      <button class="navbar-toggler text-white border-0" type="button" data-bs-toggle="collapse" data-bs-target="#govNav"
+              aria-controls="govNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon gov-toggler"></span>
+      </button>
+
+      <div class="collapse navbar-collapse justify-content-lg-center" id="govNav">
+        <ul class="navbar-nav align-items-lg-center flex-wrap">
+
+          <li class="nav-item"><a class="nav-link" href="/irme.in/index.php">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="/irme.in/about.php">About</a></li>
+
+          <li class="nav-item dropdown dropdown-mega-lg">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" data-bs-popper="static" data-bs-auto-close="outside" aria-expanded="false" id="nav-courses-mega">Courses</a>
+            <div class="dropdown-menu dropdown-menu-mega border-0" aria-labelledby="nav-courses-mega">
+              <div class="container-fluid px-3 px-lg-4 py-3 py-lg-3">
+                <div class="row gov-mega-grid g-3 g-lg-4 align-items-start">
+                  <div class="col-12 col-md-4 min-w-0">
+                    <div class="gov-mega-heading">Programmes</div>
+                    <div class="row g-0 gov-mega-subgrid">
+                      <div class="col-12 col-sm-6"><a class="gov-mega-link" href="/irme.in/cms_ed.php">CMS ED</a></div>
+                      <div class="col-12 col-sm-6"><a class="gov-mega-link" href="/irme.in/courses/dpharma">D.Pharm</a></div>
+                      <div class="col-12 col-sm-6"><a class="gov-mega-link" href="/irme.in/courses/bpharma">B.Pharm</a></div>
+                      <div class="col-12 col-sm-6"><a class="gov-mega-link" href="/irme.in/dnys.php">DNYS</a></div>
+                      <div class="col-12 col-sm-6"><a class="gov-mega-link" href="/irme.in/bpt.php">BPT</a></div>
+                      <div class="col-12 col-sm-6"><a class="gov-mega-link" href="/irme.in/bnys.php">BNYS</a></div>
+                      <div class="col-12 col-sm-6"><a class="gov-mega-link" href="/irme.in/bams.php">BAMS</a></div>
+                      <div class="col-12 col-sm-6"><a class="gov-mega-link" href="/irme.in/bems.php">BEMS</a></div>
+                    </div>
+                  </div>
+                  <div class="col-12 col-md-4 min-w-0">
+                    <div class="gov-mega-heading">Skills &amp; short courses</div>
+                    <div class="row g-0 gov-mega-subgrid">
+                      <div class="col-12 col-sm-6"><a class="gov-mega-link" href="/irme.in/cupping_therapy.php">Cupping Therapy</a></div>
+                      <div class="col-12 col-sm-6"><a class="gov-mega-link" href="/irme.in/first-aid.php">First Aid</a></div>
+                      <div class="col-12 col-sm-6"><a class="gov-mega-link" href="/irme.in/emt.php">EMT</a></div>
+                      <div class="col-12 col-sm-6"><a class="gov-mega-link" href="/irme.in/telemedicine.php">Telemedicine</a></div>
+                    </div>
+                  </div>
+                  <div class="col-12 col-md-4 min-w-0">
+                    <div class="gov-mega-heading">Admission hubs (2026)</div>
+                    <div class="row g-0 gov-mega-subgrid">
+                                            <div class="col-12 col-sm-6">
+                        <a class="gov-mega-link" href="/irme.in/courses/community-health">Community Health Certificate</a>
+                      </div>
+                                            <div class="col-12 col-sm-6">
+                        <a class="gov-mega-link" href="/irme.in/courses/maternal-child-health-nursing">Maternal &amp; Child Health Nursing</a>
+                      </div>
+                                            <div class="col-12 col-sm-6">
+                        <a class="gov-mega-link" href="/irme.in/courses/child-health-care">Child / Pediatric Health Care</a>
+                      </div>
+                                          </div>
+                  </div>
+                </div>
+                <div class="gov-mega-footer row mt-3 pt-3 mx-0 border-top align-items-center">
+                  <div class="col-md-8 small gov-mega-footer-text">Full programme list and details on the courses page.</div>
+                  <div class="col-md-4 text-md-end mt-2 mt-md-0">
+                    <a class="btn btn-sm gov-mega-cta" href="/irme.in/courses.php">All courses</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </li>
+
+          <li class="nav-item"><a class="nav-link" href="/irme.in/approvals.php">Approvals</a></li>
+
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Students</a>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="/irme.in/students/index.php">Login</a></li>
+              <li><a class="dropdown-item" href="/irme.in/students.php">Register</a></li>
+              <li><a class="dropdown-item" href="/irme.in/verify_student.php">Verify Certificate</a></li>
+            </ul>
+          </li>
+
+          <li class="nav-item"><a class="nav-link" href="/irme.in/contact.php">Contact</a></li>
+          <li class="nav-item"><a class="nav-link" href="/irme.in/membership.php">Membership</a></li>
+
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" id="nav-more-toggle">More</a>
+            <ul class="dropdown-menu" aria-labelledby="nav-more-toggle">
+              <li><a class="dropdown-item" href="/irme.in/reviews.php">Reviews</a></li>
+              <li><a class="dropdown-item" href="/irme.in/enquiry.php">Course Enquiry</a></li>
+              <li><a class="dropdown-item" href="/irme.in/shop">Buy CMS ED Book</a></li>
+            </ul>
+          </li>
+
+          <li class="nav-item"><a class="nav-link" href="https://mbbs.irme.in" target="_blank" rel="noopener">MBBS Abroad</a></li>
+          <li class="nav-item gov-nav-action-item"><a class="nav-link gov-nav-apply" href="/irme.in/enquiry.php">Enquiry</a></li>
+          <li class="nav-item gov-nav-action-item"><a class="nav-link gov-nav-whatsapp" href="/irme.in/whatsapp-counselling.php?prefill=Hi%20IRME%2C%20I%20need%20admission%20and%20course%20guidance." onclick="typeof trackWhatsAppClick === 'function' && trackWhatsAppClick('nav_whatsapp')">WhatsApp</a></li>
+
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+</header>
+
+<main class="py-5" style="background:#fff;">
+  <div class="container" style="max-width:760px;">
+    <h1 class="h4 mb-3">WhatsApp Counselling</h1>
+        <form method="post" class="p-4 bg-light border rounded">
+      <input type="hidden" name="csrf_token" value="7ccbe2df3f0fcbf3b23b0d1fbe8cf1db65af06f1e4bf5259152567f6090bed02">
+      <input type="hidden" name="prefill" value="Hi IRME, I need admission and course guidance.">
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label" for="wa-name">Name *</label>
+          <input class="form-control" id="wa-name" name="name" required maxlength="120" value="">
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label" for="wa-mobile">Mobile *</label>
+          <input class="form-control" id="wa-mobile" name="mobile" required maxlength="10" inputmode="numeric" pattern="[0-9]{10}" value="">
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label" for="wa-course">Course *</label>
+          <input class="form-control" id="wa-course" name="course" required maxlength="160" value="">
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label" for="wa-mode">Study Mode</label>
+          <select class="form-control" id="wa-mode" name="study_mode">
+                                      <option value="" selected>Select</option>
+                          <option value="online">Online</option>
+                          <option value="regular">Regular</option>
+                          <option value="distance">Distance</option>
+                      </select>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label" for="wa-state">State</label>
+          <input class="form-control" id="wa-state" name="state" maxlength="100" value="">
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label" for="wa-district">City / District</label>
+          <input class="form-control" id="wa-district" name="district" maxlength="100" value="">
+        </div>
+      </div>
+      <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" value="1" id="wa-consent" name="consent" required>
+        <label class="form-check-label" for="wa-consent">I agree to be contacted by IRME Institute about this counselling request.</label>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary">Continue to WhatsApp</button>
+        <a class="btn btn-outline-secondary" target="_blank" rel="noopener noreferrer" href="https://wa.me/917037444888?text=Hi%20IRME%2C%20I%20need%20admission%20and%20course%20guidance.">Open WhatsApp Directly</a>
+      </div>
+    </form>
+  </div>
+</main>
+
+<footer id="footer-part" class="site-footer">
+    <div class="footer-top pt-40 pb-70">
+        <div class="container">
+            <div class="row">
+                <!-- Important Links -->
+                <div class="col-lg-4 col-md-6 col-12">
+                    <div class="footer-important-links mt-40">
+                        <div class="footer-title pb-25">
+                            <h6>Important Links</h6>
+                        </div>
+                        <ul>
+                            <li><a href="https://www.mca.gov.in/" target="_blank" rel="noopener">
+                                <span class="irme-chevron" aria-hidden="true">›</span> Ministry of Corporate Affairs
+                            </a></li>
+                            <li><a href="https://www.who.int/" target="_blank" rel="noopener">
+                                <span class="irme-chevron" aria-hidden="true">›</span> World Health Organization (W.H.O.)
+                            </a></li>
+                            <li><a href="https://www.ayush.gov.in/" target="_blank" rel="noopener">
+                                <span class="irme-chevron" aria-hidden="true">›</span> Ministry of AYUSH
+                            </a></li>
+                            <li><a href="https://www.nhp.gov.in/" target="_blank" rel="noopener">
+                                <span class="irme-chevron" aria-hidden="true">›</span> National Health Portal of India
+                            </a></li>
+                            <li><a href="https://www.irma.org.in/" target="_blank" rel="noopener">
+                                <span class="irme-chevron" aria-hidden="true">›</span> Institute of Rural Management (IRMA)
+                            </a></li>
+                            <li><a href="https://main.mohfw.gov.in/" target="_blank" rel="noopener">
+                                <span class="irme-chevron" aria-hidden="true">›</span> Ministry of Health and Family Welfare
+                            </a></li>
+                            <li><a href="https://www.nmc.org.in/" target="_blank" rel="noopener">
+                                <span class="irme-chevron" aria-hidden="true">›</span> National Medical Commission (Former MCI)
+                            </a></li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- Sitemap -->
+                <div class="col-lg-3 col-md-6 col-sm-6 col-12">
+                    <div class="footer-link mt-40">
+                        <div class="footer-title pb-25">
+                            <h6>Sitemap</h6>
+                        </div>
+                        <ul>
+                            <li><a href="/irme.in/index.php"><span class="irme-chevron" aria-hidden="true">›</span> Home</a></li>
+                            <li><a href="/irme.in/about.php"><span class="irme-chevron" aria-hidden="true">›</span> About Us</a></li>
+                            <li><a href="/irme.in/courses.php"><span class="irme-chevron" aria-hidden="true">›</span> Courses</a></li>
+                            <li><a href="/irme.in/news-and-gallery.php"><span class="irme-chevron" aria-hidden="true">›</span> News & Gallery</a></li>
+                            <li><a href="/irme.in/reviews.php"><span class="irme-chevron" aria-hidden="true">›</span> Reviews</a></li>
+                            <li><a href="/irme.in/enquiry.php"><span class="irme-chevron" aria-hidden="true">›</span> Course Enquiry</a></li>
+                            <li><a href="/irme.in/cms-ed-book"><span class="irme-chevron" aria-hidden="true">›</span> Best CMS ED Book</a></li>
+                            <li><a href="/irme.in/cms-ed-book"><span class="irme-chevron" aria-hidden="true">›</span> CMS ED Study Material</a></li>
+                            <li><a href="/irme.in/shop"><span class="irme-chevron" aria-hidden="true">›</span> Shop / Checkout</a></li>
+                            <li><a href="/irme.in/membership.php"><span class="irme-chevron" aria-hidden="true">›</span> Council membership</a></li>
+                            <li><a href="/irme.in/contact.php"><span class="irme-chevron" aria-hidden="true">›</span> Contact</a></li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- Courses -->
+                <div class="col-lg-2 col-md-6 col-sm-6 col-12">
+                    <div class="footer-link mt-40">
+                        <div class="footer-title pb-25">
+                            <h6>Our Courses</h6>
+                        </div>
+                        <ul class="course-links">
+                            <li><a href="/irme.in/cms_ed.php"><span class="irme-chevron" aria-hidden="true">›</span> CMS ED</a></li>
+                            <li><a href="/irme.in/dnys.php"><span class="irme-chevron" aria-hidden="true">›</span> DNYS</a></li>
+                            <li><a href="/irme.in/first-aid.php"><span class="irme-chevron" aria-hidden="true">›</span> First Aid</a></li>
+                            <li><a href="/irme.in/cupping_therapy.php"><span class="irme-chevron" aria-hidden="true">›</span> Cupping Therapy</a></li>
+                            <li><a href="/irme.in/bnys.php"><span class="irme-chevron" aria-hidden="true">›</span> BNYS</a></li>
+                            <li><a href="/irme.in/bpt.php"><span class="irme-chevron" aria-hidden="true">›</span> BPT</a></li>
+                            <li><a href="/irme.in/bems.php"><span class="irme-chevron" aria-hidden="true">›</span> BEMS</a></li>
+                            <li><a href="/irme.in/bams.php"><span class="irme-chevron" aria-hidden="true">›</span> BAMS</a></li>
+                            <li><a href="/irme.in/telemedicine.php"><span class="irme-chevron" aria-hidden="true">›</span> Telemedicine</a></li>
+                            <li><a href="/irme.in/cms-ed-book"><span class="irme-chevron" aria-hidden="true">›</span> CMS ED Study Material</a></li>
+                            <li><a href="/irme.in/shop"><span class="irme-chevron" aria-hidden="true">›</span> Shop</a></li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- Support -->
+                <div class="col-lg-3 col-md-6 col-12">
+                    <div class="footer-link support mt-40">
+                        <div class="footer-title pb-25">
+                            <h6>Support</h6>
+                        </div>
+                        <ul>
+                            <li><a href="/irme.in/knowledgebase.php"><span class="irme-chevron" aria-hidden="true">›</span> Knowledge Base</a></li>
+                            <li><a href="/irme.in/verify_student.php"><span class="irme-chevron" aria-hidden="true">›</span> Verify Certificate</a></li>
+                            <li><a href="/irme.in/Privacy_Policy.html"><span class="irme-chevron" aria-hidden="true">›</span> Privacy Policy</a></li>
+                            <li><a href="/irme.in/terms_conditions.html"><span class="irme-chevron" aria-hidden="true">›</span> Terms & Conditions</a></li>
+                            <li><a href="/irme.in/refund_policy.html"><span class="irme-chevron" aria-hidden="true">›</span> Refund & Cancellation</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Footer Bottom -->
+    <div class="footer-copyright pt-10 pb-25">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8 col-12 text-center text-md-start">
+                    <div class="copyright pt-15">
+                        <p>© <a target="_blank" href="https://www.irme.in" rel="noopener">IRME Institute</a> | All rights reserved.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 col-12 text-center text-md-end">
+                    <div class="social-links pt-15">
+                        <a href="#" class="social-link facebook" aria-label="Facebook" rel="noopener">
+                            <svg class="irme-inline-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M504 256C504 119 393 8 256 8S8 119 8 256c0 123.78 90.69 226.38 209.25 245V327.69h-63V256h63v-54.64c0-62.15 37-96.48 93.67-96.48 27.14 0 55.52 4.84 55.52 4.84v61h-31.28c-30.8 0-40.41 19.12-40.41 38.73V256h68.78l-11 71.69h-57.78V501C413.31 482.38 504 379.78 504 256z"/></svg>                        </a>
+                        <a href="#" class="social-link instagram" aria-label="Instagram" rel="noopener">
+                            <svg class="irme-inline-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" aria-hidden="true"><path fill="currentColor" d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/></svg>                        </a>
+                        <a href="#" class="social-link youtube" aria-label="YouTube" rel="noopener">
+                            <svg class="irme-inline-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512" aria-hidden="true"><path fill="currentColor" d="M549.655 124.083c-6.281-23.65-24.787-42.276-48.284-48.597C458.781 64 288 64 288 64S117.22 64 74.629 75.486c-23.497 6.322-42.003 24.947-48.284 48.597-11.412 42.867-11.412 132.305-11.412 132.305s0 89.438 11.412 132.305c6.281 23.65 24.787 41.5 48.284 47.821C117.22 448 288 448 288 448s170.78 0 213.371-11.486c23.497-6.321 42.003-24.171 48.284-47.821 11.412-42.867 11.412-132.305 11.412-132.305s0-89.438-11.412-132.305zm-317.51 213.508V175.185l142.739 81.203-142.739 81.203z"/></svg>                        </a>
+                        <a href="#" class="social-link twitter" aria-label="Twitter" rel="noopener">
+                            <svg class="irme-inline-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M459.37 151.716c.325 4.548.325 9.097.325 13.645 0 138.72-105.583 298.558-298.558 298.558-59.452 0-114.68-17.219-161.137-47.106 8.447.974 16.568 1.299 25.34 1.299 49.055 0 94.213-16.568 130.274-44.832-46.132-.975-84.792-31.188-98.112-72.772 6.498.974 12.995 1.624 19.818 1.624 9.421 0 18.843-1.3 27.614-3.573-48.081-9.747-84.143-51.98-84.143-102.985v-1.299c13.969 7.797 30.214 12.67 47.431 13.319-28.264-18.843-46.781-51.005-46.781-87.391 0-19.492 5.197-37.36 14.294-52.954 51.655 63.675 129.3 105.258 216.365 109.807-1.624-7.797-2.599-15.918-2.599-24.04 0-57.828 46.782-104.934 104.934-104.934 30.213 0 57.502 12.67 76.67 33.137 23.715-4.548 46.456-13.32 66.599-25.34-7.798 24.366-24.366 44.833-46.132 57.827 21.117-2.273 41.584-8.122 60.426-16.243-14.292 20.791-32.161 39.308-52.628 54.253z"/></svg>                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>
+

@@ -2,6 +2,9 @@
 @ob_start();
 @session_start();
 include('include/config.php');
+require_once dirname(__DIR__) . '/include/student_application.php';
+irme_student_application_ensure_schema($conn);
+$activeMenu = 'students_status';
 
 if($_SESSION['aid']=='' && $_SESSION['type']=='') {
   header('location:index.php');
@@ -51,7 +54,7 @@ $centersRes = mysqli_query($conn, "SELECT id, traningpartner FROM center ORDER B
 $coursesRes = mysqli_query($conn, "SELECT id, coursename FROM course ORDER BY coursename ASC");
 
 // Build WHERE clause safely
-$where = "s.status = 1";
+$where = "s.status = 1 AND (s.application_status = 'approved' OR s.application_status IS NULL OR s.application_status = '')";
 if($search !== '') {
     $safe = mysqli_real_escape_string($conn, $search);
     $where .= " AND (s.name LIKE '%{$safe}%' OR s.phone LIKE '%{$safe}%' OR s.email LIKE '%{$safe}%' OR s.username LIKE '%{$safe}%')";

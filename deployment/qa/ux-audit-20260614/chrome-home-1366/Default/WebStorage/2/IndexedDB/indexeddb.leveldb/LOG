@@ -1,0 +1,6 @@
+2026/06/14-13:56:41.149 6420 Creating DB D:\xampp\htdocs\irme.in\deployment\qa\ux-audit-20260614\chrome-home-1366\Default\WebStorage\2\IndexedDB\indexeddb.leveldb since it was missing.
+2026/06/14-13:56:41.160 6420 Reusing MANIFEST D:\xampp\htdocs\irme.in\deployment\qa\ux-audit-20260614\chrome-home-1366\Default\WebStorage\2\IndexedDB\indexeddb.leveldb/MANIFEST-000001
+2026/06/14-13:56:41.961 6630 Level-0 table #5: started
+2026/06/14-13:56:41.964 6630 Level-0 table #5: 4248 bytes OK
+2026/06/14-13:56:41.969 6630 Delete type=0 #3
+2026/06/14-13:56:41.970 2b78 Manual compaction at level-0 from '\x00\x03\x00\x00\x00' @ 72057594037927935 : 1 .. '\x00\x04\x00\x00\x00' @ 0 : 0; will stop at (end)

@@ -75,7 +75,7 @@ $tables[] = "CREATE TABLE IF NOT EXISTS shop_orders (
     phonepe_txn_id VARCHAR(64) NULL,
     phonepe_provider_txn_id VARCHAR(64) NULL,
     gateway VARCHAR(20) NULL COMMENT 'razorpay or PHONEPE',
-    status ENUM('pending','paid','failed','cancelled','dispatched') DEFAULT 'pending',
+    status ENUM('pending','paid','shiprocket_sent','failed','cancelled','dispatched') DEFAULT 'pending',
     ip_address VARCHAR(45),
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";

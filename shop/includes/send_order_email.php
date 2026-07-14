@@ -213,6 +213,18 @@ function shop_send_order_confirmation($conn, $orderId, $paymentId = '') {
         }
     }
     $paymentDisplay = $paymentId !== '' ? $paymentId : ($order['razorpay_payment_id'] ?? '');
+    $isCod = (($order['payment_method'] ?? '') === 'cod' || ($order['gateway'] ?? '') === 'cod');
+    if ($isCod) {
+        $paymentDisplay = 'Cash on Delivery';
+    }
+    $shippingRow = '';
+    if (!empty($order['shipping_charge']) && floatval($order['shipping_charge']) > 0) {
+        $shippingRow = '<tr><td style="padding:12px 16px;border:1px solid #e8ecf0;background:#f8fafc;font-weight:600;color:#334155;">Shipping</td><td style="padding:12px 16px;border:1px solid #e8ecf0;">₹' . number_format($order['shipping_charge'], 0) . ' (COD)</td></tr>';
+    }
+    $paymentLabel = $isCod ? 'Payment Method' : 'Payment ID';
+    $confirmText = $isCod
+        ? 'Thank you for your order. Your Cash on Delivery order is confirmed and we will dispatch your items at the earliest. Please keep cash ready at delivery.'
+        : 'Thank you for your order. We have received your payment and will dispatch your items at the earliest.';
     $phoneRow = !empty($order['customer_phone']) ? '<tr><td style="padding:12px 16px;border:1px solid #e8ecf0;background:#f8fafc;font-weight:600;color:#334155;">Phone</td><td style="padding:12px 16px;border:1px solid #e8ecf0;">' . htmlspecialchars($order['customer_phone']) . '</td></tr>' : '';
     $html = '
     <div style="font-family:\'Segoe UI\',Arial,sans-serif;max-width:600px;margin:0 auto;background:#ffffff;">
@@ -221,11 +233,12 @@ function shop_send_order_confirmation($conn, $orderId, $paymentId = '') {
         </table>
         <div style="padding:32px;">
             <p style="margin:0 0 24px;font-size:16px;color:#334155;line-height:1.6;">Dear ' . htmlspecialchars($order['customer_name']) . ',</p>
-            <p style="margin:0 0 24px;font-size:16px;color:#475569;line-height:1.6;">Thank you for your order. We have received your payment and will dispatch your items at the earliest.</p>
+            <p style="margin:0 0 24px;font-size:16px;color:#475569;line-height:1.6;">' . $confirmText . '</p>
             <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:24px 0;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;">
                 <tr><td style="padding:12px 16px;border:1px solid #e8ecf0;background:#f8fafc;font-weight:600;color:#334155;width:140px;">Order No.</td><td style="padding:12px 16px;border:1px solid #e8ecf0;font-weight:600;color:#1e3a5f;">' . htmlspecialchars($order['order_number']) . '</td></tr>
-                <tr><td style="padding:12px 16px;border:1px solid #e8ecf0;background:#f8fafc;font-weight:600;color:#334155;">Payment ID</td><td style="padding:12px 16px;border:1px solid #e8ecf0;">' . htmlspecialchars($paymentDisplay) . '</td></tr>
+                <tr><td style="padding:12px 16px;border:1px solid #e8ecf0;background:#f8fafc;font-weight:600;color:#334155;">' . $paymentLabel . '</td><td style="padding:12px 16px;border:1px solid #e8ecf0;">' . htmlspecialchars($paymentDisplay) . '</td></tr>
                 ' . $phoneRow . '
+                ' . $shippingRow . '
                 <tr><td style="padding:12px 16px;border:1px solid #e8ecf0;background:#f8fafc;font-weight:600;color:#334155;">Items</td><td style="padding:12px 16px;border:1px solid #e8ecf0;">' . implode('<br>', $items) . '</td></tr>
                 <tr><td style="padding:12px 16px;border:1px solid #e8ecf0;background:#f8fafc;font-weight:600;color:#334155;">Total Amount</td><td style="padding:12px 16px;border:1px solid #e8ecf0;font-weight:600;color:#1e3a5f;font-size:18px;">₹' . number_format($order['total'], 0) . '</td></tr>
             </table>

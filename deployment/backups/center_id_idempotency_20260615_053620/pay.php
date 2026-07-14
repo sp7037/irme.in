@@ -1,0 +1,88 @@
+<?php
+session_start();
+require('include/config.php');
+require('razorpay-php/Razorpay.php');
+
+// error_reporting(E_ALL);
+// ini_set('display_errors', '1');
+// Create the Razorpay Order
+
+use Razorpay\Api\Api;
+
+         $_SESSION['lastid'];
+         if($_SESSION['lastid']!='')
+         {
+         $api = new Api($keyId, $keySecret);
+        //file_get_contents($url);
+        //
+        // We create an razorpay order using orders api
+        // Docs: https://docs.razorpay.com/docs/orders
+        //
+        $orderData = [
+            'receipt'         => 3456,
+            'amount'          => 3000 * 100, // 3000 rupees in paise
+            'currency'        => 'INR',
+            'payment_capture' => 1 // auto capture
+        ];
+        
+        $razorpayOrder = $api->order->create($orderData);
+        
+        $razorpayOrderId = $razorpayOrder['id'];
+        
+        $_SESSION['razorpay_order_id'] = $razorpayOrderId;
+         
+        
+        
+        $displayAmount = $amount = $orderData['amount'];
+        
+        if ($displayCurrency !== 'INR')
+        {
+            $url = "https://api.fixer.io/latest?symbols=$displayCurrency&base=INR";
+            $exchange = json_decode(file_get_contents($url), true);
+        
+            $displayAmount = $exchange['rates'][$displayCurrency] * $amount / 100;
+        }
+        
+        $checkout = 'manual';
+        
+        // if (isset($_GET['checkout']) and in_array($_GET['checkout'], ['automatic', 'manual'], true))
+        // {
+        //     $checkout = $_GET['checkout'];
+        // }
+        
+        $data = [
+            "key"               => $keyId,
+            "amount"            => $amount,
+            "name"              => $traningpartner,
+            "description"       => "Center Registration",
+            "image"             => "https://irme.in/images/logo.webp",
+            "prefill"           => [
+            "name"              => $full_name,
+            "email"             => $email,
+            "contact"           => $mobile
+            ],
+            "notes"             => [
+            "address"           => "",
+            "merchant_order_id" => rand(12544,87545),
+            ],
+            "theme"             => [
+            "color"             => "#F37254"
+            ],
+            "order_id"          => $razorpayOrderId,
+        ];
+        
+        if ($displayCurrency !== 'INR')
+        {
+            $data['display_currency']  = $displayCurrency;
+            $data['display_amount']    = $displayAmount;
+        }
+        
+        $json = json_encode($data);require("checkout/{$checkout}.php");
+}
+else
+{
+    header("location:center.php");
+}
+
+
+?>

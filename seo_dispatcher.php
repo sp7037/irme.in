@@ -31,6 +31,7 @@ if (session_status() === PHP_SESSION_NONE) {
 require_once __DIR__ . '/include/seo_conversion_blocks.php';
 $seoConvLabels = seo_conv_get_labels($seoData);
 $seoShowConversion = seo_conv_should_render($seoData);
+$seoServiceSlug = trim((string) ($seoConvLabels['service_slug'] ?? ''));
 $seo_show_whatsapp_float = $seoShowConversion;
 if ($seoShowConversion && empty($_SESSION['lead_csrf_token'])) {
     $_SESSION['lead_csrf_token'] = bin2hex(random_bytes(32));
@@ -173,7 +174,7 @@ include __DIR__ . '/include/header.php';
                 <?php render_urgency_block($seoConvLabels['course'], $seoConvLabels['state']); ?>
             <?php endif; ?>
             <?php if ($seoShowConversion && !$isCityCourse) : ?>
-                <?php render_trust_block(); ?>
+                <?php render_trust_block($seoServiceSlug); ?>
                 <?php render_social_proof(); ?>
             <?php endif; ?>
             <?php if (!empty($seoData['intro'])): ?>
@@ -206,7 +207,7 @@ include __DIR__ . '/include/header.php';
         <?php endif; ?>
 
         <?php if ($seoShowConversion && $isCityCourse) : ?>
-            <?php render_trust_block(); ?>
+            <?php render_trust_block($seoServiceSlug); ?>
             <?php render_social_proof(); ?>
         <?php endif; ?>
 
@@ -269,7 +270,7 @@ include __DIR__ . '/include/header.php';
         <?php endif; ?>
 
         <?php if ($seoShowConversion && trim((string) ($seoConvLabels['course'] ?? '')) !== '') : ?>
-            <?php render_offer_block(); ?>
+            <?php render_offer_block($seoData); ?>
             <?php render_seo_funnel_links($seoData); ?>
         <?php endif; ?>
 
@@ -299,12 +300,24 @@ include __DIR__ . '/include/header.php';
 
         <?php if ($seoShowConversion && trim((string) ($seoConvLabels['course'] ?? '')) !== '') : ?>
             <?php
+            $leadMeta = [];
+            if (
+                ($seoData['type'] ?? '') === 'service_location'
+                && trim((string) ($seoConvLabels['service_slug'] ?? '')) === 'mbbs-abroad'
+            ) {
+                $leadMeta = [
+                    'source' => 'IRME.in MBBS Abroad State SEO Page',
+                    'form_context' => 'mbbs_abroad_state_page',
+                    'cta' => 'mbbs_abroad_state_callback_form',
+                ];
+            }
             render_irme_cta(
                 $seoConvLabels['course'],
                 $seoConvLabels['state'],
                 $isCityCourse ? $seoConvLabels['city'] : null,
                 true,
-                'irme-seo-callback'
+                'irme-seo-callback',
+                $leadMeta
             );
             ?>
             <section class="mb-4">

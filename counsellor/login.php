@@ -68,6 +68,11 @@ if ($conn && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     mysqli_stmt_close($stmt);
                 }
             }
+            // Start (or reuse) an activity work-session for this device. Dedup-safe
+            // against the login redirect and page refreshes; failed logins never reach here.
+            if (function_exists('caf_open_work_session')) {
+                caf_open_work_session($conn, $id, $sid, $ip, $ua);
+            }
             header('Location: ' . $base . '/dashboard.php', true, 302);
             exit;
         }
@@ -76,20 +81,19 @@ if ($conn && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
 counsellor_layout_top('Counsellor Login');
 ?>
-<div class="row justify-content-center">
-    <div class="col-md-5 col-lg-4">
-        <div class="card app-card">
-            <div class="card-body">
-                <h4 class="mb-3">Counsellor Login</h4>
-                <?php if ($error): ?><div class="alert alert-danger"><?= counsellor_h($error) ?></div><?php endif; ?>
-                <form method="post">
-                    <input type="hidden" name="csrf_token" value="<?= counsellor_h($csrf) ?>">
-                    <div class="form-group"><label>Email or mobile</label><input name="identifier" class="form-control" required></div>
-                    <div class="form-group"><label>Password</label><input type="password" name="password" class="form-control" required></div>
-                    <button class="btn btn-primary btn-block" type="submit">Login</button>
-                </form>
-            </div>
+<div class="c-card">
+    <div class="c-card-body">
+        <div class="c-flex c-gap-2 c-mb-3">
+            <i class="fa fa-graduation-cap" aria-hidden="true" style="font-size:1.4rem;color:var(--c-primary)"></i>
+            <h1 style="margin:0;font-size:1.2rem;">IRME Counsellor Login</h1>
         </div>
+        <?php if ($error): ?><div class="c-alert c-alert-danger c-mb-3" role="alert" aria-live="assertive"><?= counsellor_h($error) ?></div><?php endif; ?>
+        <form method="post" data-c-guard>
+            <input type="hidden" name="csrf_token" value="<?= counsellor_h($csrf) ?>">
+            <div class="c-field"><label for="l-id">Email or mobile</label><input id="l-id" name="identifier" class="form-control" required autocomplete="username" autofocus></div>
+            <div class="c-field"><label for="l-pw">Password</label><input id="l-pw" type="password" name="password" class="form-control" required autocomplete="current-password"></div>
+            <button class="c-btn c-btn-primary" type="submit" style="width:100%;">Login</button>
+        </form>
     </div>
 </div>
-<?php counsellor_layout_bottom(); ?>
+<?php counsellor_layout_bottom(false); ?>

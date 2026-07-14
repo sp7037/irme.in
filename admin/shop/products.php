@@ -22,6 +22,17 @@ $admin_username = $_SESSION['username'] ?? 'Admin';
 $activeMenu = 'shop';
 
 include __DIR__ . '/../include/config.php';
+$shopSettingsFile = __DIR__ . '/../../shop/includes/shop_settings.php';
+if (!is_file($shopSettingsFile)) {
+    $shopSettingsFile = dirname(__DIR__, 2) . '/shop/includes/shop_settings.php';
+}
+if (is_file($shopSettingsFile)) {
+    require_once $shopSettingsFile;
+}
+
+if ($conn && function_exists('shop_ensure_settings_schema')) {
+    shop_ensure_settings_schema($conn);
+}
 
 if ($debug) {
     $debug_log[] = 'DB connection: ' . ($conn ? 'OK' : 'FAILED');
@@ -125,8 +136,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_coupon']) && $co
     exit;
 }
 
+// Save shop settings (COD + Shiprocket)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_shop_settings']) && $conn) {
+    $codEnabled = isset($_POST['cod_enabled']) ? '1' : '0';
+    $codCharge = max(0, floatval($_POST['cod_shipping_charge'] ?? 0));
+    $srEnabled = isset($_POST['shiprocket_enabled']) ? '1' : '0';
+    $srEmail = trim($_POST['shiprocket_email'] ?? '');
+    $srPickup = trim($_POST['shiprocket_pickup_location'] ?? 'Primary') ?: 'Primary';
+    shop_set_setting($conn, 'cod_enabled', $codEnabled);
+    shop_set_setting($conn, 'cod_shipping_charge', (string) $codCharge);
+    shop_set_setting($conn, 'shiprocket_enabled', $srEnabled);
+    shop_set_setting($conn, 'shiprocket_email', $srEmail);
+    shop_set_setting($conn, 'shiprocket_pickup_location', $srPickup);
+    if (!empty($_POST['shiprocket_password'])) {
+        shop_set_setting($conn, 'shiprocket_password', trim($_POST['shiprocket_password']));
+    }
+    header('Location: products.php?msg=settings_saved');
+    exit;
+}
+
 $products = [];
 $coupons = [];
+$shopSettings = [
+    'cod_enabled' => true,
+    'cod_shipping_charge' => 80,
+    'shiprocket_enabled' => false,
+    'shiprocket_email' => '',
+    'shiprocket_pickup_location' => 'Primary',
+    'shiprocket_password_set' => false,
+];
 if ($conn) {
     $r = mysqli_query($conn, "SELECT * FROM shop_products ORDER BY id");
     if ($r) { while ($row = mysqli_fetch_assoc($r)) $products[] = $row; }
@@ -134,6 +172,14 @@ if ($conn) {
     $r = mysqli_query($conn, "SELECT * FROM shop_coupons ORDER BY id DESC");
     if ($r) { while ($row = mysqli_fetch_assoc($r)) $coupons[] = $row; }
     else { if ($debug) $debug_log[] = 'Coupons query failed: ' . mysqli_error($conn); }
+    $shopSettings = [
+        'cod_enabled' => shop_get_setting($conn, 'cod_enabled', '1') === '1',
+        'cod_shipping_charge' => max(0, floatval(shop_get_setting($conn, 'cod_shipping_charge', '80'))),
+        'shiprocket_enabled' => shop_get_setting($conn, 'shiprocket_enabled', '0') === '1',
+        'shiprocket_email' => shop_get_setting($conn, 'shiprocket_email', ''),
+        'shiprocket_pickup_location' => shop_get_setting($conn, 'shiprocket_pickup_location', 'Primary'),
+        'shiprocket_password_set' => shop_get_setting($conn, 'shiprocket_password', '') !== '',
+    ];
     if ($debug) {
         $debug_log[] = 'Products count: ' . count($products) . ', Coupons count: ' . count($coupons);
         $tr = mysqli_query($conn, "SHOW TABLES LIKE 'shop_products'");
@@ -191,6 +237,7 @@ $currentDateTime = date('l, F j, Y - g:i A');
             <?php if (!$conn): ?><div class="alert alert-danger">Database connection failed. Product edit and save are disabled.</div><?php endif; ?>
             <?php if ($msg === 'saved'): ?><div class="alert alert-success">Product saved.</div><?php endif; ?>
             <?php if ($msg === 'coupon_saved'): ?><div class="alert alert-success">Coupon saved.</div><?php endif; ?>
+            <?php if ($msg === 'settings_saved'): ?><div class="alert alert-success">Shop settings saved.</div><?php endif; ?>
 
             <?php if ($debug && !empty($debug_log)): ?>
             <div class="alert alert-info" style="font-family:monospace;font-size:12px;">
@@ -265,6 +312,47 @@ $currentDateTime = date('l, F j, Y - g:i A');
                     </div>
                 </div>
                 <div class="col-lg-5">
+                    <div class="card mb-4">
+                        <div class="card-header"><i class="fas fa-cog mr-1"></i> Shop Settings — COD &amp; Shiprocket</div>
+                        <div class="card-body">
+                            <form method="post">
+                                <input type="hidden" name="save_shop_settings" value="1">
+                                <h6 class="text-muted mb-2">Cash on Delivery</h6>
+                                <div class="form-group">
+                                    <label class="form-check">
+                                        <input type="checkbox" name="cod_enabled" <?= $shopSettings['cod_enabled'] ? 'checked' : '' ?>>
+                                        Enable COD at checkout
+                                    </label>
+                                </div>
+                                <div class="form-group">
+                                    <label class="small">COD shipping charge (₹)</label>
+                                    <input type="number" step="1" min="0" name="cod_shipping_charge" class="form-control" value="<?= htmlspecialchars((string) $shopSettings['cod_shipping_charge']) ?>">
+                                    <small class="text-muted">Online payments keep free delivery. This charge is added only for COD orders.</small>
+                                </div>
+                                <hr>
+                                <h6 class="text-muted mb-2">Shiprocket <a href="https://apidocs.shiprocket.in/" target="_blank" rel="noopener" class="small">API docs</a></h6>
+                                <div class="form-group">
+                                    <label class="form-check">
+                                        <input type="checkbox" name="shiprocket_enabled" <?= $shopSettings['shiprocket_enabled'] ? 'checked' : '' ?>>
+                                        Enable Shiprocket integration
+                                    </label>
+                                </div>
+                                <div class="form-group">
+                                    <label class="small">Shiprocket login email</label>
+                                    <input type="email" name="shiprocket_email" class="form-control" value="<?= htmlspecialchars($shopSettings['shiprocket_email']) ?>" placeholder="your@shiprocket.in">
+                                </div>
+                                <div class="form-group">
+                                    <label class="small">Shiprocket password <?= $shopSettings['shiprocket_password_set'] ? '<span class="text-success">(saved)</span>' : '' ?></label>
+                                    <input type="password" name="shiprocket_password" class="form-control" placeholder="<?= $shopSettings['shiprocket_password_set'] ? 'Leave blank to keep current' : 'API password' ?>" autocomplete="new-password">
+                                </div>
+                                <div class="form-group">
+                                    <label class="small">Pickup location name</label>
+                                    <input type="text" name="shiprocket_pickup_location" class="form-control" value="<?= htmlspecialchars($shopSettings['shiprocket_pickup_location']) ?>" placeholder="As shown in Shiprocket panel">
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-sm">Save Settings</button>
+                            </form>
+                        </div>
+                    </div>
                     <div class="card mb-4">
                         <div class="card-header">Add Coupon</div>
                         <div class="card-body">

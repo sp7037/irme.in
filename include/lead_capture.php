@@ -298,7 +298,8 @@ if (!function_exists('lead_capture_handle_post')) {
 
         $leadBucket = irme_resolve_lead_bucket($course, $studyMode);
         $isReferral = $leadBucket === irme_lead_bucket_campus_referral();
-        if ($isReferral) {
+        $preserveSeoSource = $formContext === 'mbbs_abroad_state_page' && strcasecmp($course, 'MBBS Abroad') === 0;
+        if ($isReferral && !$preserveSeoSource) {
             $source = 'campus_partner_referral';
         }
 

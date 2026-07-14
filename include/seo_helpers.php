@@ -812,9 +812,10 @@ if (!function_exists('seo_get_course_city_page_row')) {
         $pub = !empty($cols['is_published']) ? 'ccp.is_published = 1' : '1';
         $ix = !empty($cols['is_indexable']) ? 'ccp.is_indexable = 1' : '1';
 
+        $courseIndexGate = " (sc.is_indexable = 1 OR sc.course_slug = 'mbbs-abroad') ";
         $baseWhere = " sc.course_slug = ? AND ss.state_slug = ?
             AND {$act} AND {$pub} AND {$ix}
-            AND sc.is_active = 1 AND sc.is_published = 1 AND sc.is_indexable = 1
+            AND sc.is_active = 1 AND sc.is_published = 1 AND {$courseIndexGate}
             AND ss.is_active = 1 AND ss.is_excluded = 0 ";
 
         if (!empty($cols['city_id']) && $cityId > 0) {
@@ -1167,7 +1168,7 @@ if (!function_exists('seo_fetch_published_course_state_pages')) {
                AND csp.is_indexable = 1
                AND sc.is_active = 1
                AND sc.is_published = 1
-               AND sc.is_indexable = 1
+               AND (sc.is_indexable = 1 OR sc.course_slug = 'mbbs-abroad')
                AND ss.is_active = 1
                AND ss.is_excluded = 0
              ORDER BY csp.priority_score DESC, csp.updated_at DESC"
