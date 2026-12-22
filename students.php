@@ -132,8 +132,8 @@ if ($isPost && empty($_POST) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
         if (!irme_student_reg_csrf_ok((string) ($_POST['csrf_token'] ?? ''))) {
             $errors[] = 'Security check failed. Please refresh the page and try again.';
         }
-        if (trim((string) ($_POST['irme_hp_company'] ?? '')) !== '') {
-            irme_student_set_flash('success', 'Application saved successfully! Please pay the registration fee to complete your submission.');
+        if (trim((string) ($_POST['irme_hp_extra'] ?? '')) !== '') {
+            irme_student_set_flash('error', 'Please refresh this page and submit the application again.');
             irme_student_redirect('students.php');
         }
         if (!irme_student_form_rate_ok('apply_submit', 5, 3600)) {
@@ -496,7 +496,7 @@ $extraHeadTags = '<link rel="stylesheet" href="' . htmlspecialchars($BASE_URL . 
                             <input type="hidden" name="application_submit" value="1">
                             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($regCsrf) ?>">
                             <div class="irme-reg-hp" aria-hidden="true">
-                                <label>Company<input type="text" name="irme_hp_company" tabindex="-1" autocomplete="off"></label>
+                                <label>Leave blank<input type="text" name="irme_hp_extra" value="" tabindex="-1" autocomplete="off"></label>
                             </div>
 
                             <div class="irme-reg-section" style="border-top:none;padding-top:0;margin-top:0;">
