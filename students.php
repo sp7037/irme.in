@@ -138,10 +138,10 @@ if ($isPost && empty($_POST) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
     }
 
     if (!irme_student_valid_person_name($name)) {
-        $errors[] = 'Please enter first and last name using letters only.';
+        $errors[] = 'Please enter a valid name using letters only.';
     }
     if (!irme_student_valid_person_name($fathername)) {
-        $errors[] = 'Please enter the father\'s or guardian\'s first and last name using letters only.';
+        $errors[] = 'Please enter a valid father\'s or guardian\'s name using letters only.';
     }
     if ($centerid < 1) {
         $errors[] = 'Institute center is not configured. Please contact ' . IRME_STUDENT_CONTACT_EMAIL . '.';
@@ -592,7 +592,7 @@ $extraHeadTags = '<link rel="stylesheet" href="' . htmlspecialchars($BASE_URL . 
                                         <select name="courseid" required>
                                             <option value="0">Select Course</option>
                                             <?php foreach ($registrationCourses as $co): ?>
-                                            <option value="<?= (int) $co['id'] ?>" <?= (int)($_POST['courseid'] ?? 0) === (int)$co['id'] ? 'selected' : '' ?>><?= htmlspecialchars($co['coursename']) ?></option>
+                                            <option value="<?= (int) $co['id'] ?>" <?= ((int) ($_POST['courseid'] ?? 0) > 0 && (int) ($_POST['courseid'] ?? 0) === (int) $co['id']) ? 'selected' : '' ?>><?= htmlspecialchars($co['coursename']) ?></option>
                                             <?php endforeach; ?>
                                         </select>
                                         <div class="irme-reg-hint">Training center: <strong>IRME Institute</strong> (assigned automatically)</div>
@@ -622,9 +622,10 @@ $extraHeadTags = '<link rel="stylesheet" href="' . htmlspecialchars($BASE_URL . 
                                             <?php if ($df['req']): ?><span class="req">*</span><?php else: ?><span class="opt">(Optional)</span><?php endif; ?>
                                         </label>
                                         <div class="irme-file-zone" data-required="<?= $df['req'] ? '1' : '0' ?>" data-max-bytes="<?= (int) $df['max'] ?>" data-allowed="<?= htmlspecialchars($df['allowed']) ?>">
-                                            <input type="file" name="<?= htmlspecialchars($df['name']) ?>" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" <?= $df['req'] ? 'required' : '' ?>>
+                                            <input type="file" name="<?= htmlspecialchars($df['name']) ?>" accept="<?= $df['name'] === 'photo' ? '.jpg,.jpeg,.png,image/jpeg,image/png' : '.jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf' ?>" <?= $df['req'] ? 'required' : '' ?>>
                                             <div class="irme-file-icon"><i class="fa fa-cloud-upload-alt"></i></div>
                                             <div class="irme-file-text">Click or drag file here</div>
+                                            <div class="irme-file-status"></div>
                                             <div class="irme-file-name"></div>
                                             <img class="irme-file-preview img-preview" alt="Preview">
                                         </div>

@@ -30,16 +30,13 @@ if (!function_exists('irme_student_valid_person_name')) {
     {
         $name = trim(preg_replace('/\s+/', ' ', $name) ?? '');
         $len = function_exists('mb_strlen') ? mb_strlen($name) : strlen($name);
-        if ($len < 3 || $len > 80) {
+        if ($len < 2 || $len > 80) {
             return false;
         }
         if (preg_match('/https?:|www\.|\d/i', $name)) {
             return false;
         }
-        if (strpos($name, ' ') === false) {
-            return false;
-        }
-        return (bool) preg_match("/^[\\p{L}][\\p{L} .']+$/u", $name);
+        return (bool) preg_match("/^[\\p{L}][\\p{L} .']*$/u", $name);
     }
 }
 

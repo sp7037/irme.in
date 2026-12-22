@@ -178,6 +178,18 @@
   background: #f0fdf4;
 }
 
+.irme-file-zone.has-error {
+  border-color: #dc3545;
+  border-style: solid;
+  background: #fef2f2;
+}
+
+.irme-file-zone.has-error .irme-file-icon,
+.irme-file-zone.has-error .irme-file-text,
+.irme-file-zone.has-error .irme-file-status {
+  color: #b91c1c;
+}
+
 .irme-file-zone input[type="file"] {
   position: absolute;
   inset: 0;
@@ -200,6 +212,12 @@
 .irme-file-zone .irme-file-text {
   font-size: 0.88rem;
   color: #475569;
+}
+
+.irme-file-zone .irme-file-status {
+  font-size: 0.82rem;
+  margin-top: 0.3rem;
+  color: #166534;
 }
 
 .irme-file-zone .irme-file-name {

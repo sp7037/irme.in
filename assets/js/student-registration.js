@@ -49,10 +49,9 @@
 
   function validatePersonName(val) {
     var name = (val || '').trim().replace(/\s+/g, ' ');
-    if (name.length < 3 || name.length > 80) return false;
+    if (name.length < 2 || name.length > 80) return false;
     if (/https?:|www\.|\d/i.test(name)) return false;
-    if (name.indexOf(' ') === -1) return false;
-    return /^[\p{L}][\p{L} .']+$/u.test(name);
+    return /^[\p{L}][\p{L} .']*$/u.test(name);
   }
 
   function pinApiUrl(pin) {
@@ -249,6 +248,15 @@
     var allowed = (zone.dataset.allowed || 'jpg,jpeg,png,pdf').split(',');
     var required = zone.dataset.required !== '0';
 
+    var icon = zone.querySelector('.irme-file-icon i');
+    var textEl = zone.querySelector('.irme-file-text');
+    var statusEl = zone.querySelector('.irme-file-status');
+    var defaultText = textEl ? textEl.textContent : 'Click or drag file here';
+
+    function allowedLabel() {
+      return allowed.map(function (ext) { return ext.toUpperCase(); }).join(', ');
+    }
+
     function validateFile(file) {
       if (!file) {
         if (!required) return { ok: true };
@@ -256,35 +264,48 @@
       }
       var ext = extOf(file.name);
       if (allowed.indexOf(ext) === -1) {
-        return { ok: false, msg: 'Allowed: ' + allowed.join(', ').toUpperCase() };
+        return { ok: false, msg: 'This file format is not allowed. Please upload ' + allowedLabel() + ' only.' };
       }
       if (file.size > maxBytes) {
-        return { ok: false, msg: 'Max size: ' + formatSize(maxBytes) };
+        return { ok: false, msg: 'You uploaded a file of ' + formatSize(file.size) + '. The allowed size is ' + formatSize(maxBytes) + ' or less. Please upload a smaller file.' };
       }
       return { ok: true };
+    }
+
+    function setZoneIdle() {
+      zone.classList.remove('has-file', 'has-error');
+      if (icon) icon.className = 'fa fa-cloud-upload-alt';
+      if (textEl) textEl.textContent = defaultText;
+      if (nameEl) nameEl.textContent = '';
+      if (statusEl) statusEl.textContent = '';
+      if (preview) { preview.style.display = 'none'; preview.removeAttribute('src'); }
     }
 
     function showFile(file) {
       var wrap = zone.closest('.irme-reg-field');
       var result = validateFile(file);
       if (!result.ok) {
-        zone.classList.remove('has-file');
-        if (nameEl) nameEl.textContent = '';
-        if (preview) { preview.style.display = 'none'; preview.removeAttribute('src'); }
+        setZoneIdle();
+        zone.classList.add('has-error');
+        if (icon) icon.className = 'fa fa-exclamation-circle';
+        if (textEl) textEl.textContent = 'Upload not accepted';
+        if (statusEl) statusEl.textContent = result.msg;
         if (wrap) setFieldState(wrap, false, result.msg);
         input.value = '';
         return;
       }
       if (!file) {
-        zone.classList.remove('has-file');
-        if (nameEl) nameEl.textContent = '';
-        if (preview) { preview.style.display = 'none'; preview.removeAttribute('src'); }
+        setZoneIdle();
         if (wrap && required) setFieldState(wrap, false, 'This document is required.');
-        else if (wrap) setFieldState(wrap, true, '');
+        else if (wrap) wrap.classList.remove('is-valid', 'is-invalid');
         return;
       }
+      zone.classList.remove('has-error');
       zone.classList.add('has-file');
+      if (icon) icon.className = 'fa fa-check-circle';
+      if (textEl) textEl.textContent = 'Uploaded successfully';
       if (nameEl) nameEl.textContent = file.name + ' (' + formatSize(file.size) + ')';
+      if (statusEl) statusEl.textContent = 'This file is ready.';
       if (preview && ['jpg', 'jpeg', 'png'].indexOf(extOf(file.name)) !== -1) {
         var reader = new FileReader();
         reader.onload = function (e) {
@@ -375,6 +396,14 @@
       });
     });
 
+    var courseSelectLive = form.querySelector('[name="courseid"]');
+    if (courseSelectLive) {
+      courseSelectLive.addEventListener('change', function () {
+        var ready = courseSelectLive.value && courseSelectLive.value !== '0';
+        setFieldState(courseSelectLive.closest('.irme-reg-field'), ready, 'Please select a course.');
+      });
+    }
+
     var phoneInput = form.querySelector('[name="phone"]');
     if (phoneInput) {
       phoneInput.addEventListener('blur', function () {
@@ -390,7 +419,7 @@
         var el = form.querySelector('[name="' + n + '"]');
         var validName = !!(el && validatePersonName(el.value));
         if (!validName) ok = false;
-        if (el) setFieldState(el.closest('.irme-reg-field'), validName, 'Enter first and last name using letters only.');
+        if (el) setFieldState(el.closest('.irme-reg-field'), validName, 'Enter a valid name using letters only.');
       });
 
       ['email', 'qualification'].forEach(function (n) {
@@ -420,10 +449,9 @@
       if (streetInput) setFieldState(streetInput.closest('.irme-reg-field'), streetReady, 'Enter house number and street.');
 
       var courseSelect = form.querySelector('[name="courseid"]');
-      if (courseSelect && (!courseSelect.value || courseSelect.value === '0')) {
-        ok = false;
-        setFieldState(courseSelect.closest('.irme-reg-field'), false, 'Please select a course.');
-      }
+      var courseReady = !!(courseSelect && courseSelect.value && courseSelect.value !== '0');
+      if (!courseReady) ok = false;
+      if (courseSelect) setFieldState(courseSelect.closest('.irme-reg-field'), courseReady, 'Please select a course.');
 
       var gender = form.querySelector('[name="gender"]');
       if (gender && !gender.value) {
