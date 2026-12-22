@@ -44,6 +44,9 @@ school_db
 !/center/vendor/.gitkeep
 /node_modules/
 
+# Abandoned WordPress book shop. The live shop is /shop/.
+/buy/
+
 # ----- IDE and OS -----
 .idea/
 .vscode/
