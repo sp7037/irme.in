@@ -103,6 +103,7 @@
   max-width: 420px;
   margin: 0 auto;
   text-align: center;
+  scroll-margin-top: 96px;
 }
 
 .irme-reg-otp-box input[name="otp"] {

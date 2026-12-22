@@ -355,6 +355,7 @@ $extraHeadTags = '<link rel="stylesheet" href="' . htmlspecialchars($BASE_URL . 
 <?php include __DIR__ . '/include/head.php'; ?>
 <?php include __DIR__ . '/include/header.php'; ?>
 
+<?php if (empty($otpStep)): ?>
 <section class="irme-adm-hero" aria-label="Student admission gateway">
     <div class="irme-adm-hero__mesh" aria-hidden="true"></div>
     <div class="irme-adm-hero__glow irme-adm-hero__glow--a" aria-hidden="true"></div>
@@ -451,6 +452,7 @@ $extraHeadTags = '<link rel="stylesheet" href="' . htmlspecialchars($BASE_URL . 
         </div>
     </div>
 </section>
+<?php endif; ?>
 
 <section id="contact-page" class="pt-4 pb-120 irme-adm-form-section">
     <div class="container">
@@ -459,8 +461,13 @@ $extraHeadTags = '<link rel="stylesheet" href="' . htmlspecialchars($BASE_URL . 
                 <div class="irme-reg-wrap" id="admission-form">
                     <div class="irme-reg-card">
                         <div class="irme-reg-card__head">
+                            <?php if (!empty($otpStep)): ?>
+                            <h2><i class="fa fa-envelope" aria-hidden="true"></i> Verify your email</h2>
+                            <p class="irme-reg-sub">Your details were received. Enter the 6-digit code sent to your email to save the application.</p>
+                            <?php else: ?>
                             <h2><i class="fa fa-file-signature" aria-hidden="true"></i> Admission Application Form</h2>
                             <p class="irme-reg-sub">All fields marked <span style="color:#dc3545;">*</span> are required. Documents: PDF, JPG or PNG (max 1 MB).</p>
+                            <?php endif; ?>
                         </div>
 
                         <?php if ($formMessage !== ''): ?>
@@ -472,7 +479,8 @@ $extraHeadTags = '<link rel="stylesheet" href="' . htmlspecialchars($BASE_URL . 
                         <?php endif; ?>
 
                         <?php if ($otpStep && is_array($pendingApply)): ?>
-                        <div class="irme-reg-otp-box">
+                        <div class="irme-reg-otp-box" id="irme-student-otp-step">
+                            <p class="irme-reg-alert success" role="status">Check your email for the verification code.</p>
                             <p class="irme-reg-sub">We sent a 6-digit code to <strong><?= htmlspecialchars((string) ($pendingApply['email'] ?? '')) ?></strong>. Enter it to save your application.</p>
                             <?php if (!empty($pendingApply['local_otp']) && irme_student_is_local_env()): ?>
                             <p class="irme-reg-hint">Local test code: <strong><?= htmlspecialchars((string) $pendingApply['local_otp']) ?></strong></p>
@@ -669,5 +677,15 @@ $extraHeadTags = '<link rel="stylesheet" href="' . htmlspecialchars($BASE_URL . 
 
 <?php include __DIR__ . '/include/footer.php'; ?>
 <script>window.IRME_BASE_URL = <?= json_encode(rtrim((string) $BASE_URL, '/')) ?>;</script>
+<?php if (!empty($otpStep)): ?>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var step = document.getElementById('irme-student-otp-step');
+  var input = document.getElementById('apply-otp');
+  if (step) step.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (input) input.focus();
+});
+</script>
+<?php endif; ?>
 <script src="<?= htmlspecialchars($BASE_URL . '/assets/js/student-registration.js?v=' . IRME_CSS_VER) ?>"></script>
 <?php include __DIR__ . '/include/foot.php'; ?>
