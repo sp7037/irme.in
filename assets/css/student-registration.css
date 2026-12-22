@@ -94,6 +94,37 @@
   background: #fff;
 }
 
+.irme-reg-field input[readonly] {
+  background: #f8fafc;
+  color: #334155;
+}
+
+.irme-reg-otp-box {
+  max-width: 420px;
+  margin: 0 auto;
+  text-align: center;
+  scroll-margin-top: 96px;
+}
+
+.irme-reg-otp-box input[name="otp"] {
+  letter-spacing: 8px;
+  text-align: center;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.irme-reg-hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+#reg-town-other {
+  margin-top: 0.5rem;
+}
+
 .irme-reg-field input:focus,
 .irme-reg-field select:focus,
 .irme-reg-field textarea:focus {
@@ -148,6 +179,18 @@
   background: #f0fdf4;
 }
 
+.irme-file-zone.has-error {
+  border-color: #dc3545;
+  border-style: solid;
+  background: #fef2f2;
+}
+
+.irme-file-zone.has-error .irme-file-icon,
+.irme-file-zone.has-error .irme-file-text,
+.irme-file-zone.has-error .irme-file-status {
+  color: #b91c1c;
+}
+
 .irme-file-zone input[type="file"] {
   position: absolute;
   inset: 0;
@@ -170,6 +213,12 @@
 .irme-file-zone .irme-file-text {
   font-size: 0.88rem;
   color: #475569;
+}
+
+.irme-file-zone .irme-file-status {
+  font-size: 0.82rem;
+  margin-top: 0.3rem;
+  color: #166534;
 }
 
 .irme-file-zone .irme-file-name {

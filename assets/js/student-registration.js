@@ -43,6 +43,139 @@
     return /^[A-Z]{5}[0-9]{4}[A-Z]$/.test((val || '').toUpperCase().replace(/\s/g, ''));
   }
 
+  function validateMobile(val) {
+    return /^[6-9]\d{9}$/.test((val || '').replace(/\s/g, ''));
+  }
+
+  function validatePersonName(val) {
+    var name = (val || '').trim().replace(/\s+/g, ' ');
+    if (name.length < 2 || name.length > 80) return false;
+    if (/https?:|www\.|\d/i.test(name)) return false;
+    return /^[\p{L}][\p{L} .']*$/u.test(name);
+  }
+
+  function pinApiUrl(pin) {
+    var base = (window.IRME_BASE_URL || '').replace(/\/$/, '');
+    return base + '/shop/api/pincode.php?pincode=' + encodeURIComponent(pin);
+  }
+
+  function fillTownOptions(select, offices, selected) {
+    select.innerHTML = '';
+    var placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = offices.length ? 'Select locality' : 'Enter PIN first';
+    select.appendChild(placeholder);
+    offices.forEach(function (name) {
+      var opt = document.createElement('option');
+      opt.value = name;
+      opt.textContent = name;
+      if (selected && selected === name) opt.selected = true;
+      select.appendChild(opt);
+    });
+    var other = document.createElement('option');
+    other.value = '__other__';
+    other.textContent = 'Other / not listed';
+    if (selected && selected !== '' && offices.indexOf(selected) === -1) {
+      other.selected = true;
+    }
+    select.appendChild(other);
+  }
+
+  function setupPinLookup(form) {
+    var pinInput = form.querySelector('[name="pin"]');
+    var stateInput = form.querySelector('[name="state"]');
+    var districtInput = form.querySelector('[name="district"]');
+    var townSelect = form.querySelector('[name="town"]');
+    var townOther = form.querySelector('[name="town_other"]');
+    var hint = document.getElementById('reg-pin-hint');
+    if (!pinInput || !stateInput || !districtInput || !townSelect) return;
+
+    var timer = null;
+    var lastPin = '';
+
+    function setHint(text) {
+      if (hint) hint.textContent = text;
+    }
+
+    function syncOther() {
+      if (!townOther) return;
+      var show = townSelect.value === '__other__';
+      townOther.hidden = !show;
+      townOther.required = show;
+    }
+
+    function lookup(pin) {
+      if (pin === lastPin && stateInput.value && districtInput.value) return;
+      lastPin = pin;
+      setHint('Looking up PIN…');
+      stateInput.value = '';
+      districtInput.value = '';
+      fetch(pinApiUrl(pin))
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          if (!data || !data.success) {
+            setHint((data && data.error) ? data.error : 'PIN code not found. Please check the PIN.');
+            fillTownOptions(townSelect, [], '');
+            syncOther();
+            setFieldState(pinInput.closest('.irme-reg-field'), false, 'PIN code not found.');
+            return;
+          }
+          stateInput.value = data.state || '';
+          districtInput.value = data.district || data.city || '';
+          var offices = Array.isArray(data.offices) ? data.offices : [];
+          var selected = townSelect.value === '__other__' && townOther ? townOther.value : townSelect.value;
+          fillTownOptions(townSelect, offices, selected);
+          syncOther();
+          setHint('State and district filled from PIN ' + pin + '.');
+          setFieldState(pinInput.closest('.irme-reg-field'), true, '');
+          setFieldState(stateInput.closest('.irme-reg-field'), !!stateInput.value, 'State will fill from the PIN.');
+          setFieldState(districtInput.closest('.irme-reg-field'), !!districtInput.value, 'District will fill from the PIN.');
+        })
+        .catch(function () {
+          setHint('Could not look up this PIN. Please try again.');
+        });
+    }
+
+    townSelect.addEventListener('change', function () {
+      syncOther();
+      var chosen = townSelect.value === '__other__' ? '' : townSelect.value;
+      if (chosen) setFieldState(townSelect.closest('.irme-reg-field'), true, '');
+    });
+    if (townOther) {
+      townOther.addEventListener('input', function () {
+        if (townOther.value.trim()) setFieldState(townSelect.closest('.irme-reg-field'), true, '');
+      });
+    }
+    var streetField = form.querySelector('[name="street"]');
+    if (streetField) {
+      streetField.addEventListener('input', function () {
+        if (streetField.value.trim().length >= 5) {
+          setFieldState(streetField.closest('.irme-reg-field'), true, '');
+        }
+      });
+    }
+    pinInput.addEventListener('input', function () {
+      pinInput.value = pinInput.value.replace(/\D+/g, '').slice(0, 6);
+      var pin = pinInput.value;
+      clearTimeout(timer);
+      if (pin.length !== 6) {
+        lastPin = '';
+        stateInput.value = '';
+        districtInput.value = '';
+        fillTownOptions(townSelect, [], '');
+        syncOther();
+        setHint('State and district fill automatically from the PIN.');
+        return;
+      }
+      timer = setTimeout(function () { lookup(pin); }, 250);
+    });
+
+    syncOther();
+    if (/^\d{6}$/.test(pinInput.value)) {
+      lookup(pinInput.value);
+    }
+  }
+
   function showProcessingOverlay(totalBytes) {
     var overlay = document.getElementById('irme-reg-processing');
     if (!overlay) return;
@@ -115,6 +248,15 @@
     var allowed = (zone.dataset.allowed || 'jpg,jpeg,png,pdf').split(',');
     var required = zone.dataset.required !== '0';
 
+    var icon = zone.querySelector('.irme-file-icon i');
+    var textEl = zone.querySelector('.irme-file-text');
+    var statusEl = zone.querySelector('.irme-file-status');
+    var defaultText = textEl ? textEl.textContent : 'Click or drag file here';
+
+    function allowedLabel() {
+      return allowed.map(function (ext) { return ext.toUpperCase(); }).join(', ');
+    }
+
     function validateFile(file) {
       if (!file) {
         if (!required) return { ok: true };
@@ -122,35 +264,48 @@
       }
       var ext = extOf(file.name);
       if (allowed.indexOf(ext) === -1) {
-        return { ok: false, msg: 'Allowed: ' + allowed.join(', ').toUpperCase() };
+        return { ok: false, msg: 'This file format is not allowed. Please upload ' + allowedLabel() + ' only.' };
       }
       if (file.size > maxBytes) {
-        return { ok: false, msg: 'Max size: ' + formatSize(maxBytes) };
+        return { ok: false, msg: 'You uploaded a file of ' + formatSize(file.size) + '. The allowed size is ' + formatSize(maxBytes) + ' or less. Please upload a smaller file.' };
       }
       return { ok: true };
+    }
+
+    function setZoneIdle() {
+      zone.classList.remove('has-file', 'has-error');
+      if (icon) icon.className = 'fa fa-cloud-upload-alt';
+      if (textEl) textEl.textContent = defaultText;
+      if (nameEl) nameEl.textContent = '';
+      if (statusEl) statusEl.textContent = '';
+      if (preview) { preview.style.display = 'none'; preview.removeAttribute('src'); }
     }
 
     function showFile(file) {
       var wrap = zone.closest('.irme-reg-field');
       var result = validateFile(file);
       if (!result.ok) {
-        zone.classList.remove('has-file');
-        if (nameEl) nameEl.textContent = '';
-        if (preview) { preview.style.display = 'none'; preview.removeAttribute('src'); }
+        setZoneIdle();
+        zone.classList.add('has-error');
+        if (icon) icon.className = 'fa fa-exclamation-circle';
+        if (textEl) textEl.textContent = 'Upload not accepted';
+        if (statusEl) statusEl.textContent = result.msg;
         if (wrap) setFieldState(wrap, false, result.msg);
         input.value = '';
         return;
       }
       if (!file) {
-        zone.classList.remove('has-file');
-        if (nameEl) nameEl.textContent = '';
-        if (preview) { preview.style.display = 'none'; preview.removeAttribute('src'); }
+        setZoneIdle();
         if (wrap && required) setFieldState(wrap, false, 'This document is required.');
-        else if (wrap) setFieldState(wrap, true, '');
+        else if (wrap) wrap.classList.remove('is-valid', 'is-invalid');
         return;
       }
+      zone.classList.remove('has-error');
       zone.classList.add('has-file');
+      if (icon) icon.className = 'fa fa-check-circle';
+      if (textEl) textEl.textContent = 'Uploaded successfully';
       if (nameEl) nameEl.textContent = file.name + ' (' + formatSize(file.size) + ')';
+      if (statusEl) statusEl.textContent = 'This file is ready.';
       if (preview && ['jpg', 'jpeg', 'png'].indexOf(extOf(file.name)) !== -1) {
         var reader = new FileReader();
         reader.onload = function (e) {
@@ -200,6 +355,7 @@
     });
 
     document.querySelectorAll('.irme-file-zone').forEach(setupFileZone);
+    setupPinLookup(form);
 
     var serverBanner = document.getElementById('form-submit-banner');
     if (serverBanner && !serverBanner.hidden && serverBanner.textContent.trim() !== '') {
@@ -230,6 +386,24 @@
       });
     }
 
+    ['name', 'fathername'].forEach(function (n) {
+      var el = form.querySelector('[name="' + n + '"]');
+      if (!el) return;
+      el.addEventListener('input', function () {
+        if (validatePersonName(el.value)) {
+          setFieldState(el.closest('.irme-reg-field'), true, '');
+        }
+      });
+    });
+
+    var courseSelectLive = form.querySelector('[name="courseid"]');
+    if (courseSelectLive) {
+      courseSelectLive.addEventListener('change', function () {
+        var ready = courseSelectLive.value && courseSelectLive.value !== '0';
+        setFieldState(courseSelectLive.closest('.irme-reg-field'), ready, 'Please select a course.');
+      });
+    }
+
     var phoneInput = form.querySelector('[name="phone"]');
     if (phoneInput) {
       phoneInput.addEventListener('blur', function () {
@@ -241,19 +415,43 @@
     form.addEventListener('submit', function (e) {
       var ok = true;
 
-      ['name', 'fathername', 'email', 'address', 'qualification'].forEach(function (n) {
+      ['name', 'fathername'].forEach(function (n) {
         var el = form.querySelector('[name="' + n + '"]');
-        if (!el || !el.value.trim()) {
-          ok = false;
-          setFieldState(el.closest('.irme-reg-field'), false, 'This field is required.');
-        }
+        var validName = !!(el && validatePersonName(el.value));
+        if (!validName) ok = false;
+        if (el) setFieldState(el.closest('.irme-reg-field'), validName, 'Enter a valid name using letters only.');
       });
 
-      var courseSelect = form.querySelector('[name="courseid"]');
-      if (courseSelect && (!courseSelect.value || courseSelect.value === '0')) {
-        ok = false;
-        setFieldState(courseSelect.closest('.irme-reg-field'), false, 'Please select a course.');
+      ['email', 'qualification'].forEach(function (n) {
+        var el = form.querySelector('[name="' + n + '"]');
+        var filled = !!(el && el.value.trim());
+        if (!filled) ok = false;
+        if (el) setFieldState(el.closest('.irme-reg-field'), filled, 'This field is required.');
+      });
+
+      var pinInput = form.querySelector('[name="pin"]');
+      var stateInput = form.querySelector('[name="state"]');
+      var districtInput = form.querySelector('[name="district"]');
+      var townSelect = form.querySelector('[name="town"]');
+      var townOther = form.querySelector('[name="town_other"]');
+      var streetInput = form.querySelector('[name="street"]');
+      var pinReady = !!(pinInput && /^\d{6}$/.test(pinInput.value) && stateInput && stateInput.value.trim() && districtInput && districtInput.value.trim());
+      if (!pinReady) ok = false;
+      if (pinInput) setFieldState(pinInput.closest('.irme-reg-field'), pinReady, 'Enter a valid PIN and wait for state and district.');
+      var townValue = townSelect ? townSelect.value : '';
+      if (townValue === '__other__') {
+        townValue = townOther ? townOther.value.trim() : '';
       }
+      if (!townValue) ok = false;
+      if (townSelect) setFieldState(townSelect.closest('.irme-reg-field'), !!townValue, 'Select or enter your locality.');
+      var streetReady = !!(streetInput && streetInput.value.trim().length >= 5);
+      if (!streetReady) ok = false;
+      if (streetInput) setFieldState(streetInput.closest('.irme-reg-field'), streetReady, 'Enter house number and street.');
+
+      var courseSelect = form.querySelector('[name="courseid"]');
+      var courseReady = !!(courseSelect && courseSelect.value && courseSelect.value !== '0');
+      if (!courseReady) ok = false;
+      if (courseSelect) setFieldState(courseSelect.closest('.irme-reg-field'), courseReady, 'Please select a course.');
 
       var gender = form.querySelector('[name="gender"]');
       if (gender && !gender.value) {

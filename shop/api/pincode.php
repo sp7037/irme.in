@@ -170,9 +170,23 @@ if (!$postOffice) {
     exit;
 }
 
+$officeNames = [];
+if (is_array($postOffices)) {
+    foreach ($postOffices as $po) {
+        if (!is_array($po)) {
+            continue;
+        }
+        $poName = trim((string) ($po['Name'] ?? ''));
+        if ($poName !== '' && !in_array($poName, $officeNames, true)) {
+            $officeNames[] = $poName;
+        }
+    }
+}
+
 echo json_encode([
     'success' => true,
     'state' => $postOffice['State'] ?? '',
     'city' => $postOffice['District'] ?? $postOffice['Division'] ?? '',
     'district' => $postOffice['District'] ?? '',
+    'offices' => $officeNames,
 ]);

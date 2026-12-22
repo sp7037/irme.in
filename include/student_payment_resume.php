@@ -46,11 +46,15 @@ if (!function_exists('irme_student_public_base_url')) {
             return rtrim((string) IRME_STUDENT_PUBLIC_BASE_URL, '/');
         }
 
-        $host = preg_replace('/:\d+$/', '', strtolower(trim((string) ($_SERVER['HTTP_HOST'] ?? 'localhost'))));
+        $rawHost = strtolower(trim((string) ($_SERVER['HTTP_HOST'] ?? 'localhost')));
+        $host = preg_replace('/:\d+$/', '', $rawHost);
         $isLocal = in_array($host, ['localhost', '127.0.0.1', '::1', 'irme.local'], true);
 
         if (!$isLocal && ($host === 'irme.in' || $host === 'www.irme.in')) {
             return 'https://irme.in';
+        }
+        if ($isLocal) {
+            return 'http://' . $rawHost;
         }
 
         global $BASE_URL;

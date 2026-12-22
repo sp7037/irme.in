@@ -183,11 +183,6 @@ if (!$isFreshSubmit && empty($_SESSION[$mailSessionKey])) {
     }
 
     document.getElementById('btn-pay-now').addEventListener('click', openPay);
-    if (typeof Razorpay !== 'undefined') {
-        setTimeout(openPay, 400);
-    } else {
-        window.addEventListener('load', function() { setTimeout(openPay, 400); });
-    }
 })();
 </script>
 <?php endif; ?>

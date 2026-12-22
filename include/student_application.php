@@ -113,6 +113,8 @@ function irme_student_ensure_registration_courses(mysqli $conn): void
 
     mysqli_query($conn, 'UPDATE course SET status = 0 WHERE id IN (2, 5)');
 
+    irme_student_repair_course_ids($conn);
+
     $now = date('Y-m-d H:i:s');
     foreach (irme_student_registration_course_catalog() as $name) {
         $esc = mysqli_real_escape_string($conn, trim($name));
@@ -121,7 +123,68 @@ function irme_student_ensure_registration_courses(mysqli $conn): void
             mysqli_query($conn, 'UPDATE course SET status = 1 WHERE LOWER(TRIM(coursename)) = LOWER(\'' . $esc . '\')');
             continue;
         }
-        mysqli_query($conn, 'INSERT INTO course (coursename, amount, created, status) VALUES (\'' . $esc . '\', 0, \'' . $now . '\', 1)');
+        $nextId = irme_student_next_course_id($conn);
+        mysqli_query($conn, 'INSERT INTO course (id, coursename, amount, created, status) VALUES (' . $nextId . ', \'' . $esc . '\', 0, \'' . $now . '\', 1)');
+    }
+
+    irme_student_repair_course_ids($conn);
+}
+
+function irme_student_next_course_id(mysqli $conn): int
+{
+    $res = mysqli_query($conn, 'SELECT COALESCE(MAX(id), 0) AS max_id FROM course');
+    $row = $res ? mysqli_fetch_assoc($res) : null;
+    $next = ((int) ($row['max_id'] ?? 0)) + 1;
+    return $next > 0 ? $next : 1;
+}
+
+/**
+ * Some live course rows were saved with id 0, so the admission form treated them as unselected.
+ */
+function irme_student_repair_course_ids(mysqli $conn): void
+{
+    try {
+        $bad = mysqli_query($conn, 'SELECT coursename FROM course WHERE id < 1');
+        if ($bad) {
+            $names = [];
+            while ($row = mysqli_fetch_assoc($bad)) {
+                $names[] = (string) ($row['coursename'] ?? '');
+            }
+            foreach ($names as $name) {
+                if ($name === '') {
+                    continue;
+                }
+                $nextId = irme_student_next_course_id($conn);
+                $esc = mysqli_real_escape_string($conn, $name);
+                mysqli_query($conn, 'UPDATE course SET id = ' . $nextId . ' WHERE id < 1 AND coursename = \'' . $esc . '\' LIMIT 1');
+            }
+        }
+
+        $col = mysqli_query($conn, "SHOW COLUMNS FROM course LIKE 'id'");
+        $info = $col ? mysqli_fetch_assoc($col) : null;
+        if (!$info || stripos((string) ($info['Extra'] ?? ''), 'auto_increment') !== false) {
+            return;
+        }
+        $dup = mysqli_query($conn, 'SELECT id FROM course GROUP BY id HAVING COUNT(*) > 1 LIMIT 1');
+        if ($dup && mysqli_num_rows($dup) > 0) {
+            return;
+        }
+        $keyed = false;
+        $indexes = mysqli_query($conn, 'SHOW INDEX FROM course');
+        if ($indexes) {
+            while ($idx = mysqli_fetch_assoc($indexes)) {
+                if (($idx['Column_name'] ?? '') === 'id' && (int) ($idx['Non_unique'] ?? 1) === 0) {
+                    $keyed = true;
+                    break;
+                }
+            }
+        }
+        if (!$keyed) {
+            return;
+        }
+        mysqli_query($conn, 'ALTER TABLE course MODIFY id INT(11) NOT NULL AUTO_INCREMENT');
+    } catch (Throwable $e) {
+        error_log('[student_application] course id repair skipped: ' . $e->getMessage());
     }
 }
 
@@ -137,6 +200,9 @@ function irme_student_registration_course_options(mysqli $conn): array
     $res = mysqli_query($conn, 'SELECT id, coursename FROM course WHERE status = 1 ORDER BY coursename ASC');
     if ($res) {
         while ($row = mysqli_fetch_assoc($res)) {
+            if ((int) ($row['id'] ?? 0) < 1) {
+                continue;
+            }
             $byName[strtolower(trim((string) $row['coursename']))] = $row;
         }
     }
@@ -501,14 +567,14 @@ function irme_student_upload_file(array $file, string $destDir, array $allowedEx
     if (($file['size'] ?? 0) > $maxBytes) {
         $mb = round($maxBytes / 1048576, 1);
         if ($maxBytes < 1048576) {
-            return ['ok' => false, 'error' => 'File must be ' . round($maxBytes / 1024) . ' KB or smaller.'];
+            return ['ok' => false, 'error' => 'This file is larger than the allowed ' . round($maxBytes / 1024) . ' KB. Please upload a smaller file.'];
         }
-        return ['ok' => false, 'error' => 'File must be ' . $mb . ' MB or smaller.'];
+        return ['ok' => false, 'error' => 'This file is larger than the allowed ' . $mb . ' MB. Please upload a smaller file.'];
     }
 
     $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
     if (!in_array($ext, $allowedExt, true)) {
-        return ['ok' => false, 'error' => 'Only ' . strtoupper(implode(', ', $allowedExt)) . ' files are allowed.'];
+        return ['ok' => false, 'error' => 'This file format is not allowed. Please upload ' . strtoupper(implode(', ', $allowedExt)) . '.'];
     }
 
     $finfo = finfo_open(FILEINFO_MIME_TYPE);
