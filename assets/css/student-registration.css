@@ -94,6 +94,36 @@
   background: #fff;
 }
 
+.irme-reg-field input[readonly] {
+  background: #f8fafc;
+  color: #334155;
+}
+
+.irme-reg-otp-box {
+  max-width: 420px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.irme-reg-otp-box input[name="otp"] {
+  letter-spacing: 8px;
+  text-align: center;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.irme-reg-hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+#reg-town-other {
+  margin-top: 0.5rem;
+}
+
 .irme-reg-field input:focus,
 .irme-reg-field select:focus,
 .irme-reg-field textarea:focus {

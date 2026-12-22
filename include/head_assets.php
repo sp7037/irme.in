@@ -3,7 +3,7 @@
  * Non-render-blocking stylesheet loader + critical CSS for public site head.
  */
 if (!defined('IRME_CSS_VER')) {
-    define('IRME_CSS_VER', '49');
+    define('IRME_CSS_VER', '50');
 }
 
 if (!function_exists('irme_async_stylesheet')) {

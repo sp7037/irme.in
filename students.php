@@ -5,6 +5,7 @@ ini_set('display_errors', 0);
 require __DIR__ . '/include/config.php';
 require_once __DIR__ . '/include/student_application.php';
 require_once __DIR__ . '/include/student_payment_resume.php';
+require_once __DIR__ . '/include/student_form_guard.php';
 
 irme_student_application_ensure_schema($conn);
 
@@ -37,6 +38,58 @@ $defaultCenterId = $conn ? irme_student_default_center_id($conn) : 0;
 
 $isPost = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
 $isApplicationPost = $isPost && (isset($_POST['application_submit']) || isset($_POST['submit']));
+$regCsrf = irme_student_reg_csrf();
+$otpStep = false;
+$pendingApply = irme_student_apply_pending();
+
+if ($isPost && isset($_POST['resend_apply_otp'])) {
+    $pendingApply = irme_student_apply_pending();
+    if (!$pendingApply || !irme_student_reg_csrf_ok((string) ($_POST['csrf_token'] ?? ''))) {
+        $formMessage = 'Please start the application again.';
+        $formMessageType = 'error';
+    } elseif (!irme_student_form_rate_ok('apply_otp_resend', 4, 900)) {
+        $formMessage = 'Too many codes were requested. Please wait a few minutes.';
+        $formMessageType = 'error';
+        $otpStep = true;
+    } elseif (!irme_student_send_apply_otp((string) ($pendingApply['email'] ?? ''), (string) ($pendingApply['name'] ?? ''))) {
+        $formMessage = 'Unable to send the email code right now. Please try again.';
+        $formMessageType = 'error';
+        $otpStep = true;
+    } else {
+        $formMessage = 'A new code was sent to your email.';
+        $formMessageType = 'success';
+        $otpStep = true;
+        $pendingApply = irme_student_apply_pending();
+    }
+} elseif ($isPost && isset($_POST['verify_apply_otp'])) {
+    $pendingApply = irme_student_apply_pending();
+    $otp = preg_replace('/\D+/', '', (string) ($_POST['otp'] ?? '')) ?? '';
+    if (!$pendingApply || !irme_student_reg_csrf_ok((string) ($_POST['csrf_token'] ?? ''))) {
+        $formMessage = 'Please start the application again.';
+        $formMessageType = 'error';
+    } elseif ((int) ($pendingApply['otp_expires'] ?? 0) < time()) {
+        unset($_SESSION['irme_student_apply']);
+        $formMessage = 'That code has expired. Please submit the application again.';
+        $formMessageType = 'error';
+    } elseif ((int) ($pendingApply['otp_attempts'] ?? 0) >= 5) {
+        unset($_SESSION['irme_student_apply']);
+        $formMessage = 'Too many incorrect codes. Please submit the application again.';
+        $formMessageType = 'error';
+    } elseif (strlen($otp) !== 6 || !password_verify($otp, (string) ($pendingApply['otp_hash'] ?? ''))) {
+        $pendingApply['otp_attempts'] = (int) ($pendingApply['otp_attempts'] ?? 0) + 1;
+        $_SESSION['irme_student_apply'] = $pendingApply;
+        $formMessage = 'Incorrect code. Please try again.';
+        $formMessageType = 'error';
+        $otpStep = true;
+    } else {
+        $isApplicationPost = true;
+        $_POST = array_merge($_POST, is_array($pendingApply['fields'] ?? null) ? $pendingApply['fields'] : []);
+        $_POST['application_submit'] = '1';
+        $_POST['email_verified'] = '1';
+    }
+} elseif (!$isPost && isset($_GET['verify']) && is_array($pendingApply) && !empty($pendingApply['otp_hash'])) {
+    $otpStep = true;
+}
 
 if ($isPost && empty($_POST) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
     $formMessage = 'Upload too large for the server. Keep each file under 1 MB (photo under 200 KB) and try again. If this persists, ask your host to increase post_max_size and upload_max_filesize in PHP.';
@@ -58,15 +111,37 @@ if ($isPost && empty($_POST) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
     $email = trim($_POST['email'] ?? '');
     $gender = trim($_POST['gender'] ?? '');
     $qualification = trim($_POST['qualification'] ?? '');
+    $pin = preg_replace('/\D+/', '', trim($_POST['pin'] ?? '')) ?? '';
+    $state = trim($_POST['state'] ?? '');
+    $district = trim($_POST['district'] ?? '');
+    $town = trim($_POST['town'] ?? '');
+    if ($town === '__other__') {
+        $town = trim($_POST['town_other'] ?? '');
+    }
+    $street = trim($_POST['street'] ?? '');
     $address = trim($_POST['address'] ?? '');
     $pan = strtoupper(preg_replace('/\s+/', '', trim($_POST['pan'] ?? '')));
     $aadhar = preg_replace('/\s+/', '', trim($_POST['aadhar'] ?? ''));
+    $emailVerified = !empty($_POST['email_verified']);
 
-    if ($name === '') {
-        $errors[] = 'Name is required.';
+    if (!$emailVerified) {
+        if (!irme_student_reg_csrf_ok((string) ($_POST['csrf_token'] ?? ''))) {
+            $errors[] = 'Security check failed. Please refresh the page and try again.';
+        }
+        if (trim((string) ($_POST['irme_hp_company'] ?? '')) !== '') {
+            irme_student_set_flash('success', 'Application saved successfully! Please pay the registration fee to complete your submission.');
+            irme_student_redirect('students.php');
+        }
+        if (!irme_student_form_rate_ok('apply_submit', 5, 3600)) {
+            $errors[] = 'Too many applications were submitted from this connection. Please wait and try again.';
+        }
     }
-    if ($fathername === '') {
-        $errors[] = 'Father\'s name is required.';
+
+    if (!irme_student_valid_person_name($name)) {
+        $errors[] = 'Please enter first and last name using letters only.';
+    }
+    if (!irme_student_valid_person_name($fathername)) {
+        $errors[] = 'Please enter the father\'s or guardian\'s first and last name using letters only.';
     }
     if ($centerid < 1) {
         $errors[] = 'Institute center is not configured. Please contact ' . IRME_STUDENT_CONTACT_EMAIL . '.';
@@ -89,8 +164,19 @@ if ($isPost && empty($_POST) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
     if ($qualification === '') {
         $errors[] = 'Qualification is required.';
     }
-    if ($address === '') {
-        $errors[] = 'Address is required.';
+    if ($street === '' || strlen($street) < 5) {
+        $errors[] = 'Please enter your house number and street.';
+    }
+    if ($town === '' || strlen($town) < 2) {
+        $errors[] = 'Please select or enter your town, village, or locality.';
+    }
+    $pinLookup = irme_student_lookup_pincode($pin);
+    if (!$pinLookup['ok']) {
+        $errors[] = $pinLookup['error'];
+    } else {
+        $state = $pinLookup['state'];
+        $district = $pinLookup['district'];
+        $address = irme_student_compose_address($street, $town, $district, $state, $pin);
     }
     if ($pan !== '' && !irme_validate_pan($pan)) {
         $errors[] = 'Please enter a valid PAN number (e.g. ABCDE1234F) or leave it blank.';
@@ -109,13 +195,25 @@ if ($isPost && empty($_POST) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
         'image3'  => ['dir' => $siteRoot . '/simg/image4', 'ext' => IRME_STUDENT_DOC_EXTENSIONS, 'max' => IRME_STUDENT_DOC_MAX_BYTES, 'required' => false],
     ];
 
-    foreach ($uploadMap as $field => $cfg) {
-        $file = $_FILES[$field] ?? ['name' => '', 'error' => UPLOAD_ERR_NO_FILE];
-        $result = irme_student_upload_file($file, $cfg['dir'], $cfg['ext'], $cfg['max'], $cfg['required']);
-        if (!$result['ok']) {
-            $errors[] = $result['error'];
-        } else {
-            $uploads[$field] = $result['filename'] ?? '';
+    $pendingUploadDir = irme_student_pending_upload_dir();
+    if ($emailVerified) {
+        $pendingApply = irme_student_apply_pending();
+        $uploads = is_array($pendingApply['uploads'] ?? null) ? $pendingApply['uploads'] : [];
+        foreach ($uploadMap as $field => $cfg) {
+            if (!empty($cfg['required']) && empty($uploads[$field])) {
+                $errors[] = 'Please upload the required documents again.';
+                break;
+            }
+        }
+    } elseif (empty($errors)) {
+        foreach ($uploadMap as $field => $cfg) {
+            $file = $_FILES[$field] ?? ['name' => '', 'error' => UPLOAD_ERR_NO_FILE];
+            $result = irme_student_upload_file($file, $pendingUploadDir, $cfg['ext'], $cfg['max'], $cfg['required']);
+            if (!$result['ok']) {
+                $errors[] = $result['error'];
+            } else {
+                $uploads[$field] = $result['filename'] ?? '';
+            }
         }
     }
 
@@ -124,13 +222,8 @@ if ($isPost && empty($_POST) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
     $course = $course_data['coursename'] ?? '';
 
     if (empty($errors)) {
-        $escEmail = mysqli_real_escape_string($conn, $email);
-        $escMobile = mysqli_real_escape_string($conn, $mobile);
-        $escCourseId = (int) $courseid;
-
-        $dup = mysqli_query($conn, "SELECT id, application_status, registration_fee_status, email FROM students WHERE email = '{$escEmail}' AND phone = '{$escMobile}' AND courseid = {$escCourseId} AND application_status IN ('pending','approved') LIMIT 1");
-        if ($dup && mysqli_num_rows($dup) > 0) {
-            $dupRow = mysqli_fetch_assoc($dup);
+        $dupRow = irme_student_duplicate_application($conn, $email, $mobile, (int) $courseid);
+        if (is_array($dupRow)) {
             if ($dupRow['application_status'] === 'pending') {
                 if (($dupRow['registration_fee_status'] ?? 'pending') !== 'paid') {
                     $payUrl = irme_student_registration_pay_url((int) $dupRow['id'], (string) $dupRow['email']);
@@ -144,7 +237,43 @@ if ($isPost && empty($_POST) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
         }
     }
 
-    if (empty($errors)) {
+    if (empty($errors) && !$emailVerified) {
+        $_SESSION['irme_student_apply'] = [
+            'email' => $email,
+            'name' => $name,
+            'fields' => [
+                'courseid' => (string) $courseid,
+                'name' => $name,
+                'fathername' => $fathername,
+                'age' => $age,
+                'phone' => $mobile,
+                'email' => $email,
+                'gender' => $gender,
+                'qualification' => $qualification,
+                'pin' => $pin,
+                'state' => $state,
+                'district' => $district,
+                'town' => $town,
+                'street' => $street,
+                'pan' => $pan,
+                'aadhar' => $aadhar,
+            ],
+            'uploads' => $uploads,
+        ];
+        if (!irme_student_send_apply_otp($email, $name)) {
+            $formMessage = 'Unable to send the email code right now. Please try again.';
+            $formMessageType = 'error';
+        } else {
+            irme_student_redirect('students.php?verify=1');
+        }
+    } elseif (empty($errors)) {
+        $finalized = irme_student_finalize_pending_uploads($uploads, $uploadMap);
+        if (!$finalized['ok']) {
+            $errors[] = $finalized['error'];
+            $formMessage = implode(' ', $errors);
+            $formMessageType = 'error';
+        } else {
+        $uploads = $finalized['uploads'];
         $esc = static function ($v) use ($conn) {
             return mysqli_real_escape_string($conn, $v);
         };
@@ -192,6 +321,7 @@ if ($isPost && empty($_POST) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
                 irme_student_queue_mail(static function () use ($email, $name, $course, $payUrl) {
                     irme_send_application_submitted_unpaid_email($email, $name, $course, $payUrl);
                 });
+                unset($_SESSION['irme_student_apply']);
                 irme_student_redirect($payUrl);
             }
         } else {
@@ -202,6 +332,7 @@ if ($isPost && empty($_POST) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
                 $formMessage .= ' (Database: ' . $dbErr . ')';
             }
             $formMessageType = 'error';
+        }
         }
     } else {
         $formMessage = implode(' ', $errors);
@@ -336,8 +467,33 @@ $extraHeadTags = '<link rel="stylesheet" href="' . htmlspecialchars($BASE_URL . 
                         <div id="form-submit-banner" class="irme-reg-alert error" role="alert" hidden></div>
                         <?php endif; ?>
 
+                        <?php if ($otpStep && is_array($pendingApply)): ?>
+                        <div class="irme-reg-otp-box">
+                            <p class="irme-reg-sub">We sent a 6-digit code to <strong><?= htmlspecialchars((string) ($pendingApply['email'] ?? '')) ?></strong>. Enter it to save your application.</p>
+                            <?php if (!empty($pendingApply['local_otp']) && irme_student_is_local_env()): ?>
+                            <p class="irme-reg-hint">Local test code: <strong><?= htmlspecialchars((string) $pendingApply['local_otp']) ?></strong></p>
+                            <?php endif; ?>
+                            <form method="post" id="irme-student-otp-form">
+                                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($regCsrf) ?>">
+                                <div class="irme-reg-field">
+                                    <label class="irme-reg-label" for="apply-otp">Email code <span class="req">*</span></label>
+                                    <input id="apply-otp" name="otp" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="one-time-code" required>
+                                </div>
+                                <button type="submit" class="irme-reg-submit" name="verify_apply_otp" value="1">Verify and continue</button>
+                            </form>
+                            <form method="post" class="mt-3">
+                                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($regCsrf) ?>">
+                                <button type="submit" class="btn btn-link" name="resend_apply_otp" value="1">Resend code</button>
+                            </form>
+                            <p class="irme-reg-hint"><a href="students.php">Start the application again</a></p>
+                        </div>
+                        <?php else: ?>
                         <form method="post" enctype="multipart/form-data" id="irme-student-reg-form" novalidate>
                             <input type="hidden" name="application_submit" value="1">
+                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($regCsrf) ?>">
+                            <div class="irme-reg-hp" aria-hidden="true">
+                                <label>Company<input type="text" name="irme_hp_company" tabindex="-1" autocomplete="off"></label>
+                            </div>
 
                             <div class="irme-reg-section" style="border-top:none;padding-top:0;margin-top:0;">
                                 <h3><i class="fa fa-user"></i> Personal Details</h3>
@@ -392,10 +548,38 @@ $extraHeadTags = '<link rel="stylesheet" href="' . htmlspecialchars($BASE_URL . 
                                         <input name="qualification" type="text" placeholder="e.g. 12th Pass, Graduate" value="<?= htmlspecialchars($_POST['qualification'] ?? '') ?>" required>
                                         <div class="irme-reg-error">Required.</div>
                                     </div>
-                                    <div class="col-12 irme-reg-field">
-                                        <label class="irme-reg-label">Address <span class="req">*</span></label>
-                                        <textarea name="address" rows="3" placeholder="Full postal address" required><?= htmlspecialchars($_POST['address'] ?? '') ?></textarea>
-                                        <div class="irme-reg-error">Required.</div>
+                                    <div class="col-md-4 irme-reg-field">
+                                        <label class="irme-reg-label">PIN Code <span class="req">*</span></label>
+                                        <input name="pin" id="reg-pin" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="6-digit PIN" value="<?= htmlspecialchars($_POST['pin'] ?? '') ?>" required>
+                                        <div class="irme-reg-hint" id="reg-pin-hint">State and district fill automatically from the PIN.</div>
+                                        <div class="irme-reg-error">Enter a valid PIN.</div>
+                                    </div>
+                                    <div class="col-md-4 irme-reg-field">
+                                        <label class="irme-reg-label">State <span class="req">*</span></label>
+                                        <input name="state" id="reg-state" type="text" readonly placeholder="Filled from PIN" value="<?= htmlspecialchars($_POST['state'] ?? '') ?>" required>
+                                        <div class="irme-reg-error">State will fill from the PIN.</div>
+                                    </div>
+                                    <div class="col-md-4 irme-reg-field">
+                                        <label class="irme-reg-label">District <span class="req">*</span></label>
+                                        <input name="district" id="reg-district" type="text" readonly placeholder="Filled from PIN" value="<?= htmlspecialchars($_POST['district'] ?? '') ?>" required>
+                                        <div class="irme-reg-error">District will fill from the PIN.</div>
+                                    </div>
+                                    <div class="col-md-6 irme-reg-field">
+                                        <label class="irme-reg-label">Town / Village / Locality <span class="req">*</span></label>
+                                        <select name="town" id="reg-town" required>
+                                            <option value="">Select after entering PIN</option>
+                                            <?php if (trim((string) ($_POST['town'] ?? '')) !== ''): ?>
+                                            <option value="<?= htmlspecialchars((string) $_POST['town']) ?>" selected><?= htmlspecialchars((string) $_POST['town']) ?></option>
+                                            <?php endif; ?>
+                                        </select>
+                                        <input name="town_other" id="reg-town-other" type="text" placeholder="Type town or village" value="<?= htmlspecialchars($_POST['town_other'] ?? '') ?>" hidden>
+                                        <div class="irme-reg-hint">Choose the locality for this PIN. Pick Other if yours is not listed.</div>
+                                        <div class="irme-reg-error">Select or enter your locality.</div>
+                                    </div>
+                                    <div class="col-md-6 irme-reg-field">
+                                        <label class="irme-reg-label">House No. / Street <span class="req">*</span></label>
+                                        <input name="street" type="text" placeholder="House number, street, landmark" value="<?= htmlspecialchars($_POST['street'] ?? '') ?>" required>
+                                        <div class="irme-reg-error">Enter house number and street.</div>
                                     </div>
                                 </div>
                             </div>
@@ -456,6 +640,7 @@ $extraHeadTags = '<link rel="stylesheet" href="' . htmlspecialchars($BASE_URL . 
                                 <button type="submit" class="irme-reg-submit" name="submit">Submit Application</button>
                             </div>
                         </form>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>
@@ -478,5 +663,6 @@ $extraHeadTags = '<link rel="stylesheet" href="' . htmlspecialchars($BASE_URL . 
 </div>
 
 <?php include __DIR__ . '/include/footer.php'; ?>
+<script>window.IRME_BASE_URL = <?= json_encode(rtrim((string) $BASE_URL, '/')) ?>;</script>
 <script src="<?= htmlspecialchars($BASE_URL . '/assets/js/student-registration.js?v=' . IRME_CSS_VER) ?>"></script>
 <?php include __DIR__ . '/include/foot.php'; ?>
