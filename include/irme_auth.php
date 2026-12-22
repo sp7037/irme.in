@@ -29,6 +29,31 @@ if (!function_exists('irme_auth_ensure_session')) {
     }
 }
 
+if (!function_exists('irme_auth_query')) {
+    function irme_auth_query(mysqli $conn, string $sql): bool
+    {
+        try {
+            return (bool) mysqli_query($conn, $sql);
+        } catch (Throwable $e) {
+            error_log('[irme_auth] query failed: ' . $e->getMessage());
+            return false;
+        }
+    }
+}
+
+if (!function_exists('irme_auth_prepare')) {
+    function irme_auth_prepare(mysqli $conn, string $sql): ?mysqli_stmt
+    {
+        try {
+            $stmt = mysqli_prepare($conn, $sql);
+            return $stmt instanceof mysqli_stmt ? $stmt : null;
+        } catch (Throwable $e) {
+            error_log('[irme_auth] prepare failed: ' . $e->getMessage());
+            return null;
+        }
+    }
+}
+
 if (!function_exists('irme_auth_csrf')) {
     function irme_auth_csrf(): string
     {
@@ -55,16 +80,21 @@ if (!function_exists('irme_auth_column_exists')) {
         if (!preg_match('/^[a-zA-Z0-9_]+$/', $table) || !preg_match('/^[a-zA-Z0-9_]+$/', $column)) {
             return false;
         }
-        $stmt = mysqli_prepare($conn, 'SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?');
+        $stmt = irme_auth_prepare($conn, 'SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?');
         if (!$stmt) {
             return false;
         }
-        mysqli_stmt_bind_param($stmt, 'ss', $table, $column);
-        mysqli_stmt_execute($stmt);
-        mysqli_stmt_bind_result($stmt, $count);
-        mysqli_stmt_fetch($stmt);
-        mysqli_stmt_close($stmt);
-        return (int) $count > 0;
+        try {
+            mysqli_stmt_bind_param($stmt, 'ss', $table, $column);
+            mysqli_stmt_execute($stmt);
+            mysqli_stmt_bind_result($stmt, $count);
+            mysqli_stmt_fetch($stmt);
+            mysqli_stmt_close($stmt);
+            return (int) $count > 0;
+        } catch (Throwable $e) {
+            error_log('[irme_auth] column check failed: ' . $e->getMessage());
+            return false;
+        }
     }
 }
 
@@ -74,68 +104,77 @@ if (!function_exists('irme_auth_table_exists')) {
         if (!preg_match('/^[a-zA-Z0-9_]+$/', $table)) {
             return false;
         }
-        $stmt = mysqli_prepare($conn, 'SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = ?');
+        $stmt = irme_auth_prepare($conn, 'SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = ?');
         if (!$stmt) {
             return false;
         }
-        mysqli_stmt_bind_param($stmt, 's', $table);
-        mysqli_stmt_execute($stmt);
-        mysqli_stmt_bind_result($stmt, $count);
-        mysqli_stmt_fetch($stmt);
-        mysqli_stmt_close($stmt);
-        return (int) $count > 0;
+        try {
+            mysqli_stmt_bind_param($stmt, 's', $table);
+            mysqli_stmt_execute($stmt);
+            mysqli_stmt_bind_result($stmt, $count);
+            mysqli_stmt_fetch($stmt);
+            mysqli_stmt_close($stmt);
+            return (int) $count > 0;
+        } catch (Throwable $e) {
+            error_log('[irme_auth] table check failed: ' . $e->getMessage());
+            return false;
+        }
     }
 }
 
 if (!function_exists('irme_auth_ensure_schema')) {
     function irme_auth_ensure_schema(mysqli $conn): void
     {
-        if (irme_auth_table_exists($conn, 'admin')) {
-            if (!irme_auth_column_exists($conn, 'admin', 'email')) {
-                @mysqli_query($conn, "ALTER TABLE admin ADD COLUMN email VARCHAR(255) NULL AFTER username");
-            }
-            if (!irme_auth_column_exists($conn, 'admin', 'status')) {
-                @mysqli_query($conn, "ALTER TABLE admin ADD COLUMN status INT NOT NULL DEFAULT 1");
-            }
-            if (!irme_auth_column_exists($conn, 'admin', 'type')) {
-                @mysqli_query($conn, "ALTER TABLE admin ADD COLUMN type VARCHAR(25) NULL DEFAULT '1'");
-            }
-            @mysqli_query($conn, "ALTER TABLE admin MODIFY password VARCHAR(255) NOT NULL");
-            @mysqli_query($conn, "ALTER TABLE admin MODIFY id INT NOT NULL AUTO_INCREMENT");
+        static $done = false;
+        if ($done) {
+            return;
         }
+        $done = true;
 
-        if (irme_auth_table_exists($conn, 'students')) {
-            @mysqli_query($conn, "ALTER TABLE students MODIFY password VARCHAR(255) NOT NULL");
+        try {
+            if (irme_auth_table_exists($conn, 'admin')) {
+                if (!irme_auth_column_exists($conn, 'admin', 'email')) {
+                    irme_auth_query($conn, "ALTER TABLE admin ADD COLUMN email VARCHAR(255) NULL AFTER username");
+                }
+                if (!irme_auth_column_exists($conn, 'admin', 'status')) {
+                    irme_auth_query($conn, "ALTER TABLE admin ADD COLUMN status INT NOT NULL DEFAULT 1");
+                }
+                if (!irme_auth_column_exists($conn, 'admin', 'type')) {
+                    irme_auth_query($conn, "ALTER TABLE admin ADD COLUMN type VARCHAR(25) NULL DEFAULT '1'");
+                }
+            }
+
+            irme_auth_query($conn, "CREATE TABLE IF NOT EXISTS irme_trusted_devices (
+                id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+                role VARCHAR(20) NOT NULL,
+                user_id BIGINT NOT NULL,
+                token_hash CHAR(64) NOT NULL,
+                user_agent VARCHAR(255) NULL,
+                ip_address VARCHAR(45) NULL,
+                expires_at DATETIME NOT NULL,
+                created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (id),
+                UNIQUE KEY uq_irme_trusted_token (token_hash),
+                KEY idx_irme_trusted_user (role, user_id),
+                KEY idx_irme_trusted_expiry (expires_at)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+            irme_auth_query($conn, "CREATE TABLE IF NOT EXISTS irme_password_resets (
+                id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+                role VARCHAR(20) NOT NULL,
+                user_id BIGINT NOT NULL,
+                email VARCHAR(190) NOT NULL,
+                otp_hash VARCHAR(255) NOT NULL,
+                expires_at DATETIME NOT NULL,
+                used_at DATETIME NULL,
+                created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (id),
+                KEY idx_irme_reset_lookup (role, email),
+                KEY idx_irme_reset_expiry (expires_at)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        } catch (Throwable $e) {
+            error_log('[irme_auth] schema ensure failed: ' . $e->getMessage());
         }
-
-        @mysqli_query($conn, "CREATE TABLE IF NOT EXISTS irme_trusted_devices (
-            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-            role VARCHAR(20) NOT NULL,
-            user_id BIGINT NOT NULL,
-            token_hash CHAR(64) NOT NULL,
-            user_agent VARCHAR(255) NULL,
-            ip_address VARCHAR(45) NULL,
-            expires_at DATETIME NOT NULL,
-            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            PRIMARY KEY (id),
-            UNIQUE KEY uq_irme_trusted_token (token_hash),
-            KEY idx_irme_trusted_user (role, user_id),
-            KEY idx_irme_trusted_expiry (expires_at)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
-
-        @mysqli_query($conn, "CREATE TABLE IF NOT EXISTS irme_password_resets (
-            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-            role VARCHAR(20) NOT NULL,
-            user_id BIGINT NOT NULL,
-            email VARCHAR(190) NOT NULL,
-            otp_hash VARCHAR(255) NOT NULL,
-            expires_at DATETIME NOT NULL,
-            used_at DATETIME NULL,
-            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            PRIMARY KEY (id),
-            KEY idx_irme_reset_lookup (role, email),
-            KEY idx_irme_reset_expiry (expires_at)
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     }
 }
 
@@ -384,16 +423,21 @@ if (!function_exists('irme_auth_device_trusted')) {
             return false;
         }
         $hash = hash('sha256', $cookie);
-        $stmt = mysqli_prepare($conn, 'SELECT id FROM irme_trusted_devices WHERE role = ? AND user_id = ? AND token_hash = ? AND expires_at > NOW() LIMIT 1');
+        $stmt = irme_auth_prepare($conn, 'SELECT id FROM irme_trusted_devices WHERE role = ? AND user_id = ? AND token_hash = ? AND expires_at > NOW() LIMIT 1');
         if (!$stmt) {
             return false;
         }
-        mysqli_stmt_bind_param($stmt, 'sis', $role, $userId, $hash);
-        mysqli_stmt_execute($stmt);
-        $res = mysqli_stmt_get_result($stmt);
-        $ok = $res && mysqli_fetch_assoc($res);
-        mysqli_stmt_close($stmt);
-        return (bool) $ok;
+        try {
+            mysqli_stmt_bind_param($stmt, 'sis', $role, $userId, $hash);
+            mysqli_stmt_execute($stmt);
+            $res = mysqli_stmt_get_result($stmt);
+            $ok = $res && mysqli_fetch_assoc($res);
+            mysqli_stmt_close($stmt);
+            return (bool) $ok;
+        } catch (Throwable $e) {
+            error_log('[irme_auth] trusted device check failed: ' . $e->getMessage());
+            return false;
+        }
     }
 }
 
@@ -407,11 +451,16 @@ if (!function_exists('irme_auth_remember_device')) {
         $hash = hash('sha256', $token);
         $ua = substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 255);
         $ip = substr((string) ($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45);
-        $stmt = mysqli_prepare($conn, 'INSERT INTO irme_trusted_devices (role, user_id, token_hash, user_agent, ip_address, expires_at, created_at) VALUES (?, ?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL 30 DAY), NOW())');
+        irme_auth_ensure_schema($conn);
+        $stmt = irme_auth_prepare($conn, 'INSERT INTO irme_trusted_devices (role, user_id, token_hash, user_agent, ip_address, expires_at, created_at) VALUES (?, ?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL 30 DAY), NOW())');
         if ($stmt) {
-            mysqli_stmt_bind_param($stmt, 'sisss', $role, $userId, $hash, $ua, $ip);
-            mysqli_stmt_execute($stmt);
-            mysqli_stmt_close($stmt);
+            try {
+                mysqli_stmt_bind_param($stmt, 'sisss', $role, $userId, $hash, $ua, $ip);
+                mysqli_stmt_execute($stmt);
+                mysqli_stmt_close($stmt);
+            } catch (Throwable $e) {
+                error_log('[irme_auth] remember device failed: ' . $e->getMessage());
+            }
         }
         if (!headers_sent()) {
             setcookie(irme_auth_cookie_name($role), $token, [
@@ -459,11 +508,15 @@ if (!function_exists('irme_auth_upgrade_admin_password')) {
             return;
         }
         $hash = irme_auth_hash_password($plain);
-        $stmt = mysqli_prepare($conn, 'UPDATE admin SET password = ? WHERE id = ? LIMIT 1');
+        $stmt = irme_auth_prepare($conn, 'UPDATE admin SET password = ? WHERE id = ? LIMIT 1');
         if ($stmt) {
-            mysqli_stmt_bind_param($stmt, 'si', $hash, $id);
-            mysqli_stmt_execute($stmt);
-            mysqli_stmt_close($stmt);
+            try {
+                mysqli_stmt_bind_param($stmt, 'si', $hash, $id);
+                mysqli_stmt_execute($stmt);
+                mysqli_stmt_close($stmt);
+            } catch (Throwable $e) {
+                error_log('[irme_auth] admin password upgrade failed: ' . $e->getMessage());
+            }
         }
     }
 }
@@ -475,11 +528,15 @@ if (!function_exists('irme_auth_upgrade_student_password')) {
             return;
         }
         $hash = irme_auth_hash_password($plain);
-        $stmt = mysqli_prepare($conn, 'UPDATE students SET password = ? WHERE id = ? LIMIT 1');
+        $stmt = irme_auth_prepare($conn, 'UPDATE students SET password = ? WHERE id = ? LIMIT 1');
         if ($stmt) {
-            mysqli_stmt_bind_param($stmt, 'si', $hash, $id);
-            mysqli_stmt_execute($stmt);
-            mysqli_stmt_close($stmt);
+            try {
+                mysqli_stmt_bind_param($stmt, 'si', $hash, $id);
+                mysqli_stmt_execute($stmt);
+                mysqli_stmt_close($stmt);
+            } catch (Throwable $e) {
+                error_log('[irme_auth] student password upgrade failed: ' . $e->getMessage());
+            }
         }
     }
 }
@@ -499,13 +556,19 @@ if (!function_exists('irme_auth_create_reset')) {
         }
         $otp = (string) random_int(100000, 999999);
         $hash = password_hash($otp, PASSWORD_DEFAULT);
-        $stmt = mysqli_prepare($conn, 'INSERT INTO irme_password_resets (role, user_id, email, otp_hash, expires_at, created_at) VALUES (?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL 30 MINUTE), NOW())');
+        irme_auth_ensure_schema($conn);
+        $stmt = irme_auth_prepare($conn, 'INSERT INTO irme_password_resets (role, user_id, email, otp_hash, expires_at, created_at) VALUES (?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL 30 MINUTE), NOW())');
         if (!$stmt) {
             return ['ok' => false, 'error' => 'Unable to start password reset right now.'];
         }
-        mysqli_stmt_bind_param($stmt, 'siss', $role, $userId, $email, $hash);
-        $saved = mysqli_stmt_execute($stmt);
-        mysqli_stmt_close($stmt);
+        try {
+            mysqli_stmt_bind_param($stmt, 'siss', $role, $userId, $email, $hash);
+            $saved = mysqli_stmt_execute($stmt);
+            mysqli_stmt_close($stmt);
+        } catch (Throwable $e) {
+            error_log('[irme_auth] reset insert failed: ' . $e->getMessage());
+            $saved = false;
+        }
         if (!$saved) {
             return ['ok' => false, 'error' => 'Unable to start password reset right now.'];
         }
@@ -536,24 +599,33 @@ if (!function_exists('irme_auth_verify_reset')) {
     {
         $email = strtolower(trim($email));
         $otp = preg_replace('/\D+/', '', $otpInput) ?? '';
-        $stmt = mysqli_prepare($conn, 'SELECT id, user_id, otp_hash FROM irme_password_resets WHERE role = ? AND email = ? AND used_at IS NULL AND expires_at > NOW() ORDER BY id DESC LIMIT 1');
+        $stmt = irme_auth_prepare($conn, 'SELECT id, user_id, otp_hash FROM irme_password_resets WHERE role = ? AND email = ? AND used_at IS NULL AND expires_at > NOW() ORDER BY id DESC LIMIT 1');
         if (!$stmt) {
             return ['ok' => false, 'error' => 'Unable to check the reset code.', 'user_id' => 0];
         }
-        mysqli_stmt_bind_param($stmt, 'ss', $role, $email);
-        mysqli_stmt_execute($stmt);
-        $res = mysqli_stmt_get_result($stmt);
-        $row = $res ? mysqli_fetch_assoc($res) : null;
-        mysqli_stmt_close($stmt);
+        try {
+            mysqli_stmt_bind_param($stmt, 'ss', $role, $email);
+            mysqli_stmt_execute($stmt);
+            $res = mysqli_stmt_get_result($stmt);
+            $row = $res ? mysqli_fetch_assoc($res) : null;
+            mysqli_stmt_close($stmt);
+        } catch (Throwable $e) {
+            error_log('[irme_auth] reset verify failed: ' . $e->getMessage());
+            return ['ok' => false, 'error' => 'Unable to check the reset code.', 'user_id' => 0];
+        }
         if (!$row || strlen($otp) !== 6 || !password_verify($otp, (string) $row['otp_hash'])) {
             return ['ok' => false, 'error' => 'Incorrect or expired reset code.', 'user_id' => 0];
         }
         $id = (int) $row['id'];
-        $upd = mysqli_prepare($conn, 'UPDATE irme_password_resets SET used_at = NOW() WHERE id = ? LIMIT 1');
+        $upd = irme_auth_prepare($conn, 'UPDATE irme_password_resets SET used_at = NOW() WHERE id = ? LIMIT 1');
         if ($upd) {
-            mysqli_stmt_bind_param($upd, 'i', $id);
-            mysqli_stmt_execute($upd);
-            mysqli_stmt_close($upd);
+            try {
+                mysqli_stmt_bind_param($upd, 'i', $id);
+                mysqli_stmt_execute($upd);
+                mysqli_stmt_close($upd);
+            } catch (Throwable $e) {
+                error_log('[irme_auth] reset mark-used failed: ' . $e->getMessage());
+            }
         }
         return ['ok' => true, 'error' => '', 'user_id' => (int) $row['user_id']];
     }

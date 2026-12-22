@@ -32,16 +32,21 @@ function irme_admin_finish_login(array $admin): void
 
 function irme_admin_load_by_id(mysqli $conn, int $id): ?array
 {
-    $stmt = mysqli_prepare($conn, 'SELECT * FROM admin WHERE id = ? LIMIT 1');
+    $stmt = irme_auth_prepare($conn, 'SELECT * FROM admin WHERE id = ? LIMIT 1');
     if (!$stmt) {
         return null;
     }
-    mysqli_stmt_bind_param($stmt, 'i', $id);
-    mysqli_stmt_execute($stmt);
-    $res = mysqli_stmt_get_result($stmt);
-    $row = $res ? mysqli_fetch_assoc($res) : null;
-    mysqli_stmt_close($stmt);
-    return $row ?: null;
+    try {
+        mysqli_stmt_bind_param($stmt, 'i', $id);
+        mysqli_stmt_execute($stmt);
+        $res = mysqli_stmt_get_result($stmt);
+        $row = $res ? mysqli_fetch_assoc($res) : null;
+        mysqli_stmt_close($stmt);
+        return $row ?: null;
+    } catch (Throwable $e) {
+        error_log('[admin login] load admin failed: ' . $e->getMessage());
+        return null;
+    }
 }
 
 if (!empty($_SESSION['aid'])) {
@@ -52,6 +57,7 @@ if (!empty($_SESSION['aid'])) {
 if (!$conn) {
     $error = 'Database connection failed. Please check DB config and credentials.';
 } elseif (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    try {
     if (!irme_auth_csrf_ok((string) ($_POST['csrf_token'] ?? ''))) {
         $error = 'Login expired. Please try again.';
     } elseif (isset($_POST['save_email'])) {
@@ -64,7 +70,7 @@ if (!$conn) {
             $emailStep = true;
         } else {
             $adminId = (int) ($pending['user_id'] ?? 0);
-            $stmt = mysqli_prepare($conn, 'UPDATE admin SET email = ? WHERE id = ? LIMIT 1');
+            $stmt = irme_auth_prepare($conn, 'UPDATE admin SET email = ? WHERE id = ? LIMIT 1');
             if ($stmt) {
                 mysqli_stmt_bind_param($stmt, 'si', $email, $adminId);
                 mysqli_stmt_execute($stmt);
@@ -101,7 +107,11 @@ if (!$conn) {
                 $otpStep = false;
             } else {
                 if (!empty($verified['challenge']['remember'])) {
-                    irme_auth_remember_device($conn, 'admin', (int) $admin['id']);
+                    try {
+                        irme_auth_remember_device($conn, 'admin', (int) $admin['id']);
+                    } catch (Throwable $e) {
+                        error_log('[admin login] remember device skipped: ' . $e->getMessage());
+                    }
                 }
                 irme_admin_finish_login($admin);
             }
@@ -129,7 +139,7 @@ if (!$conn) {
         } elseif (!irme_auth_rate_ok('admin_login_' . strtolower($username), 8, 900)) {
             $error = 'Too many login attempts. Please wait a few minutes.';
         } else {
-            $stmt = mysqli_prepare($conn, 'SELECT * FROM admin WHERE username = ? LIMIT 1');
+            $stmt = irme_auth_prepare($conn, 'SELECT * FROM admin WHERE username = ? LIMIT 1');
             $admin = null;
             if ($stmt) {
                 mysqli_stmt_bind_param($stmt, 's', $username);
@@ -182,6 +192,13 @@ if (!$conn) {
                 }
             }
         }
+    }
+    } catch (Throwable $e) {
+        error_log('[admin login] request failed: ' . $e->getMessage());
+        $error = 'Login could not be completed. Please try again.';
+        $challenge = irme_auth_challenge();
+        $otpStep = is_array($challenge) && ($challenge['role'] ?? '') === 'admin' && ($challenge['purpose'] ?? '') === 'login';
+        $emailStep = is_array($challenge) && ($challenge['role'] ?? '') === 'admin' && ($challenge['purpose'] ?? '') === 'email';
     }
 }
 
