@@ -56,11 +56,12 @@ if (!isset($admin_base)) {
                 </li>
 
                 <!-- Management -->
-                <li class="dropdown <?= ($activeMenu === 'management') ? 'active' : '' ?>">
+                <li class="dropdown <?= ($activeMenu === 'management' || $activeMenu === 'users') ? 'active' : '' ?>">
                     <a href="#" class="dropdown-toggle" data-toggle="dropdown">
                         <i class="menu-icon fa fa-university"></i> Management
                     </a>
-                    <ul class="dropdown-menu <?= ($activeMenu === 'management') ? 'show' : '' ?>">
+                    <ul class="dropdown-menu <?= ($activeMenu === 'management' || $activeMenu === 'users') ? 'show' : '' ?>">
+                        <li><a href="<?= $admin_base ?>/users.php"><i class="fa fa-users"></i> Users</a></li>
                         <li><a href="<?= $admin_base ?>/center.php"><i class="fa fa-university"></i> Center</a></li>
                         <li><a href="<?= $admin_base ?>/students.php"><i class="fa fa-user"></i> Students</a></li>
                     </ul>

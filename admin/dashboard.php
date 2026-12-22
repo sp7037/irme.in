@@ -32,31 +32,48 @@ $stats = [
     'pending_applications' => 0
 ];
 
+if (!function_exists('irme_admin_safe_query')) {
+    function irme_admin_safe_query($conn, string $sql)
+    {
+        try {
+            return mysqli_query($conn, $sql);
+        } catch (Throwable $e) {
+            error_log('[admin dashboard] query failed: ' . $e->getMessage());
+            return false;
+        }
+    }
+}
+
 if (isset($conn) && $conn) {
+    try {
+        require_once dirname(__DIR__) . '/include/student_application.php';
+        irme_student_application_ensure_schema($conn);
+    } catch (Throwable $e) {
+        error_log('[admin dashboard] schema ensure failed: ' . $e->getMessage());
+    }
+
     // Students
-    $result = mysqli_query($conn, "SELECT COUNT(*) as total FROM students WHERE status = 1 AND (application_status = 'approved' OR application_status IS NULL OR application_status = '')");
+    $result = irme_admin_safe_query($conn, "SELECT COUNT(*) as total FROM students WHERE status = 1 AND (application_status = 'approved' OR application_status IS NULL OR application_status = '')");
     if ($result) {
         $row = mysqli_fetch_assoc($result);
         $stats['students'] = $row['total'] ?? 0;
     }
 
-    require_once dirname(__DIR__) . '/include/student_application.php';
-    irme_student_application_ensure_schema($conn);
-    $result = mysqli_query($conn, "SELECT COUNT(*) as total FROM students WHERE application_status = 'pending'");
+    $result = irme_admin_safe_query($conn, "SELECT COUNT(*) as total FROM students WHERE application_status = 'pending'");
     if ($result) {
         $row = mysqli_fetch_assoc($result);
         $stats['pending_applications'] = $row['total'] ?? 0;
     }
 
     // Courses
-    $result = mysqli_query($conn, "SELECT COUNT(*) as total FROM course");
+    $result = irme_admin_safe_query($conn, "SELECT COUNT(*) as total FROM course");
     if ($result) {
         $row = mysqli_fetch_assoc($result);
         $stats['courses'] = $row['total'] ?? 0;
     }
 
     // Centers
-    $result = mysqli_query($conn, "SELECT COUNT(*) as total FROM center");
+    $result = irme_admin_safe_query($conn, "SELECT COUNT(*) as total FROM center");
     if ($result) {
         $row = mysqli_fetch_assoc($result);
         $stats['centers'] = $row['total'] ?? 0;
@@ -64,11 +81,11 @@ if (isset($conn) && $conn) {
 
     // Optional tables (if exist)
     // Shop stats
-    $check = mysqli_query($conn, "SHOW TABLES LIKE 'shop_products'");
+    $check = irme_admin_safe_query($conn, "SHOW TABLES LIKE 'shop_products'");
     if ($check && mysqli_num_rows($check) > 0) {
-        $r = mysqli_query($conn, "SELECT COUNT(*) as total FROM shop_products");
+        $r = irme_admin_safe_query($conn, "SELECT COUNT(*) as total FROM shop_products");
         if ($r) { $row = mysqli_fetch_assoc($r); $stats['shop_products'] = $row['total'] ?? 0; }
-        $r = mysqli_query($conn, "SELECT COUNT(*) as total FROM shop_orders");
+        $r = irme_admin_safe_query($conn, "SELECT COUNT(*) as total FROM shop_orders");
         if ($r) { $row = mysqli_fetch_assoc($r); $stats['shop_orders'] = $row['total'] ?? 0; }
     } else {
         $stats['shop_products'] = 0;
@@ -82,9 +99,9 @@ if (isset($conn) && $conn) {
     ];
 
     foreach ($tables_to_check as $table => $stat_key) {
-        $check = mysqli_query($conn, "SHOW TABLES LIKE '$table'");
+        $check = irme_admin_safe_query($conn, "SHOW TABLES LIKE '$table'");
         if ($check && mysqli_num_rows($check) > 0) {
-            $count = mysqli_query($conn, "SELECT COUNT(*) as total FROM $table");
+            $count = irme_admin_safe_query($conn, "SELECT COUNT(*) as total FROM $table");
             if ($count) {
                 $row = mysqli_fetch_assoc($count);
                 $stats[$stat_key] = $row['total'] ?? 0;
@@ -92,19 +109,23 @@ if (isset($conn) && $conn) {
         }
     }
 
-    if (lead_crm_module_ready($conn)) {
-        $leadSql = "SELECT
-            SUM(" . lead_crm_pending_first_contact_condition('sl') . ") AS lead_pending_first_contact,
-            SUM(" . lead_crm_pending_followup_today_condition('sl') . ") AS lead_pending_followup_today,
-            SUM(sl.assigned_counsellor_id IS NULL AND sl.status = 'new') AS lead_new_received
-            FROM seo_leads sl";
-        $result = mysqli_query($conn, $leadSql);
-        if ($result) {
-            $row = mysqli_fetch_assoc($result);
-            $stats['lead_pending_first_contact'] = (int) ($row['lead_pending_first_contact'] ?? 0);
-            $stats['lead_pending_followup_today'] = (int) ($row['lead_pending_followup_today'] ?? 0);
-            $stats['lead_new_received'] = (int) ($row['lead_new_received'] ?? 0);
+    try {
+        if (lead_crm_module_ready($conn)) {
+            $leadSql = "SELECT
+                SUM(" . lead_crm_pending_first_contact_condition('sl') . ") AS lead_pending_first_contact,
+                SUM(" . lead_crm_pending_followup_today_condition('sl') . ") AS lead_pending_followup_today,
+                SUM(sl.assigned_counsellor_id IS NULL AND sl.status = 'new') AS lead_new_received
+                FROM seo_leads sl";
+            $result = irme_admin_safe_query($conn, $leadSql);
+            if ($result) {
+                $row = mysqli_fetch_assoc($result);
+                $stats['lead_pending_first_contact'] = (int) ($row['lead_pending_first_contact'] ?? 0);
+                $stats['lead_pending_followup_today'] = (int) ($row['lead_pending_followup_today'] ?? 0);
+                $stats['lead_new_received'] = (int) ($row['lead_new_received'] ?? 0);
+            }
         }
+    } catch (Throwable $e) {
+        error_log('[admin dashboard] lead stats failed: ' . $e->getMessage());
     }
 }
 
