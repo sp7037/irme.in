@@ -5,36 +5,25 @@ if (!isset($BASE_URL)) {
         ? '/irme.in'
         : '';
 }
-$heroPoster = $BASE_URL . '/images/hero/telemedicine-poster.webp';
-$heroWebm = is_file(dirname(__DIR__) . '/videos/hero/telemedicine.webm') ? $BASE_URL . '/videos/hero/telemedicine.webm' : '';
-$heroMp4 = $BASE_URL . '/videos/hero/telemedicine.mp4';
+$heroPosterFile = dirname(__DIR__) . '/images/hero/IRME-Clinic-Hero.webp';
+$heroPosterVer = is_file($heroPosterFile) ? (string) filemtime($heroPosterFile) : '1';
+$heroPoster = $BASE_URL . '/images/hero/IRME-Clinic-Hero.webp?v=' . $heroPosterVer;
 ?>
 
-<section id="hero" class="gov-hero" role="banner" aria-label="IRME Institute hero banner">
-  <!-- LCP: full-bleed poster image (discoverable immediately; video loads later) -->
-  <div class="gov-hero-bg" aria-hidden="true">
+<section id="hero" class="gov-hero gov-hero-poster-only" role="banner" aria-label="IRME Institute hero banner">
+  <!-- LCP: full-bleed poster image. Video is paused until a generated clip is ready. -->
+  <div class="gov-hero-bg">
     <img
       class="gov-hero-lcp"
       src="<?= htmlspecialchars($heroPoster, ENT_QUOTES, 'UTF-8') ?>"
-      alt=""
-      width="1200"
-      height="801"
+      alt="Indian woman doctor in a white coat and stethoscope consulting a patient at IRME Institute"
+      title="IRME Institute primary health care and telemedicine clinic consultation"
+      width="1664"
+      height="936"
       fetchpriority="high"
       decoding="sync"
       sizes="100vw"
     >
-    <video
-      class="gov-hero-video"
-      muted
-      playsinline
-      loop
-      preload="none"
-      poster="<?= htmlspecialchars($heroPoster, ENT_QUOTES, 'UTF-8') ?>"
-      data-fallback-poster="<?= htmlspecialchars($heroPoster, ENT_QUOTES, 'UTF-8') ?>"
-      data-src-webm="<?= htmlspecialchars($heroWebm, ENT_QUOTES, 'UTF-8') ?>"
-      data-src-mp4="<?= htmlspecialchars($heroMp4, ENT_QUOTES, 'UTF-8') ?>"
-      aria-hidden="true"
-    ></video>
   </div>
 
   <div class="gov-hero-overlay">

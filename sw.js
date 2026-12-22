@@ -6,7 +6,7 @@ const STATIC_CACHE_URLS = [
     '/css/hero.min.css',
     '/css/sections.min.css',
     '/js/main.min.js',
-    '/images/logo.webp',
+    '/images/Irme_New_Logo.png',
     '/images/logo-small.webp',
     '/images/logo-large.webp',
     'https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600&family=Montserrat:wght@400;500;600;700;800;900&display=swap',

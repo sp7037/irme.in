@@ -22,6 +22,8 @@ $cmsEdCoverWebpUrlAbs = $cmsEdHasCoverWebp ? shop_absolute_public_url($cmsEdCove
 $pageTitle = "CMS ED (Primary Health Care) Admission 2026 – Fees, Eligibility, Duration & Career Scope | IRME";
 $pageDescription = "CMS ED admission 2026: fees, eligibility, duration, and WHO-aligned primary healthcare training at IRME. Compare options and apply now—get guidance from our admissions team.";
 $pageKeywords = "CMS ED admission 2026, CMS ED fees, CMS ED eligibility, primary health care course, IRME Institute, rural healthcare, WHO guidelines";
+$pageImage = '/images/home/course-cms-ed.webp';
+$pageImageAlt = 'Woman primary-care clinician in a white coat counselling a male patient for CMS ED training';
 include(__DIR__ . '/include/head.php');
 include(__DIR__ . '/include/header.php');
 ?>
@@ -45,6 +47,9 @@ include(__DIR__ . '/include/header.php');
      $courseDescription = 'Target CMS ED for 2026? See fees, eligibility, and admission steps for IRME’s primary healthcare programme—built for real rural practice. Apply now or get guidance to choose the right intake.';
      $courseHeroConversionEnhanced = true;
      $courseTrustGuidanceName = 'CMS ED';
+     $courseHeroImage = '/images/home/course-cms-ed.webp';
+     $courseHeroImageAlt = 'Woman primary-care clinician in a white coat counselling a male patient for CMS ED training';
+     $courseHeroImageTitle = 'CMS ED primary health care course at IRME Institute';
      include('include/course-hero.php');
      ?>
     <!-- Course Overview Section -->
@@ -54,6 +59,33 @@ include(__DIR__ . '/include/header.php');
                 <h2><i class="fas fa-book-open icon-dark-red"></i> CMS ED Course Overview — 2026</h2>
                 <p class="text-muted">Use this overview to align your 2026 CMS ED admission plan—fees, eligibility, and duration—then move forward with confidence. Need help shortlisting options? Apply now and our team will walk you through the next steps.</p>
             </div>
+
+            <?php
+            $cmsEdHeroFile = __DIR__ . '/images/home/course-cms-ed.webp';
+            $cmsEdHeroVer = is_file($cmsEdHeroFile) ? (string) filemtime($cmsEdHeroFile) : '1';
+            $cmsEdHeroW = 900;
+            $cmsEdHeroH = 624;
+            if (is_file($cmsEdHeroFile)) {
+                $cmsEdHeroSize = @getimagesize($cmsEdHeroFile);
+                if (is_array($cmsEdHeroSize)) {
+                    $cmsEdHeroW = (int) $cmsEdHeroSize[0];
+                    $cmsEdHeroH = (int) $cmsEdHeroSize[1];
+                }
+            }
+            $cmsEdHeroBase = isset($BASE_URL) ? $BASE_URL : '';
+            ?>
+            <figure class="cms-ed-feature-photo">
+                <img
+                    src="<?= htmlspecialchars($cmsEdHeroBase . '/images/home/course-cms-ed.webp?v=' . $cmsEdHeroVer, ENT_QUOTES, 'UTF-8') ?>"
+                    alt="Woman primary-care clinician in a white coat counselling a male patient for CMS ED training"
+                    title="CMS ED primary health care counselling at IRME Institute"
+                    width="<?= (int) $cmsEdHeroW ?>"
+                    height="<?= (int) $cmsEdHeroH ?>"
+                    loading="lazy"
+                    decoding="async"
+                >
+                <figcaption>Primary health care counselling for CMS ED training</figcaption>
+            </figure>
 
             <!-- Eligibility, Duration, and Fee Structure -->
             <div class="row g-5 section-spacing">
@@ -133,7 +165,7 @@ include(__DIR__ . '/include/header.php');
                         <img src="images/certificates/Certificate.webp"
                              srcset="images/certificates/Certificate-small.webp 400w, images/certificates/Certificate.webp 800w"
                              sizes="(max-width: 600px) 400px, 800px"
-                             class="img-fluid rounded shadow-sm thumbnail" alt="Sample Diploma" width="800" height="571" loading="lazy" oncontextmenu="return false;" data-bs-toggle="modal" data-bs-target="#diplomaModal">
+                             class="img-fluid rounded shadow-sm thumbnail" alt="Sample CMS ED diploma certificate from IRME Institute" title="Sample CMS ED diploma certificate" width="800" height="571" loading="lazy" decoding="async" oncontextmenu="return false;" data-bs-toggle="modal" data-bs-target="#diplomaModal">
                         <p class="text-center mt-2 text-muted">Sample Diploma Certificate</p>
                     </div>
 
@@ -142,7 +174,7 @@ include(__DIR__ . '/include/header.php');
                         <img src="images/certificates/Marksheet.webp"
                              srcset="images/certificates/Marksheet-small.webp 400w, images/certificates/Marksheet.webp 800w"
                              sizes="(max-width: 600px) 400px, 800px"
-                             class="img-fluid rounded shadow-sm thumbnail" alt="Sample Marksheet" width="800" height="1120" loading="lazy" oncontextmenu="return false;" data-bs-toggle="modal" data-bs-target="#marksheetModal">
+                             class="img-fluid rounded shadow-sm thumbnail" alt="Sample CMS ED marksheet from IRME Institute" title="Sample CMS ED marksheet" width="800" height="1120" loading="lazy" decoding="async" oncontextmenu="return false;" data-bs-toggle="modal" data-bs-target="#marksheetModal">
                         <p class="text-center mt-2 text-muted">Sample Marksheet</p>
                     </div>
 
@@ -151,7 +183,7 @@ include(__DIR__ . '/include/header.php');
                         <img src="images/certificates/Council_registration.webp"
                              srcset="images/certificates/Council_registration-small.webp 400w, images/certificates/Council_registration.webp 528w"
                              sizes="(max-width: 600px) 400px, 528px"
-                             class="img-fluid rounded shadow-sm thumbnail" alt="Sample Council Registration" width="528" height="759" loading="lazy" oncontextmenu="return false;" data-bs-toggle="modal" data-bs-target="#councilModal">
+                             class="img-fluid rounded shadow-sm thumbnail" alt="Sample CMS ED council registration document" title="Sample CMS ED council registration" width="528" height="759" loading="lazy" decoding="async" oncontextmenu="return false;" data-bs-toggle="modal" data-bs-target="#councilModal">
                         <p class="text-center mt-2 text-muted">Sample Council Registration</p>
                     </div>
                 </div>
@@ -163,7 +195,7 @@ include(__DIR__ . '/include/header.php');
                 <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content">
                         <div class="modal-body">
-                            <img src="images/certificates/Certificate.webp" class="img-fluid rounded" alt="Sample Diploma" width="800" height="571" loading="lazy" oncontextmenu="return false;">
+                            <img src="images/certificates/Certificate.webp" class="img-fluid rounded" alt="Sample CMS ED diploma certificate from IRME Institute" title="Sample CMS ED diploma certificate" width="800" height="571" loading="lazy" decoding="async" oncontextmenu="return false;">
                         </div>
                     </div>
                 </div>
@@ -174,7 +206,7 @@ include(__DIR__ . '/include/header.php');
                 <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content">
                         <div class="modal-body">
-                            <img src="images/certificates/Marksheet.webp" class="img-fluid rounded" alt="Sample Marksheet" width="800" height="1120" loading="lazy" oncontextmenu="return false;">
+                            <img src="images/certificates/Marksheet.webp" class="img-fluid rounded" alt="Sample CMS ED marksheet from IRME Institute" title="Sample CMS ED marksheet" width="800" height="1120" loading="lazy" decoding="async" oncontextmenu="return false;">
                         </div>
                     </div>
                 </div>
@@ -185,7 +217,7 @@ include(__DIR__ . '/include/header.php');
                 <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content">
                         <div class="modal-body">
-                            <img src="images/certificates/Council_registration.webp" class="img-fluid rounded" alt="Sample Council Registration" width="528" height="759" loading="lazy" oncontextmenu="return false;">
+                            <img src="images/certificates/Council_registration.webp" class="img-fluid rounded" alt="Sample CMS ED council registration document" title="Sample CMS ED council registration" width="528" height="759" loading="lazy" decoding="async" oncontextmenu="return false;">
                         </div>
                     </div>
                 </div>
@@ -217,6 +249,7 @@ include(__DIR__ . '/include/header.php');
             <source type="image/webp" srcset="<?= htmlspecialchars($cmsEdCoverWebpUrlAbs, ENT_QUOTES, 'UTF-8') ?>">
             <img src="<?= htmlspecialchars($cmsEdCoverSrcAbs, ENT_QUOTES, 'UTF-8') ?>"
                  alt="CMS ED Book – WHO Approved Medicine Handbook for Rural Medical Practice"
+                 title="CMS ED handbook for rural primary health care practice"
                  class="cms-ed-book-cover-img img-fluid rounded shadow"
                  width="400"
                  height="500"
@@ -227,6 +260,7 @@ include(__DIR__ . '/include/header.php');
           <?php else : ?>
           <img src="<?= htmlspecialchars($cmsEdCoverSrcAbs, ENT_QUOTES, 'UTF-8') ?>"
                alt="CMS ED Book – WHO Approved Medicine Handbook for Rural Medical Practice"
+               title="CMS ED handbook for rural primary health care practice"
                class="cms-ed-book-cover-img img-fluid rounded shadow"
                width="400"
                height="500"

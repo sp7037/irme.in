@@ -24,7 +24,7 @@ include(__DIR__ . '/include/header.php');
                 <!-- Introduction Section -->
                 <div class="col-12 text-center mb-5">
                     <div class="mb-3">
-                        <img src="<?= $BASE_URL ?>/images/logos/IRME_Telemedicine_Logo.webp" alt="IRME Telemedicine Logo" class="img-fluid" width="200" height="124" loading="lazy" style="max-width: 150px;">
+                        <img src="<?= htmlspecialchars($BASE_URL . '/images/logo-stacked.png', ENT_QUOTES, 'UTF-8') ?>" alt="IRME Telemedicine stacked logo" title="Certificate in Telemedicine Assistant" class="img-fluid" width="1400" height="1360" loading="lazy" decoding="async" style="max-width: 148px; height: auto;">
                     </div>
                     <h1 class="display-4">Certificate in Telemedicine Assistant</h1>
                     <p class="lead">IRME Institute offers a comprehensive Certificate in Telemedicine Assistant program to train healthcare professionals and aspiring individuals in the field of telemedicine. Equip yourself with essential skills and become a vital part of the healthcare revolution.</p>

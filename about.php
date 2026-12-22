@@ -1,6 +1,8 @@
 <?php
 $pageTitle = "About Us | Institute of Rural Medical Education";
 $pageDescription = "Learn more about the Institute of Rural Medical Education (IRME), a program by the Tarbiyat Sociotech Foundation focused on providing primary health care education in rural India.";
+$pageImage = "/images/about/about-irme-v3.webp";
+$pageImageAlt = "Woman doctor checking blood pressure of an older rural patient while IRME healthcare trainees observe";
 include(__DIR__ . '/include/head.php');
 include __DIR__ . '/include/header.php'; 
 ?>
@@ -48,15 +50,28 @@ include __DIR__ . '/include/header.php';
       </div>
 
       <div class="col-lg-6">
+        <?php
+        $aboutHeroFile = __DIR__ . '/images/about/about-irme-v3.webp';
+        $aboutHeroVer = is_file($aboutHeroFile) ? (string) filemtime($aboutHeroFile) : '1';
+        $aboutHeroW = 1500;
+        $aboutHeroH = 1000;
+        if (is_file($aboutHeroFile)) {
+            $aboutHeroSize = @getimagesize($aboutHeroFile);
+            if (is_array($aboutHeroSize)) {
+                $aboutHeroW = (int) $aboutHeroSize[0];
+                $aboutHeroH = (int) $aboutHeroSize[1];
+            }
+        }
+        ?>
         <div class="gov-media-card">
-          <img src="<?= $BASE_URL ?>/images/about/about-2.webp"
-               srcset="<?= $BASE_URL ?>/images/about/about-2-small.webp 400w, <?= $BASE_URL ?>/images/about/about-2.webp 670w"
-               sizes="(max-width: 600px) 400px, 670px"
-               alt="IRME Institute"
+          <img src="<?= htmlspecialchars($BASE_URL . '/images/about/about-irme-v3.webp?v=' . $aboutHeroVer, ENT_QUOTES, 'UTF-8') ?>"
+               alt="Woman doctor checking blood pressure of an older rural patient while IRME healthcare trainees observe"
+               title="IRME primary health care training and patient care in rural India"
                class="img-fluid gov-media-img"
-               width="670"
-               height="450"
-               loading="lazy">
+               width="<?= (int) $aboutHeroW ?>"
+               height="<?= (int) $aboutHeroH ?>"
+               loading="lazy"
+               decoding="async">
         </div>
       </div>
     </div>

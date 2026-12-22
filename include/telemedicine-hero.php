@@ -27,11 +27,13 @@ $tmHeroAlt = 'Assisted telemedicine consultation at an IRME Telemedicine Center 
             <div class="col-lg-6 order-2 order-lg-1">
                 <div class="tm-brand-hero-content">
                     <a href="<?= htmlspecialchars($bu . '/telemedicine.php', ENT_QUOTES, 'UTF-8') ?>" class="tm-brand-logo-link d-inline-block mb-3">
-                        <img src="<?= htmlspecialchars($tmBrand['logo'], ENT_QUOTES, 'UTF-8') ?>"
+                        <img src="<?= htmlspecialchars($tmBrand['logo_horizontal'], ENT_QUOTES, 'UTF-8') ?>"
                              alt="IRME Telemedicine — Road to the Deserved and Medical Health Services"
+                             title="IRME Telemedicine Program"
                              class="tm-brand-logo img-fluid"
-                             width="280" height="120"
-                             fetchpriority="high">
+                             width="320" height="137"
+                             fetchpriority="high"
+                             decoding="async">
                     </a>
                     <p class="tm-brand-hero-eyebrow mb-2">Certificate programme &amp; Telemedicine Center (TMC) setup</p>
                     <h1 id="tm-brand-hero-heading" class="course-hero-title h2 mb-3"><?= htmlspecialchars($courseName, ENT_QUOTES, 'UTF-8') ?></h1>

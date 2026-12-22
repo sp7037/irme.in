@@ -9,6 +9,11 @@ $courseDuration = '1 Year';
 $courseDescription = 'Eyeing DNYS in 2026? IRME clarifies fees, eligibility, and admission timing alongside duration and career scope in natural healing. Apply now—our counsellors help you plan without the guesswork.';
 $courseHeroConversionEnhanced = true;
 $courseTrustGuidanceName = 'DNYS';
+$courseHeroImage = '/images/home/course-dnys.webp';
+$courseHeroImageAlt = 'Woman yoga and naturopathy practitioner in a white coat with namaste greeting for DNYS training';
+$courseHeroImageTitle = 'DNYS naturopathy and yogic sciences course at IRME Institute';
+$pageImage = '/images/home/course-dnys.webp';
+$pageImageAlt = 'Woman yoga and naturopathy practitioner in a white coat with namaste greeting for DNYS training';
 include(__DIR__ . '/include/head.php');
 include(__DIR__ . '/include/header.php');
 ?>
@@ -31,6 +36,35 @@ include(__DIR__ . '/include/header.php');
             <div class="col-lg-12 mb-4">
                 <h2>Diploma in Naturopathy and Yogic Sciences (DNYS) — 2026</h2>
                 <p>Starting DNYS admission for 2026? Use this section to square away fees, eligibility, and what admission support looks like at IRME—then take the next step with guidance tailored to your goals.</p>
+            </div>
+
+            <?php
+            $dnysHeroFile = __DIR__ . '/images/home/course-dnys.webp';
+            $dnysHeroVer = is_file($dnysHeroFile) ? (string) filemtime($dnysHeroFile) : '1';
+            $dnysHeroW = 900;
+            $dnysHeroH = 624;
+            if (is_file($dnysHeroFile)) {
+                $dnysHeroSize = @getimagesize($dnysHeroFile);
+                if (is_array($dnysHeroSize)) {
+                    $dnysHeroW = (int) $dnysHeroSize[0];
+                    $dnysHeroH = (int) $dnysHeroSize[1];
+                }
+            }
+            $dnysHeroBase = isset($BASE_URL) ? $BASE_URL : '';
+            ?>
+            <div class="col-12">
+            <figure class="course-feature-photo">
+                <img
+                    src="<?= htmlspecialchars($dnysHeroBase . '/images/home/course-dnys.webp?v=' . $dnysHeroVer, ENT_QUOTES, 'UTF-8') ?>"
+                    alt="Woman yoga and naturopathy practitioner in a white coat with namaste greeting for DNYS training"
+                    title="DNYS yoga and naturopathy training at IRME Institute"
+                    width="<?= (int) $dnysHeroW ?>"
+                    height="<?= (int) $dnysHeroH ?>"
+                    loading="lazy"
+                    decoding="async"
+                >
+                <figcaption>Yoga and naturopathy practice for DNYS training</figcaption>
+            </figure>
             </div>
 
             <!-- Eligibility, Duration, and Fee Structure -->

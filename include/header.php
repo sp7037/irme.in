@@ -18,7 +18,8 @@ if (!function_exists('irme_nav_active_class')) {
 }
 
 // ✅ Put your files in /images/
-$logoIRME     = $BASE_URL . '/images/logo.webp';
+$logoIRME     = $BASE_URL . '/images/Irme_New_Logo.png';
+$logoHeader   = $BASE_URL . '/images/IRME-Website-Header.webp';
 $logoTarbiyat = $BASE_URL . '/images/tarbiyat-logo.webp';
 ?>
 
@@ -45,13 +46,14 @@ $logoTarbiyat = $BASE_URL . '/images/tarbiyat-logo.webp';
     <div class="container py-2">
       <div class="row align-items-center g-2">
 
-        <div class="col-6 col-md-3">
+        <div class="col-6 col-md-3 col-lg-5">
           <a href="<?= $BASE_URL ?>/index.php" class="gov-brand-logo-link d-inline-flex align-items-center gap-2 text-decoration-none" aria-label="IRME Institute home">
-            <img src="<?= $logoIRME ?>" alt="IRME" class="gov-logo" width="200" height="54" loading="eager">
+            <img src="<?= htmlspecialchars($logoHeader, ENT_QUOTES, 'UTF-8') ?>" alt="Institute of Rural Medical Education" title="IRME Institute official header logo" class="gov-logo gov-logo-lockup" width="1600" height="480" loading="eager" decoding="async">
+            <img src="<?= htmlspecialchars($logoIRME, ENT_QUOTES, 'UTF-8') ?>" alt="IRME Institute" title="IRME Institute emblem" class="gov-logo gov-logo-mark" width="1254" height="1254" loading="eager" decoding="async">
           </a>
         </div>
 
-        <div class="col-12 col-md-6 text-center order-3 order-md-2">
+        <div class="col-12 col-md-6 col-lg-4 text-center order-3 order-md-2">
           <div class="gov-title">
             <div class="gov-title-main"><span>INSTITUTE OF RURAL</span> <span>MEDICAL EDUCATION</span></div>
             <div class="gov-title-trust">Admissions support for students across Indian states</div>
@@ -64,10 +66,12 @@ $logoTarbiyat = $BASE_URL . '/images/tarbiyat-logo.webp';
 
     <img src="<?= $logoTarbiyat ?>"
          alt="Tarbiyat Sociotech Foundation"
+         title="Tarbiyat Sociotech Foundation, patron body of IRME Institute"
          class="gov-logo"
          width="131"
          height="141"
-         loading="eager">
+         loading="eager"
+         decoding="async">
 
   </div>
 </div>
@@ -81,10 +85,13 @@ $logoTarbiyat = $BASE_URL . '/images/tarbiyat-logo.webp';
   <nav class="navbar navbar-expand-lg gov-navbar gov-navbar--mega sticky-top">
     <div class="container-fluid px-3 px-xl-4">
 
-      <button class="navbar-toggler text-white border-0" type="button" data-bs-toggle="collapse" data-bs-target="#govNav"
-              aria-controls="govNav" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon gov-toggler"></span>
-      </button>
+      <div class="gov-nav-mobilebar">
+        <button class="navbar-toggler text-white border-0" type="button" data-bs-toggle="collapse" data-bs-target="#govNav"
+                aria-controls="govNav" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon gov-toggler"></span>
+        </button>
+        <a class="gov-nav-mobile-cta" href="<?= $BASE_URL ?>/enquiry.php">Enquiry</a>
+      </div>
 
       <div class="collapse navbar-collapse justify-content-lg-center" id="govNav">
         <ul class="navbar-nav align-items-lg-center flex-wrap">

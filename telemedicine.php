@@ -16,6 +16,8 @@ $tmUrls = [
 $pageTitle = 'Telemedicine Course Admission 2026 – Fees, Eligibility, Duration & Career Scope | IRME';
 $pageDescription = 'Telemedicine admission 2026 at IRME: Certificate in Telemedicine Assistant, Telemedicine Center (TMC) setup, fees, eligibility, and career scope. Explore the live platform at telemedicine.irme.in or enquire on IRME.';
 $pageKeywords = 'Telemedicine admission 2026, telemedicine fees, telemedicine eligibility, telehealth training, IRME Institute, TMC setup, telemedicine career, telemedicine.irme.in';
+$pageImage = '/images/logo-horizontal-dark.png';
+$pageImageAlt = 'IRME Telemedicine logo for certificate training and Telemedicine Center setup';
 
 $courseName = 'Telemedicine Course Admission 2026';
 $courseAbbr = 'Telemedicine';
@@ -57,10 +59,12 @@ include __DIR__ . '/include/header.php';
             <div class="row align-items-center g-4">
                 <div class="col-lg-8">
                     <img src="<?= htmlspecialchars($tmBrand['logo_horizontal'], ENT_QUOTES, 'UTF-8') ?>"
-                         alt="IRME Telemedicine"
+                         alt="IRME Telemedicine logo"
+                         title="IRME Telemedicine Program"
                          class="tm-portal-logo img-fluid mb-3"
-                         width="320" height="64"
-                         loading="lazy">
+                         width="320" height="137"
+                         loading="lazy"
+                         decoding="async">
                     <p class="tm-portal-eyebrow mb-2">Official digital platform</p>
                     <h2 id="tm-portal-heading" class="h4 mb-3">Course detail, TMC setup &amp; live consultations</h2>
                     <p class="mb-3 mb-lg-0 text-muted">
@@ -127,8 +131,8 @@ include __DIR__ . '/include/header.php';
     <div class="container">
         <div class="row justify-content-center mb-5">
             <div class="col-lg-10 text-center">
-                <img src="<?= htmlspecialchars($tmBrand['logo'], ENT_QUOTES, 'UTF-8') ?>"
-                     alt="IRME Telemedicine Logo" class="img-fluid mb-3 tm-section-logo" width="220" height="95" loading="lazy">
+                <img src="<?= htmlspecialchars($tmBrand['logo_horizontal'], ENT_QUOTES, 'UTF-8') ?>"
+                     alt="IRME Telemedicine logo" title="IRME Telemedicine Program" class="img-fluid mb-3 tm-section-logo" width="280" height="120" loading="lazy" decoding="async">
                 <p class="lead text-muted mb-0">
                     Two admission pathways at IRME—<strong>Certificate in Telemedicine Assistant</strong> and
                     <strong>Open Your Own Telemedicine Center</strong>—with structured guidance from enquiry to onboarding.
@@ -143,7 +147,7 @@ include __DIR__ . '/include/header.php';
                     <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
                         <span class="tm-program-badge"><i class="fas fa-certificate me-1" aria-hidden="true"></i>Certificate programme</span>
                         <img src="<?= htmlspecialchars($tmBrand['logo_horizontal'], ENT_QUOTES, 'UTF-8') ?>"
-                             alt="IRME Telemedicine" class="tm-card-inline-logo tm-card-inline-logo--on-light" width="180" height="36" loading="lazy">
+                             alt="IRME Telemedicine logo" title="Certificate in Telemedicine Assistant" class="tm-card-inline-logo tm-card-inline-logo--on-light" width="180" height="77" loading="lazy" decoding="async">
                     </div>
                     <h2 class="h3 mb-3"><i class="fas fa-laptop-medical text-primary me-2" aria-hidden="true"></i>Certificate in Telemedicine Assistant</h2>
                     <p class="mb-4">Our Certificate in Telemedicine Assistant empowers healthcare professionals and aspiring entrepreneurs with the skills to deliver healthcare through advanced digital platforms. Learn the essentials of telemedicine practice, including technical, ethical, and clinical aspects.</p>
@@ -202,7 +206,7 @@ include __DIR__ . '/include/header.php';
                     <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
                         <span class="tm-program-badge tm-program-badge--center"><i class="fas fa-hospital me-1" aria-hidden="true"></i>TMC programme</span>
                         <img src="<?= htmlspecialchars($tmBrand['logo_horizontal'], ENT_QUOTES, 'UTF-8') ?>"
-                             alt="IRME Telemedicine" class="tm-card-inline-logo" width="200" height="40" loading="lazy">
+                             alt="IRME Telemedicine logo" title="Open Your Own Telemedicine Center" class="tm-card-inline-logo" width="200" height="86" loading="lazy" decoding="async">
                     </div>
                     <h2 class="h3 mb-3"><i class="fas fa-hospital-alt text-success me-2" aria-hidden="true"></i>Open Your Own Telemedicine Center</h2>
                     <p class="mb-4">Set up a Telemedicine Center with our turnkey solution, guided by expert support. Suitable for non-medical professionals, our program helps you establish a center that aligns with government healthcare initiatives.</p>
@@ -246,32 +250,32 @@ include __DIR__ . '/include/header.php';
 
         <!-- How the platform supports SEO goals: assisted telemedicine narrative -->
         <section class="tm-platform-overview section-spacing border rounded-3 p-4 p-md-5 bg-light" aria-labelledby="tm-platform-overview-heading">
-            <h2 id="tm-platform-overview-heading" class="h4 mb-4" style="color:#0b3d91;">Why IRME hosts telemedicine on a dedicated platform</h2>
+            <h2 id="tm-platform-overview-heading" class="h4 mb-4" style="color:#003050;">Why IRME hosts telemedicine on a dedicated platform</h2>
             <div class="row g-4">
                 <div class="col-md-6 col-lg-3">
                     <div class="tm-feature h-100">
-                        <i class="fas fa-map-marker-alt fa-2x mb-2" style="color:#0b3d91;" aria-hidden="true"></i>
+                        <i class="fas fa-map-marker-alt fa-2x mb-2" style="color:#003050;" aria-hidden="true"></i>
                         <h3 class="h6">Rural &amp; semi-urban access</h3>
                         <p class="small text-muted mb-0">Telemedicine Centers (TMCs) offer assisted consultations for patients who need local support with registration, video visits, and follow-up—not smartphone-only care.</p>
                     </div>
                 </div>
                 <div class="col-md-6 col-lg-3">
                     <div class="tm-feature h-100">
-                        <i class="fas fa-user-check fa-2x mb-2" style="color:#0b3d91;" aria-hidden="true"></i>
+                        <i class="fas fa-user-check fa-2x mb-2" style="color:#003050;" aria-hidden="true"></i>
                         <h3 class="h6">Verified doctor network</h3>
                         <p class="small text-muted mb-0">The live platform connects communities with verified clinicians for teleconsultation, prescriptions, and care plans where medically appropriate.</p>
                     </div>
                 </div>
                 <div class="col-md-6 col-lg-3">
                     <div class="tm-feature h-100">
-                        <i class="fas fa-chalkboard-teacher fa-2x mb-2" style="color:#0b3d91;" aria-hidden="true"></i>
+                        <i class="fas fa-chalkboard-teacher fa-2x mb-2" style="color:#003050;" aria-hidden="true"></i>
                         <h3 class="h6">Training &amp; TMC operations</h3>
                         <p class="small text-muted mb-0">Certificate pathways and TMC onboarding are explained on <a href="<?= htmlspecialchars($tmUrls['join'], ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer">telemedicine.irme.in</a>—ethics, privacy, and assisted workflows included.</p>
                     </div>
                 </div>
                 <div class="col-md-6 col-lg-3">
                     <div class="tm-feature h-100">
-                        <i class="fas fa-heartbeat fa-2x mb-2" style="color:#0b3d91;" aria-hidden="true"></i>
+                        <i class="fas fa-heartbeat fa-2x mb-2" style="color:#003050;" aria-hidden="true"></i>
                         <h3 class="h6">Digital health alignment</h3>
                         <p class="small text-muted mb-0">IRME Telemedicine supports India’s broader digital health direction—expanding reach without replacing emergency or hospital care when required.</p>
                     </div>
@@ -286,7 +290,7 @@ include __DIR__ . '/include/header.php';
 
         <div class="text-center section-spacing">
             <p class="small fw-semibold text-danger mb-2">Telemedicine admission &amp; TMC intake — speak with our team for 2026 guidance.</p>
-            <a href="enquiry.php" class="btn btn-lg px-5 py-3" style="background:#0b3d91;border-color:#0b3d91;color:#fff;">
+            <a href="enquiry.php" class="btn btn-lg px-5 py-3" style="background:#003050;border-color:#003050;color:#fff;">
                 <i class="fas fa-envelope me-2" aria-hidden="true"></i>Course enquiry at IRME
             </a>
             <a href="<?= htmlspecialchars($tmUrls['home'], ENT_QUOTES, 'UTF-8') ?>" class="btn btn-outline-primary btn-lg px-4 py-3 ms-0 ms-md-2 mt-2 mt-md-0" target="_blank" rel="noopener noreferrer">
@@ -299,22 +303,22 @@ include __DIR__ . '/include/header.php';
 <style>
 .tm-brand-hero {
     background: linear-gradient(180deg, #f8fafc 0%, #fff 100%);
-    border-bottom: 1px solid rgba(11, 61, 145, 0.08);
+    border-bottom: 1px solid rgba(0, 48, 80, 0.08);
 }
-.tm-brand-logo { max-width: min(280px, 100%); height: auto; }
+.tm-brand-logo { max-width: min(320px, 100%); height: auto; }
 .tm-brand-hero-eyebrow {
     font-size: 0.8rem;
     font-weight: 700;
     letter-spacing: 0.05em;
     text-transform: uppercase;
-    color: #0b3d91;
+    color: #003050;
 }
 .tm-hero-figure {
     margin: 0;
     border-radius: 14px;
     overflow: hidden;
-    box-shadow: 0 12px 40px rgba(11, 61, 145, 0.15);
-    border: 1px solid rgba(11, 61, 145, 0.1);
+    box-shadow: 0 12px 40px rgba(0, 48, 80, 0.15);
+    border: 1px solid rgba(0, 48, 80, 0.1);
 }
 .tm-hero-figure picture,
 .tm-hero-figure .tm-hero-banner {
@@ -330,7 +334,7 @@ include __DIR__ . '/include/header.php';
     object-position: center;
 }
 .tm-portal-logo { max-width: min(320px, 100%); height: auto; }
-.tm-section-logo { max-width: min(220px, 100%); height: auto; }
+.tm-section-logo { max-width: min(280px, 100%); height: auto; }
 .tm-card-hero-strip {
     background: #eef3fb;
     line-height: 0;
@@ -361,14 +365,14 @@ include __DIR__ . '/include/header.php';
 }
 .tm-portal-banner {
     background: linear-gradient(135deg, #f8fafc 0%, #eef3fb 100%);
-    border-color: rgba(11, 61, 145, 0.12) !important;
+    border-color: rgba(0, 48, 80, 0.12) !important;
 }
 .tm-portal-eyebrow {
     font-size: 0.8rem;
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: #0b3d91;
+    color: #003050;
 }
 .tm-quicklink-card {
     display: flex;
@@ -382,19 +386,19 @@ include __DIR__ . '/include/header.php';
     border: 1px solid rgba(11, 61, 145, 0.15);
     border-radius: 10px;
     background: #fff;
-    color: #0b3d91;
+    color: #003050;
     text-decoration: none;
     font-size: 0.82rem;
     font-weight: 600;
     transition: box-shadow 0.2s, border-color 0.2s, transform 0.15s;
 }
 .tm-quicklink-card:hover {
-    border-color: #0b3d91;
+    border-color: #003050;
     box-shadow: 0 6px 18px rgba(11, 61, 145, 0.12);
-    color: #0b3d91;
+    color: #003050;
     transform: translateY(-2px);
 }
-.tm-quicklink-card i { font-size: 1.35rem; color: #0b3d91; }
+.tm-quicklink-card i { font-size: 1.35rem; color: #003050; }
 .tm-quicklink-card--local { background: #f8f9fa; }
 .tm-program-card { border-radius: 12px; }
 .tm-program-badge {
@@ -406,7 +410,7 @@ include __DIR__ . '/include/header.php';
     padding: 0.35rem 0.65rem;
     border-radius: 6px;
     background: rgba(11, 61, 145, 0.08);
-    color: #0b3d91;
+    color: #003050;
 }
 .tm-program-badge--center {
     background: rgba(25, 135, 84, 0.1);
@@ -439,7 +443,7 @@ include __DIR__ . '/include/header.php';
             '@type' => 'Organization',
             'name' => 'IRME Telemedicine',
             'url' => $tmUrls['home'],
-            'logo' => 'https://irme.in/images/telemedicine/irme_telemedicine_logo.png',
+            'logo' => 'https://irme.in/images/logo-stacked.png',
             'image' => 'https://irme.in/images/telemedicine/Hero_Image_TMC.webp',
             'parentOrganization' => ['@type' => 'EducationalOrganization', 'name' => 'IRME Institute', 'url' => 'https://irme.in/'],
         ],

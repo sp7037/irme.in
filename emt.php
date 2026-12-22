@@ -2,6 +2,8 @@
 $pageTitle = "EMT Course | IRME Institute";
 $pageDescription = "Become a certified Emergency Medical Technician (EMT) at IRME Institute. Our comprehensive one-year program trains you to provide critical care in emergency situations, including patient assessment, trauma care, and life-saving techniques.";
 $pageKeywords = "EMT Course, Emergency Medical Technician, emergency care, IRME Institute, trauma care, life-saving techniques, EMT training, patient assessment, healthcare certification";
+$pageImage = '/images/home/course-emt.webp';
+$pageImageAlt = 'Woman emergency medical technician with a stethoscope holding a medical bag beside an ambulance';
 include(__DIR__ . '/include/head.php');
 include(__DIR__ . '/include/header.php');
 ?>
@@ -20,6 +22,9 @@ include(__DIR__ . '/include/header.php');
      $courseIcon = '💉';
      $courseDuration = '6 Months';
      $courseDescription = 'Quick certification program for emergency medical response professionals with specialized training in emergency care and ambulance services.';
+     $courseHeroImage = '/images/home/course-emt.webp';
+     $courseHeroImageAlt = 'Woman emergency medical technician with a stethoscope holding a medical bag beside an ambulance';
+     $courseHeroImageTitle = 'EMT emergency medical technician course at IRME Institute';
      include('include/course-hero.php');
      ?>
     <!-- EMT Course Section -->
@@ -29,6 +34,33 @@ include(__DIR__ . '/include/header.php');
                 <h2><i class="fas fa-ambulance icon-dark-red"></i> Emergency Medical Technician (EMT) Course</h2>
                 <p class="text-muted">The EMT program at IRME Institute is a one-year comprehensive course designed to prepare students for life-saving roles in emergency medical services. Our curriculum focuses on trauma care, patient assessment, and immediate medical intervention in critical situations.</p>
             </div>
+
+            <?php
+            $emtHeroFile = __DIR__ . '/images/home/course-emt.webp';
+            $emtHeroVer = is_file($emtHeroFile) ? (string) filemtime($emtHeroFile) : '1';
+            $emtHeroW = 900;
+            $emtHeroH = 624;
+            if (is_file($emtHeroFile)) {
+                $emtHeroSize = @getimagesize($emtHeroFile);
+                if (is_array($emtHeroSize)) {
+                    $emtHeroW = (int) $emtHeroSize[0];
+                    $emtHeroH = (int) $emtHeroSize[1];
+                }
+            }
+            $emtHeroBase = isset($BASE_URL) ? $BASE_URL : '';
+            ?>
+            <figure class="course-feature-photo">
+                <img
+                    src="<?= htmlspecialchars($emtHeroBase . '/images/home/course-emt.webp?v=' . $emtHeroVer, ENT_QUOTES, 'UTF-8') ?>"
+                    alt="Woman emergency medical technician with a stethoscope holding a medical bag beside an ambulance"
+                    title="EMT ambulance training at IRME Institute"
+                    width="<?= (int) $emtHeroW ?>"
+                    height="<?= (int) $emtHeroH ?>"
+                    loading="lazy"
+                    decoding="async"
+                >
+                <figcaption>Ambulance response training for EMT students</figcaption>
+            </figure>
 
             <!-- Eligibility, Duration, and Fee Structure -->
             <div class="row g-5 section-spacing">
