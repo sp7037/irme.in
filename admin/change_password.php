@@ -13,9 +13,18 @@ $msg="";
 if(isset($_POST['submit']))
 {
   
+    require_once dirname(__DIR__) . '/include/irme_auth.php';
     $username=trim($_POST['username']);
     $password=trim($_POST['password']);
-    $query=mysqli_query($conn,"update admin set username='".$username."',password='".$password."' where id='".$_SESSION['aid']."'");
+    $hash = irme_auth_hash_password($password);
+    $aid = (int) $_SESSION['aid'];
+    $stmt = mysqli_prepare($conn, 'UPDATE admin SET username = ?, password = ? WHERE id = ? LIMIT 1');
+    $query = false;
+    if ($stmt) {
+        mysqli_stmt_bind_param($stmt, 'ssi', $username, $hash, $aid);
+        $query = mysqli_stmt_execute($stmt);
+        mysqli_stmt_close($stmt);
+    }
     if($query)
     {
         $msg="Changed Sucess.";

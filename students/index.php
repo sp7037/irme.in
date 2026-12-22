@@ -1,6 +1,14 @@
-<?php 
+<?php
 include_once("include/config.php");
-if (!empty($_SESSION['username'])) {
+require_once dirname(__DIR__) . '/include/irme_auth.php';
+
+$studentPortalLoggedIn = empty($_SESSION['aid'])
+    && empty($_SESSION['counsellor_id'])
+    && (
+        in_array((string) ($_SESSION['user_role'] ?? ''), ['student', 'member'], true)
+        || (!empty($_SESSION['username']) && !empty($_SESSION['userid']))
+    );
+if ($studentPortalLoggedIn) {
     if (isset($_SESSION['user_role']) && $_SESSION['user_role'] === 'member') {
         header("location:member_dashboard.php");
     } else {
@@ -9,8 +17,9 @@ if (!empty($_SESSION['username'])) {
     exit;
 }
 
-require_once dirname(__DIR__) . '/shop/includes/mail_config.php';
-require_once dirname(__DIR__) . '/shop/includes/mailer.php';
+if ($conn) {
+    irme_auth_ensure_schema($conn);
+}
 
 function irme_login_user_by_email($conn, $emailLower)
 {
@@ -19,160 +28,216 @@ function irme_login_user_by_email($conn, $emailLower)
         'member' => null
     ];
 
-    $safeEmail = mysqli_real_escape_string($conn, $emailLower);
-
-    $studentSql = "SELECT * FROM students WHERE LOWER(TRIM(email))='" . $safeEmail . "' AND status=1 ORDER BY id DESC LIMIT 1";
-    $studentRs = mysqli_query($conn, $studentSql);
-    if ($studentRs && mysqli_num_rows($studentRs) > 0) {
-        $result['student'] = mysqli_fetch_array($studentRs, MYSQLI_ASSOC);
+    $stmt = mysqli_prepare($conn, "SELECT * FROM students WHERE LOWER(TRIM(email)) = ? AND status = 1 ORDER BY id DESC LIMIT 1");
+    if ($stmt) {
+        mysqli_stmt_bind_param($stmt, 's', $emailLower);
+        mysqli_stmt_execute($stmt);
+        $rs = mysqli_stmt_get_result($stmt);
+        $result['student'] = $rs ? mysqli_fetch_assoc($rs) : null;
+        mysqli_stmt_close($stmt);
     }
 
-    // Membership module may not exist in every local setup.
     $memberTableCheck = mysqli_query($conn, "SHOW TABLES LIKE 'memberships'");
     if ($memberTableCheck && mysqli_num_rows($memberTableCheck) > 0) {
-        $memberSql = "SELECT * FROM memberships WHERE LOWER(TRIM(email))='" . $safeEmail . "' ORDER BY id DESC LIMIT 1";
-        $memberRs = mysqli_query($conn, $memberSql);
-        if ($memberRs && mysqli_num_rows($memberRs) > 0) {
-            $result['member'] = mysqli_fetch_array($memberRs, MYSQLI_ASSOC);
+        $stmt = mysqli_prepare($conn, "SELECT * FROM memberships WHERE LOWER(TRIM(email)) = ? ORDER BY id DESC LIMIT 1");
+        if ($stmt) {
+            mysqli_stmt_bind_param($stmt, 's', $emailLower);
+            mysqli_stmt_execute($stmt);
+            $rs = mysqli_stmt_get_result($stmt);
+            $result['member'] = $rs ? mysqli_fetch_assoc($rs) : null;
+            mysqli_stmt_close($stmt);
         }
     }
 
     return $result;
 }
 
-function irme_send_login_otp($email, $otp)
+function irme_student_finish_login(array $student, string $emailInput = ''): void
 {
-    $subject = "IRME Login OTP";
-    $body = '<p>Dear User,</p>'
-        . '<p>Your IRME login OTP is:</p>'
-        . '<p style="font-size:22px;font-weight:bold;letter-spacing:4px;">' . htmlspecialchars($otp) . '</p>'
-        . '<p>This OTP will expire in 10 minutes.</p>'
-        . '<p>If you did not request this, please ignore this email.</p>'
-        . '<p>Regards,<br>IRME Institute</p>';
-
-    return function_exists('shop_send_mail') ? shop_send_mail($email, 'IRME User', $subject, $body, null) : false;
+    session_regenerate_id(true);
+    $hasIssuedRegNo = preg_match('/^IRME[0-9]{9}$/i', (string) ($student['username'] ?? '')) === 1;
+    $_SESSION['userid'] = (int) $student['id'];
+    $_SESSION['username'] = $student['username'];
+    $_SESSION['name'] = $student['fullname'] ?? $student['name'];
+    $_SESSION['active'] = $student['active'] ?? 1;
+    $_SESSION['user_role'] = 'student';
+    $_SESSION['login_email'] = $emailInput !== '' ? $emailInput : strtolower(trim((string) ($student['email'] ?? '')));
+    $_SESSION['has_issued_regno'] = $hasIssuedRegNo ? 1 : 0;
+    irme_auth_clear_challenge();
+    header("location:dashboard.php");
+    exit;
 }
 
-$otpStep = isset($_SESSION['login_otp_email']) && !empty($_SESSION['login_otp_email']);
+function irme_member_finish_login(array $member, string $emailInput): void
+{
+    session_regenerate_id(true);
+    $_SESSION['userid'] = 0;
+    $_SESSION['username'] = $member['membership_no'] ?? $emailInput;
+    $_SESSION['name'] = $member['full_name'] ?? 'Member';
+    $_SESSION['active'] = 1;
+    $_SESSION['user_role'] = 'member';
+    $_SESSION['login_email'] = $emailInput;
+    $_SESSION['membership_id'] = (int) $member['id'];
+    $_SESSION['membership_no'] = (string) ($member['membership_no'] ?? '');
+    irme_auth_clear_challenge();
+    header("location:member_dashboard.php");
+    exit;
+}
+
+$csrf = irme_auth_csrf();
+$otpStep = false;
 $defaultMode = 'otp';
-
-if (isset($_POST['legacy_login'])) {
-    $username = mysqli_real_escape_string($conn, trim((string)($_POST['username'] ?? '')));
-    $userStrip = stripslashes($username);
-    $pass = mysqli_real_escape_string($conn, trim((string)($_POST['password'] ?? '')));
-    $passStrip = stripslashes($pass);
-
-    if (empty($username)) {
-        $msg = "Please Enter UserName / Registration Number";
-    } elseif (empty($pass)) {
-        $msg = "Please Enter Password";
-    } else {
-        $query = "select * from students where (username='" . $userStrip . "') and password='" . $passStrip . "' and status=1";
-        $finalQuery = mysqli_query($conn, $query);
-        $fetchData = mysqli_fetch_array($finalQuery, MYSQLI_ASSOC);
-        $data = $finalQuery ? mysqli_num_rows($finalQuery) : 0;
-        if ($data == 1) {
-            $uid = $fetchData['id'];
-            $_SESSION['userid'] = $uid;
-            $_SESSION['username'] = $fetchData['username'];
-            $_SESSION['name'] = $fetchData['fullname'] ?? $fetchData['name'];
-            $_SESSION['active'] = $fetchData['active'] ?? 1;
-            $_SESSION['user_role'] = 'student';
-            $_SESSION['login_email'] = strtolower(trim((string)($fetchData['email'] ?? '')));
-            header("location:dashboard.php");
-            exit;
-        } else {
-            $msg = "Username or Password Invalid Or Not Active By Admin";
-        }
-    }
+$msg = '';
+$success = '';
+$challenge = irme_auth_challenge();
+if (is_array($challenge) && ($challenge['role'] ?? '') === 'student') {
+    $otpStep = true;
+    $defaultMode = (($challenge['mode'] ?? '') === 'legacy') ? 'legacy' : 'otp';
 }
 
-if (isset($_POST['send_otp'])) {
-    $email = strtolower(trim((string)($_POST['email'] ?? '')));
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $msg = "Please enter a valid email address.";
-    } else {
-        $matched = irme_login_user_by_email($conn, $email);
-        if (empty($matched['student']) && empty($matched['member'])) {
-            $msg = "No student or membership record found with this email.";
-        } else {
-            $otp = (string) random_int(100000, 999999);
-            $_SESSION['login_otp_email'] = $email;
-            $_SESSION['login_otp_hash'] = password_hash($otp, PASSWORD_DEFAULT);
-            $_SESSION['login_otp_expiry'] = time() + 600;
-            $_SESSION['login_otp_student_exists'] = !empty($matched['student']) ? 1 : 0;
-            $_SESSION['login_otp_member_exists'] = !empty($matched['member']) ? 1 : 0;
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    if (!irme_auth_csrf_ok((string) ($_POST['csrf_token'] ?? ''))) {
+        $msg = "Login expired. Please try again.";
+    } elseif (isset($_POST['legacy_login'])) {
+        $username = trim((string) ($_POST['username'] ?? ''));
+        $pass = (string) ($_POST['password'] ?? '');
+        $remember = !empty($_POST['remember_device']);
+        $defaultMode = 'legacy';
 
-            if (irme_send_login_otp($email, $otp)) {
-                $otpStep = true;
-                $success = "OTP sent to your email. Please enter it below.";
+        if ($username === '') {
+            $msg = "Please Enter UserName / Registration Number";
+        } elseif ($pass === '') {
+            $msg = "Please Enter Password";
+        } elseif (!irme_auth_rate_ok('student_login_' . strtolower($username), 8, 900)) {
+            $msg = "Too many login attempts. Please wait a few minutes.";
+        } else {
+            $stmt = mysqli_prepare($conn, "SELECT * FROM students WHERE username = ? AND status = 1 LIMIT 1");
+            $fetchData = null;
+            if ($stmt) {
+                mysqli_stmt_bind_param($stmt, 's', $username);
+                mysqli_stmt_execute($stmt);
+                $rs = mysqli_stmt_get_result($stmt);
+                $fetchData = $rs ? mysqli_fetch_assoc($rs) : null;
+                mysqli_stmt_close($stmt);
+            }
+            $stored = (string) ($fetchData['password'] ?? '');
+            if (!$fetchData || !irme_auth_password_matches($pass, $stored)) {
+                $msg = "Username or Password Invalid Or Not Active By Admin";
             } else {
-                $msg = "Unable to send OTP right now. Please try again.";
+                irme_auth_upgrade_student_password($conn, (int) $fetchData['id'], $pass, $stored);
+                $studentId = (int) $fetchData['id'];
+                if (irme_auth_device_trusted($conn, 'student', $studentId)) {
+                    irme_student_finish_login($fetchData);
+                }
+                $email = strtolower(trim((string) ($fetchData['email'] ?? '')));
+                $issued = irme_auth_issue_otp([
+                    'role' => 'student',
+                    'mode' => 'legacy',
+                    'user_id' => $studentId,
+                    'email' => $email,
+                    'name' => (string) ($fetchData['name'] ?? 'Student'),
+                    'remember' => $remember ? 1 : 0,
+                    'login_kind' => 'password',
+                ]);
+                if ($issued['ok']) {
+                    $otpStep = true;
+                    $success = "Login code sent to " . irme_auth_mask_email($email) . ".";
+                } else {
+                    $msg = $issued['error'] !== '' ? $issued['error'] : "Unable to send OTP right now. Please try again.";
+                }
+            }
+        }
+    } elseif (isset($_POST['send_otp'])) {
+        $email = strtolower(trim((string) ($_POST['email'] ?? '')));
+        $defaultMode = 'otp';
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $msg = "Please enter a valid email address.";
+        } else {
+            $matched = irme_login_user_by_email($conn, $email);
+            if (empty($matched['student']) && empty($matched['member'])) {
+                $msg = "No student or membership record found with this email.";
+            } else {
+                $name = (string) (($matched['student']['name'] ?? '') ?: ($matched['member']['full_name'] ?? 'User'));
+                $issued = irme_auth_issue_otp([
+                    'role' => 'student',
+                    'mode' => 'otp',
+                    'user_id' => (int) ($matched['student']['id'] ?? 0),
+                    'email' => $email,
+                    'name' => $name,
+                    'remember' => 0,
+                    'login_kind' => 'email',
+                    'student_exists' => !empty($matched['student']) ? 1 : 0,
+                    'member_exists' => !empty($matched['member']) ? 1 : 0,
+                ]);
+                if ($issued['ok']) {
+                    $otpStep = true;
+                    $success = "OTP sent to your email. Please enter it below.";
+                } else {
+                    $msg = $issued['error'] !== '' ? $issued['error'] : "Unable to send OTP right now. Please try again.";
+                }
+            }
+        }
+    } elseif (isset($_POST['resend_otp'])) {
+        $pending = irme_auth_challenge();
+        if (!$pending || ($pending['role'] ?? '') !== 'student') {
+            $msg = "Please request OTP again.";
+        } else {
+            $issued = irme_auth_issue_otp($pending);
+            $otpStep = true;
+            $defaultMode = (($pending['mode'] ?? '') === 'legacy') ? 'legacy' : 'otp';
+            if ($issued['ok']) {
+                $success = "A new code was sent to your email.";
+            } else {
+                $msg = $issued['error'];
+            }
+        }
+    } elseif (isset($_POST['verify_otp'])) {
+        $verified = irme_auth_verify_otp((string) ($_POST['otp'] ?? ''), 'student', 'login');
+        $otpStep = true;
+        if (!$verified['ok']) {
+            $msg = $verified['error'];
+            $otpStep = irme_auth_challenge() !== null;
+        } else {
+            $pending = $verified['challenge'];
+            $defaultMode = (($pending['mode'] ?? '') === 'legacy') ? 'legacy' : 'otp';
+            if (($pending['login_kind'] ?? '') === 'password') {
+                $stmt = mysqli_prepare($conn, "SELECT * FROM students WHERE id = ? AND status = 1 LIMIT 1");
+                $student = null;
+                $sid = (int) ($pending['user_id'] ?? 0);
+                if ($stmt) {
+                    mysqli_stmt_bind_param($stmt, 'i', $sid);
+                    mysqli_stmt_execute($stmt);
+                    $rs = mysqli_stmt_get_result($stmt);
+                    $student = $rs ? mysqli_fetch_assoc($rs) : null;
+                    mysqli_stmt_close($stmt);
+                }
+                if (!$student) {
+                    $msg = "Login failed. Your account data is not eligible yet.";
+                    $otpStep = false;
+                    irme_auth_clear_challenge();
+                } else {
+                    if (!empty($pending['remember'])) {
+                        irme_auth_remember_device($conn, 'student', (int) $student['id']);
+                    }
+                    irme_student_finish_login($student, (string) ($pending['email'] ?? ''));
+                }
+            } else {
+                $emailInput = strtolower(trim((string) ($pending['email'] ?? '')));
+                $matched = irme_login_user_by_email($conn, $emailInput);
+                if (!empty($matched['student'])) {
+                    irme_student_finish_login($matched['student'], $emailInput);
+                }
+                if (!empty($matched['member'])) {
+                    irme_member_finish_login($matched['member'], $emailInput);
+                }
+                $msg = "Login failed. Your account data is not eligible yet.";
+                $otpStep = false;
             }
         }
     }
 }
 
-if (isset($_POST['verify_otp'])) {
-    $otpInput = preg_replace('/\D/', '', (string)($_POST['otp'] ?? ''));
-    $sessionEmail = strtolower(trim((string)($_SESSION['login_otp_email'] ?? '')));
-    $emailInput = strtolower(trim((string)($_POST['email_verify'] ?? '')));
-    $expiry = (int)($_SESSION['login_otp_expiry'] ?? 0);
-    $hash = (string)($_SESSION['login_otp_hash'] ?? '');
-
-    if ($sessionEmail === '' || $emailInput === '' || $sessionEmail !== $emailInput) {
-        $msg = "Email mismatch. Please request OTP again.";
-    } elseif ($expiry < time()) {
-        $msg = "OTP expired. Please request a new OTP.";
-        unset($_SESSION['login_otp_email'], $_SESSION['login_otp_hash'], $_SESSION['login_otp_expiry'], $_SESSION['login_otp_student_exists'], $_SESSION['login_otp_member_exists']);
-        $otpStep = false;
-    } elseif (strlen($otpInput) !== 6 || $hash === '' || !password_verify($otpInput, $hash)) {
-        $msg = "Invalid OTP. Please try again.";
-        $otpStep = true;
-    } else {
-        $matched = irme_login_user_by_email($conn, $emailInput);
-        $student = $matched['student'];
-        $member = $matched['member'];
-
-        unset($_SESSION['login_otp_email'], $_SESSION['login_otp_hash'], $_SESSION['login_otp_expiry'], $_SESSION['login_otp_student_exists'], $_SESSION['login_otp_member_exists']);
-
-        $hasIssuedRegNo = false;
-        if (!empty($student) && isset($student['username'])) {
-            $hasIssuedRegNo = preg_match('/^IRME[0-9]{9}$/i', (string)$student['username']) === 1;
-        }
-
-        // Local compatibility: if active student record exists, allow login.
-        // has_issued_regno keeps your future dashboard gating possible.
-        if (!empty($student)) {
-            $_SESSION['userid'] = (int)$student['id'];
-            $_SESSION['username'] = $student['username'];
-            $_SESSION['name'] = $student['fullname'] ?? $student['name'];
-            $_SESSION['active'] = $student['active'] ?? 1;
-            $_SESSION['user_role'] = 'student';
-            $_SESSION['login_email'] = $emailInput;
-            $_SESSION['has_issued_regno'] = $hasIssuedRegNo ? 1 : 0;
-            header("location:dashboard.php");
-            exit;
-        }
-
-        if (!empty($member)) {
-            $_SESSION['userid'] = 0;
-            $_SESSION['username'] = $member['membership_no'] ?? $emailInput;
-            $_SESSION['name'] = $member['full_name'] ?? 'Member';
-            $_SESSION['active'] = 1;
-            $_SESSION['user_role'] = 'member';
-            $_SESSION['login_email'] = $emailInput;
-            $_SESSION['membership_id'] = (int)$member['id'];
-            $_SESSION['membership_no'] = (string)($member['membership_no'] ?? '');
-            header("location:member_dashboard.php");
-            exit;
-        }
-
-        $msg = "Login failed. Your account data is not eligible yet.";
-        $otpStep = false;
-    }
-}
-
+$challenge = irme_auth_challenge();
 ?>
 
 <!DOCTYPE html>
@@ -259,6 +324,7 @@ if (isset($_POST['verify_otp'])) {
   #student-login-page .login-actions { margin-top: 4px; }
   #student-login-page .home-link-wrap { margin-top: 2px; }
   #student-login-page .btn-block { border-radius: 8px; font-weight: 600; }
+  #student-login-page .remember-row { font-size: 13px; color: #344054; display: flex; gap: 8px; align-items: center; }
   @media (max-width: 991px) {
     .login-wrap { max-width: 100%; padding-left: 10px; padding-right: 10px; }
     .login-card .row { min-height: auto; }
@@ -282,18 +348,18 @@ if (isset($_POST['verify_otp'])) {
             <div class="row no-gutters">
               <div class="col-lg-5 brand-pane d-flex flex-column justify-content-center">
                 <h2 class="brand-title">IRME Login Portal</h2>
-                <p class="brand-sub">Secure access for students and members from one place.</p>
+                <p class="brand-sub">Easy sign-in for students and members. A 6-digit email code is used only when needed.</p>
                 <ul class="brand-list">
-                  <li>Login using username and password</li>
-                  <li>Login using email OTP verification</li>
-                  <li>Role-based access after sign-in</li>
+                  <li>Login with email OTP</li>
+                  <li>Or use username and password</li>
+                  <li>Remember this device for 30 days</li>
                 </ul>
               </div>
               <div class="col-lg-7 login-pane">
                 <div class="login-inner">
                 <div class="text-center login-head">
                   <h1 class="h4 text-dark mb-1">Student & Member Login</h1>
-                  <p class="text-muted mb-0">Choose login method</p>
+                  <p class="text-muted mb-0">Choose the easier login method</p>
                 </div>
 
                 <div class="mode-switch" id="loginModeSwitch">
@@ -301,14 +367,35 @@ if (isset($_POST['verify_otp'])) {
                   <button type="button" class="mode-btn <?= ($otpStep || $defaultMode === 'otp') ? 'active' : '' ?>" data-mode="otp">Email OTP</button>
                 </div>
 
-                <div id="legacyLogin" class="login-mode <?= ($otpStep || $defaultMode === 'otp') ? '' : 'active' ?>">
-                  <p class="panel-note">Use your existing student username/registration number and password.</p>
+                <div id="legacyLogin" class="login-mode <?= ($otpStep && $defaultMode === 'legacy') || (!$otpStep && $defaultMode !== 'otp') ? 'active' : '' ?>">
+                  <?php if ($otpStep && $defaultMode === 'legacy') { ?>
+                    <p class="panel-note">Enter the 6-digit code sent to <?= htmlspecialchars(irme_auth_mask_email((string) ($challenge['email'] ?? '')), ENT_QUOTES, 'UTF-8') ?>.</p>
                     <form method="post">
+                      <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf, ENT_QUOTES, 'UTF-8') ?>">
                       <div class="form-group">
-                        <input type="text" class="form-control" id="username" name="username" placeholder="Enter Username / IRME Registration No">
+                        <input type="text" maxlength="6" class="form-control" name="otp" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter 6-digit code" required>
+                      </div>
+                      <div class="form-group mb-2">
+                        <input type="submit" name="verify_otp" value="Verify code & Login" class="btn btn-primary btn-block">
+                      </div>
+                    </form>
+                    <form method="post">
+                      <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf, ENT_QUOTES, 'UTF-8') ?>">
+                      <button type="submit" name="resend_otp" value="1" class="btn btn-outline-primary btn-block">Resend code</button>
+                    </form>
+                  <?php } else { ?>
+                    <p class="panel-note">Use your existing student username/registration number and password. A code is emailed on a new device.</p>
+                    <form method="post">
+                      <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf, ENT_QUOTES, 'UTF-8') ?>">
+                      <div class="form-group">
+                        <input type="text" class="form-control" id="username" name="username" placeholder="Enter Username / IRME Registration No" autocomplete="username">
                       </div>
                       <div class="form-group">
-                        <input type="password" class="form-control" id="password" name="password" placeholder="Enter Password">
+                        <input type="password" class="form-control" id="password" name="password" placeholder="Enter Password" autocomplete="current-password">
+                      </div>
+                      <div class="form-group remember-row">
+                        <input type="checkbox" id="remember_device" name="remember_device" value="1" checked>
+                        <label for="remember_device" class="mb-0">Remember this device for 30 days</label>
                       </div>
                       <div class="form-group mb-2">
                         <input type="submit" name="legacy_login" value="Login" class="btn btn-primary btn-block">
@@ -317,39 +404,51 @@ if (isset($_POST['verify_otp'])) {
                     <div class="text-center login-actions mb-3">
                       <a class="small-link" href="forget.php">Forgot Password?</a>
                     </div>
+                  <?php } ?>
                 </div>
 
-                <div id="otpLogin" class="login-mode <?= ($otpStep || $defaultMode === 'otp') ? 'active' : '' ?>">
-                    <p class="panel-note">Enter your registered email, receive OTP, and sign in securely.</p>
+                <div id="otpLogin" class="login-mode <?= ($otpStep && $defaultMode === 'otp') || (!$otpStep && $defaultMode === 'otp') ? 'active' : '' ?>">
+                    <p class="panel-note">Enter your registered email, receive a 6-digit code, and sign in. This is the easiest option if you forget your password.</p>
+                    <?php if (!$otpStep || $defaultMode !== 'otp') { ?>
                     <form method="post">
-                      <?php if (!$otpStep) { ?>
+                      <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf, ENT_QUOTES, 'UTF-8') ?>">
                         <div class="form-group">
                           <input type="email" class="form-control" id="email" name="email" placeholder="Enter Registered Email" required>
                         </div>
                         <div class="form-group mb-2">
                           <input type="submit" name="send_otp" value="Send OTP" class="btn btn-success btn-block">
                         </div>
-                      <?php } else { ?>
+                    </form>
+                    <?php } else { ?>
+                    <form method="post">
+                      <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf, ENT_QUOTES, 'UTF-8') ?>">
                         <div class="form-group">
-                          <input type="email" class="form-control" id="email_verify" name="email_verify" value="<?= htmlspecialchars($_SESSION['login_otp_email']); ?>" readonly>
+                          <input type="email" class="form-control" value="<?= htmlspecialchars((string) ($challenge['email'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>" readonly>
                         </div>
                         <div class="form-group">
-                          <input type="text" maxlength="6" class="form-control" id="otp" name="otp" placeholder="Enter 6-digit OTP" required>
+                          <input type="text" maxlength="6" class="form-control" id="otp" name="otp" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter 6-digit OTP" required>
                         </div>
                         <div class="form-group mb-2">
                           <input type="submit" name="verify_otp" value="Verify OTP & Login" class="btn btn-success btn-block">
                         </div>
-                      <?php } ?>
                     </form>
+                    <form method="post">
+                      <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf, ENT_QUOTES, 'UTF-8') ?>">
+                      <button type="submit" name="resend_otp" value="1" class="btn btn-outline-success btn-block">Resend OTP</button>
+                    </form>
+                    <?php } ?>
                 </div>
 
+                <div class="status-wrap">
+                  <?php if($success !== ''){?><span class="status-success"><?= htmlspecialchars($success, ENT_QUOTES, 'UTF-8'); ?></span><?php }?>
+                  <?php if($msg !== ''){?><span class="status-error"><?= htmlspecialchars($msg, ENT_QUOTES, 'UTF-8'); ?></span><?php }?>
+                  <?php $localOtp = irme_auth_local_otp_hint(); if ($localOtp !== '' && $otpStep) { ?>
+                    <div class="small text-muted mt-2">Local test code: <?= htmlspecialchars($localOtp, ENT_QUOTES, 'UTF-8'); ?></div>
+                  <?php } ?>
+                </div>
                 <hr>
                 <div class="text-center home-link-wrap">
                   <a class="small-link" href="../">Home</a>
-                </div>
-                <div class="status-wrap">
-                  <?php if(isset($success)){?><span class="status-success"><?=$success;?></span><?php }?>
-                  <?php if(isset($msg)){?><span class="status-error"><?=$msg;?></span><?php }?>
                 </div>
                 </div>
               </div>
@@ -359,7 +458,6 @@ if (isset($_POST['verify_otp'])) {
       </div>
     </div>
   </div>
-  <!-- Login Content -->
   <script src="vendor/jquery/jquery.min.js"></script>
   <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
   <script src="vendor/jquery-easing/jquery.easing.min.js"></script>
@@ -397,7 +495,7 @@ if (isset($_POST['verify_otp'])) {
         });
       });
 
-      activate(<?= ($otpStep || $defaultMode === 'otp') ? "'otp'" : "'legacy'" ?>);
+      activate(<?= ($otpStep && $defaultMode === 'legacy') ? "'legacy'" : "'otp'" ?>);
     })();
   </script>
 </body>

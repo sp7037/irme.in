@@ -1,0 +1,174 @@
+:root {
+  --irme-login-bg: #0f3d73;
+  --irme-login-accent: #1d6fd8;
+  --irme-login-card: #ffffff;
+  --irme-login-text: #1f2937;
+  --irme-login-muted: #6b7280;
+  --irme-login-danger: #b42318;
+  --irme-login-ok: #027a48;
+}
+
+* { box-sizing: border-box; }
+
+body.irme-login-body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  background: linear-gradient(160deg, #0d2f5c 0%, #1d6fd8 100%);
+  color: var(--irme-login-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+.irme-login-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--irme-login-card);
+  border-radius: 18px;
+  box-shadow: 0 18px 50px rgba(8, 25, 51, 0.28);
+  padding: 28px 26px 24px;
+}
+
+.irme-login-brand {
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.irme-login-brand img {
+  height: 52px;
+  width: auto;
+  margin-bottom: 10px;
+}
+
+.irme-login-brand h1 {
+  margin: 0 0 6px;
+  font-size: 1.35rem;
+}
+
+.irme-login-brand p {
+  margin: 0;
+  color: var(--irme-login-muted);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.irme-login-field {
+  margin-bottom: 14px;
+}
+
+.irme-login-field label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-bottom: 6px;
+}
+
+.irme-login-field input[type="text"],
+.irme-login-field input[type="password"],
+.irme-login-field input[type="email"] {
+  width: 100%;
+  border: 1px solid #d0d5dd;
+  border-radius: 10px;
+  padding: 12px 12px;
+  font-size: 1rem;
+}
+
+.irme-login-password {
+  position: relative;
+}
+
+.irme-login-password button {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  color: #475467;
+  font-size: 0.85rem;
+}
+
+.irme-login-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: #344054;
+  margin: 4px 0 16px;
+}
+
+.irme-login-btn {
+  width: 100%;
+  border: 0;
+  border-radius: 10px;
+  background: var(--irme-login-accent);
+  color: #fff;
+  font-weight: 700;
+  padding: 12px 14px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.irme-login-btn.secondary {
+  background: #eef4ff;
+  color: #1849a9;
+  margin-top: 8px;
+}
+
+.irme-login-links {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  font-size: 0.9rem;
+}
+
+.irme-login-links a {
+  color: #1849a9;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.irme-login-alert {
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+.irme-login-alert.error {
+  background: #fef3f2;
+  color: var(--irme-login-danger);
+}
+
+.irme-login-alert.success {
+  background: #ecfdf3;
+  color: var(--irme-login-ok);
+}
+
+.irme-login-otp {
+  letter-spacing: 8px;
+  text-align: center;
+  font-size: 1.4rem !important;
+  font-weight: 700;
+}
+
+.irme-login-note {
+  color: var(--irme-login-muted);
+  font-size: 0.88rem;
+  line-height: 1.45;
+  margin: 0 0 14px;
+}
+
+.irme-login-local {
+  margin-top: 12px;
+  font-size: 0.82rem;
+  color: #92400e;
+  background: #fffbeb;
+  border-radius: 8px;
+  padding: 8px 10px;
+}
