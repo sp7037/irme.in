@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/seo/includes/bootstrap.php';
 require_once __DIR__ . '/../include/seo_leads_admin_actions.php';
+require_once __DIR__ . '/../include/lead_list_navigation.php';
 
 if (!$conn) {
     $pageTitle = 'Lead';
@@ -13,27 +14,29 @@ if (!$conn) {
 }
 
 seo_leads_install_or_upgrade($conn);
+$returnTo = lead_list_return_url((string) ($_POST['return_to'] ?? $_GET['return_to'] ?? ''), $admin_base . '/seo_leads.php');
+$returnQuery = '&return_to=' . rawurlencode($returnTo);
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['action']) && $_POST['action'] === 'delete_lead') {
     $result = seo_leads_process_delete($conn, $_POST);
     if ($result['ok']) {
         $_SESSION['seo_leads_admin_flash'] = ['type' => 'success', 'msg' => 'Lead deleted successfully.'];
-        header('Location: ' . $admin_base . '/seo_leads.php', true, 302);
+        header('Location: ' . $returnTo, true, 302);
         exit;
     }
     $_SESSION['seo_leads_admin_flash'] = ['type' => 'danger', 'msg' => (string) ($result['error'] ?? 'Lead could not be deleted.')];
     $backId = (int) ($_POST['lead_id'] ?? 0);
     if ($backId > 0) {
-        header('Location: ' . $admin_base . '/seo_lead_view.php?id=' . $backId, true, 302);
+        header('Location: ' . $admin_base . '/seo_lead_view.php?id=' . $backId . $returnQuery, true, 302);
     } else {
-        header('Location: ' . $admin_base . '/seo_leads.php', true, 302);
+        header('Location: ' . $returnTo, true, 302);
     }
     exit;
 }
 
 $id = (int) ($_GET['id'] ?? 0);
 if ($id < 1) {
-    header('Location: ' . $admin_base . '/seo_leads.php', true, 302);
+    header('Location: ' . $returnTo, true, 302);
     exit;
 }
 
@@ -42,7 +45,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['lead_crm_upda
     $_SESSION['seo_leads_admin_flash'] = $result['ok']
         ? ['type' => 'success', 'msg' => 'Lead updated.']
         : ['type' => 'danger', 'msg' => (string) ($result['error'] ?? 'Update failed.')];
-    header('Location: ' . $admin_base . '/seo_lead_view.php?id=' . $id, true, 302);
+    header('Location: ' . $admin_base . '/seo_lead_view.php?id=' . $id . $returnQuery, true, 302);
     exit;
 }
 
@@ -50,7 +53,7 @@ $res = mysqli_query($conn, 'SELECT * FROM seo_leads WHERE id = ' . $id . ' LIMIT
 $lead = $res ? mysqli_fetch_assoc($res) : null;
 
 if (!$lead) {
-    header('Location: ' . $admin_base . '/seo_leads.php', true, 302);
+    header('Location: ' . $returnTo, true, 302);
     exit;
 }
 
@@ -73,9 +76,9 @@ include __DIR__ . '/seo/includes/layout_top.php';
 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
     <h4 class="mb-0">Lead #<?= (int) $id ?></h4>
     <div class="d-flex flex-wrap gap-2 align-items-center">
-        <a class="btn btn-sm btn-outline-secondary" href="<?= seo_admin_h($admin_base) ?>/seo_leads.php">&larr; Back to list</a>
+        <a class="btn btn-sm btn-outline-secondary" href="<?= seo_admin_h($returnTo) ?>">&larr; Back to filtered list</a>
         <a class="btn btn-sm btn-success" href="<?= seo_admin_h($waUrl) ?>" target="_blank" rel="noopener">WhatsApp</a>
-        <form method="post" action="<?= seo_admin_h($admin_base) ?>/seo_lead_view.php?id=<?= (int) $id ?>" class="d-inline"
+        <form method="post" action="<?= seo_admin_h($admin_base) ?>/seo_lead_view.php?id=<?= (int) $id ?><?= seo_admin_h($returnQuery) ?>" class="d-inline"
               onsubmit="return confirm('Are you sure you want to delete this lead? This action cannot be undone.');">
             <input type="hidden" name="action" value="delete_lead">
             <input type="hidden" name="csrf_token" value="<?= seo_admin_h($csrf) ?>">
@@ -90,7 +93,7 @@ include __DIR__ . '/seo/includes/layout_top.php';
         <strong>Possible duplicate.</strong>
         <?= seo_admin_h((string) ($lead['duplicate_reason'] ?? '')) ?>
         <?php if (!empty($lead['duplicate_of_lead_id'])): ?>
-            (see <a href="<?= seo_admin_h($admin_base) ?>/seo_lead_view.php?id=<?= (int) $lead['duplicate_of_lead_id'] ?>">lead #<?= (int) $lead['duplicate_of_lead_id'] ?></a>)
+            (see <a href="<?= seo_admin_h($admin_base) ?>/seo_lead_view.php?id=<?= (int) $lead['duplicate_of_lead_id'] ?><?= seo_admin_h($returnQuery) ?>">lead #<?= (int) $lead['duplicate_of_lead_id'] ?></a>)
         <?php endif; ?>
     </div>
 <?php endif; ?>
@@ -102,7 +105,7 @@ include __DIR__ . '/seo/includes/layout_top.php';
             <dt class="col-sm-3">Name</dt><dd class="col-sm-9"><?= seo_admin_h((string) ($lead['name'] ?? '')) ?></dd>
             <dt class="col-sm-3">Mobile</dt><dd class="col-sm-9"><?= seo_admin_h((string) ($lead['mobile'] ?? '')) ?></dd>
             <?php if (array_key_exists('email', $lead) && trim((string) $lead['email']) !== ''): ?><dt class="col-sm-3">Email</dt><dd class="col-sm-9"><?= seo_admin_h((string) $lead['email']) ?></dd><?php endif; ?>
-            <dt class="col-sm-3">Source</dt><dd class="col-sm-9"><?= seo_admin_h((string) ($lead['source'] ?? '')) ?><?php if (!empty($lead['priority']) && $lead['priority'] !== 'normal'): ?> · <span class="badge badge-info">Priority: <?= seo_admin_h((string) $lead['priority']) ?></span><?php endif; ?></dd>
+            <dt class="col-sm-3">Source</dt><dd class="col-sm-9"><?= seo_admin_h((string) ($lead['source'] ?? '')) ?><?php if (!empty($lead['priority']) && $lead['priority'] !== 'normal'): ?> · <span class="badge badge-info">Priority: <?= seo_admin_h(lead_crm_priority_labels()[$lead['priority']] ?? 'Normal') ?></span><?php endif; ?></dd>
             <dt class="col-sm-3">Course</dt><dd class="col-sm-9"><?= seo_admin_h((string) ($lead['course'] ?? '')) ?><?php if (!empty($lead['study_mode'])): ?> · <?= seo_admin_h((string) $lead['study_mode']) ?><?php endif; ?></dd>
             <dt class="col-sm-3">State / City</dt><dd class="col-sm-9"><?= seo_admin_h((string) ($lead['state'] ?? '')) ?><?php if (trim((string) ($lead['city'] ?? '')) !== ''): ?>, <?= seo_admin_h((string) ($lead['city'] ?? '')) ?><?php endif; ?><?php if (!empty($lead['district'])): ?> · District: <?= seo_admin_h((string) $lead['district']) ?><?php endif; ?><?php if (!empty($lead['pin_code'])): ?> · PIN: <?= seo_admin_h((string) $lead['pin_code']) ?><?php endif; ?></dd>
             <?php if (!empty($lead['qualification'])): ?><dt class="col-sm-3">Qualification</dt><dd class="col-sm-9"><?= seo_admin_h((string) $lead['qualification']) ?></dd><?php endif; ?>
@@ -131,6 +134,16 @@ include __DIR__ . '/seo/includes/layout_top.php';
                     <?php endforeach; ?>
                 </select>
             </div>
+            <?php if (lead_crm_module_ready($conn)): ?>
+            <div class="col-md-4 mb-2">
+                <label class="small" for="lead-priority">Priority</label>
+                <select id="lead-priority" name="priority" class="form-control form-control-sm">
+                    <?php foreach (lead_crm_priority_labels() as $value => $label): ?>
+                        <option value="<?= seo_admin_h($value) ?>"<?= ($lead['priority'] ?? 'normal') === $value ? ' selected' : '' ?>><?= seo_admin_h($label) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <?php endif; ?>
             <div class="col-md-4 mb-2">
                 <label class="small">Follow-up date</label>
                 <input type="date" name="followup_date" class="form-control form-control-sm" value="<?= seo_admin_h((string) ($lead['followup_date'] ?? '')) ?>">

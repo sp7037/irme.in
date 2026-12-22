@@ -29,7 +29,7 @@ $logoTarbiyat = $BASE_URL . '/images/tarbiyat-logo.webp';
     <div class="container d-flex align-items-center justify-content-between py-1">
       <div class="d-flex align-items-center gap-3 small">
         <a class="gov-toplink gov-toplink-contact" href="mailto:info@irme.in"><?= irme_icon_envelope() ?> info@irme.in</a>
-        <a class="gov-toplink gov-toplink-contact d-none d-md-inline" href="tel:+917037444888"><?= irme_icon_phone() ?> +91 70374 44888</a>
+        <a class="gov-toplink gov-toplink-contact d-none d-md-inline" href="<?= htmlspecialchars(irme_whatsapp_counselling_url(), ENT_QUOTES, 'UTF-8') ?>"><?= irme_icon_phone() ?> <?= htmlspecialchars(irme_whatsapp_display(), ENT_QUOTES, 'UTF-8') ?></a>
       </div>
 
       <div class="d-flex align-items-center gap-2 small">
@@ -168,7 +168,7 @@ $logoTarbiyat = $BASE_URL . '/images/tarbiyat-logo.webp';
 
           <li class="nav-item"><a class="nav-link<?= strpos($irmeCurrentPath, 'mbbs-abroad') !== false ? ' active' : '' ?>" href="<?= $BASE_URL ?>/mbbs-abroad/">MBBS Abroad</a></li>
           <li class="nav-item gov-nav-action-item"><a class="nav-link gov-nav-apply" href="<?= $BASE_URL ?>/enquiry.php">Enquiry</a></li>
-          <li class="nav-item gov-nav-action-item"><a class="nav-link gov-nav-whatsapp" href="<?= htmlspecialchars(irme_whatsapp_counselling_url(), ENT_QUOTES, 'UTF-8') ?>" onclick="typeof trackWhatsAppClick === 'function' && trackWhatsAppClick('nav_whatsapp')">WhatsApp</a></li>
+          <li class="nav-item gov-nav-action-item"><a class="nav-link gov-nav-whatsapp" href="<?= htmlspecialchars(irme_whatsapp_counselling_url(), ENT_QUOTES, 'UTF-8') ?>" onclick="typeof trackWhatsAppClick === 'function' && trackWhatsAppClick('nav_whatsapp')"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><span>WhatsApp</span></a></li>
 
         </ul>
       </div>

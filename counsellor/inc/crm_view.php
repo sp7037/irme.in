@@ -10,6 +10,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../../include/lead_counsellor_crm.php';
+require_once __DIR__ . '/../../include/lead_list_navigation.php';
 
 if (!function_exists('cw_h')) {
     function cw_h($v): string { return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'); }
@@ -207,7 +208,7 @@ if (!function_exists('cw_priority_rank_sql')) {
             WHEN {$p}next_follow_up_at IS NOT NULL AND {$p}next_follow_up_at < NOW() AND {$open} THEN 1
             WHEN {$p}next_follow_up_at IS NOT NULL AND DATE({$p}next_follow_up_at)=CURDATE() THEN 2
             WHEN {$p}last_contacted_at IS NULL AND {$p}status IN ('new','assigned','contact_pending') THEN 3
-            WHEN {$p}status='interested' AND {$p}priority IN ('high','urgent') THEN 4
+            WHEN {$p}priority IN ('high','urgent') THEN 4
             WHEN {$p}last_contacted_at IS NULL THEN 5
             ELSE 6 END";
     }
@@ -261,6 +262,7 @@ if (!function_exists('cw_lead_actions_html')) {
         $tel = cw_tel_url((string) ($l['mobile'] ?? ''));
         $wa = cw_wa_url((string) ($l['mobile'] ?? ''), (string) ($l['course'] ?? ''));
         $id = (int) ($l['id'] ?? 0);
+        $returnTo = lead_list_return_url((string) ($_SERVER['REQUEST_URI'] ?? ''), $base . '/leads.php', [$base . '/followups.php', $base . '/dashboard.php']);
         $h = '';
         if ($tel !== '') {
             $h .= '<a class="c-btn c-btn-call c-btn-icon' . $sm . '" href="' . cw_h($tel) . '" title="Call ' . cw_h($l['mobile'] ?? '') . '" aria-label="Call student"><i class="fa fa-phone" aria-hidden="true"></i></a>';
@@ -268,7 +270,7 @@ if (!function_exists('cw_lead_actions_html')) {
         if ($wa !== '') {
             $h .= '<a class="c-btn c-btn-wa c-btn-icon' . $sm . '" href="' . cw_h($wa) . '" target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp student"><i class="fab fa-whatsapp" aria-hidden="true"></i></a>';
         }
-        $h .= '<a class="c-btn c-btn-primary' . $sm . '" href="' . cw_h($base) . '/lead.php?id=' . $id . '">Open</a>';
+        $h .= '<a class="c-btn c-btn-primary' . $sm . '" href="' . cw_h($base) . '/lead.php?id=' . $id . '&amp;return_to=' . rawurlencode($returnTo) . '">Open</a>';
         return $h;
     }
 }
@@ -286,7 +288,7 @@ if (!function_exists('cw_render_lead_row')) {
                 <div class="c-lead-name"><?= cw_h($l['name'] ?? 'Lead') ?>
                     <span class="c-pill <?= cw_h(cw_status_pill_class($status)) ?>"><?= cw_h(lead_crm_status_label($status)) ?></span>
                     <?php if (!empty($l['priority']) && in_array($l['priority'], ['high', 'urgent'], true)): ?>
-                        <span class="c-prio <?= cw_h(cw_priority_class((string) $l['priority'])) ?>"><i class="fa fa-flag" aria-hidden="true"></i> <?= cw_h(ucfirst((string) $l['priority'])) ?></span>
+                        <span class="c-prio <?= cw_h(cw_priority_class((string) $l['priority'])) ?>"><i class="fa fa-flag" aria-hidden="true"></i> <?= cw_h(lead_crm_priority_labels()[$l['priority']]) ?></span>
                     <?php endif; ?>
                 </div>
                 <div class="c-lead-meta">

@@ -6,6 +6,7 @@ use PHPMailer\PHPMailer\Exception;
 
 require_once __DIR__ . '/include/lead_study_mode.php';
 require_once __DIR__ . '/include/enquiry_form_helpers.php';
+require_once __DIR__ . '/include/irme_contact.php';
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -62,7 +63,23 @@ if (!preg_match('/^\d{6}$/', $pin)) {
     enquiry_form_fail('Invalid 6-digit PIN code.', $formData, ['pin']);
 }
 
+// Spam: pretend success so bots don't learn which check tripped.
+$spamText = $name . ' ' . $email . ' ' . $message . ' ' . $village . ' ' . $district;
+if (!empty($_POST['website'])
+    || preg_match('/[\x{0400}-\x{04FF}]/u', $spamText)
+    || preg_match('/share\.google|t\.me\/|telegra\.ph|bit\.ly/i', $spamText)
+    || preg_match('/https?:\/\/|www\./i', $name)
+    || mb_strlen($name) > 60
+) {
+    @error_log('process_enquiry_form: spam blocked from ' . ($_SERVER['REMOTE_ADDR'] ?? 'unknown'));
+    enquiry_form_clear_stash();
+    $_SESSION['flash_success'] = 'Inquiry submitted successfully. We will contact you soon.';
+    header('Location: ' . enquiry_form_redirect_url(), true, 303);
+    exit;
+}
+
 $leadBucket = irme_resolve_lead_bucket($course, $studyMode);
+$leadResult = null;
 $isReferral = $leadBucket === irme_lead_bucket_campus_referral();
 $stateLabel = $state !== '' ? $state : 'India';
 
@@ -82,7 +99,7 @@ if (is_file(__DIR__ . '/include/central_lead_capture.php')) {
                 $clc_conn = $GLOBALS['conn'];
             }
             if ($clc_conn instanceof mysqli) {
-                central_lead_capture($clc_conn, [
+                $leadResult = central_lead_capture($clc_conn, [
                     '_handler' => 'process_enquiry_form',
                     'source' => 'main_inquiry',
                     'name' => $name,
@@ -165,50 +182,29 @@ try {
   </body></html>';
 
     $mail->send();
-
-    if (!$isReferral) {
-        $confirm = new PHPMailer(true);
-        $confirm->isSMTP();
-        $confirm->Host = $SMTP_HOST;
-        $confirm->SMTPAuth = true;
-        $confirm->Username = $SMTP_USER;
-        $confirm->Password = $SMTP_PASS;
-        $confirm->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
-        $confirm->Port = $SMTP_PORT;
-
-        $confirm->setFrom($SMTP_USER, 'IRME Institute');
-        $confirm->addAddress($email);
-        $confirm->isHTML(true);
-        $confirm->Subject = 'We received your inquiry';
-
-        $confirm->Body = "
-  <html><body style='font-family:Arial;line-height:1.6;'>
-    <h3>Thank you, " . htmlspecialchars($name) . "!</h3>
-    <p>We have received your inquiry for <b>" . htmlspecialchars($course) . "</b>.</p>
-    <p>Our counsellor will contact you shortly on <b>" . htmlspecialchars($mobile) . "</b>.</p>
-    <p style='color:#666;font-size:12px;'>This is an automated message.</p>
-  </body></html>";
-
-        $confirm->send();
-    }
-
-    enquiry_form_clear_stash();
-
-    if ($studyMode === irme_study_mode_regular()) {
-        header('Location: referral-thankyou.php', true, 303);
-        exit;
-    }
-
-    $_SESSION['flash_success'] = $isReferral
-        ? 'Thank you. Your enquiry has been forwarded for on-campus / partner college matching. Our team will contact you shortly.'
-        : 'Inquiry submitted successfully. We will contact you soon.';
+    // No auto-reply to the submitted address: spammers abuse it to relay
+    // their text (placed in the name field) to victims via our SMTP.
 } catch (Exception $e) {
-    enquiry_form_fail(
-        'Failed to submit inquiry right now. Please try again in a moment or WhatsApp us at +91 7037444888.',
-        $formData,
-        []
-    );
+    @error_log('process_enquiry_form: admin email failed: ' . $e->getMessage());
+    if (empty($leadResult['success'])) {
+        enquiry_form_fail(
+            'Failed to submit inquiry right now. Please try again in a moment or WhatsApp us at ' . irme_whatsapp_display() . '.',
+            $formData,
+            []
+        );
+    }
 }
+
+enquiry_form_clear_stash();
+
+if ($studyMode === irme_study_mode_regular()) {
+    header('Location: referral-thankyou.php', true, 303);
+    exit;
+}
+
+$_SESSION['flash_success'] = $isReferral
+    ? 'Thank you. Your enquiry has been forwarded for on-campus / partner college matching. Our team will contact you shortly.'
+    : 'Inquiry submitted successfully. We will contact you soon.';
 
 header('Location: ' . enquiry_form_redirect_url(), true, 303);
 exit;

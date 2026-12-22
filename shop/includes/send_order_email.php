@@ -2,6 +2,8 @@
 /**
  * Ensure BASE_URL / SHOP_BASE for absolute links in mail bodies (admin/cron safe).
  */
+require_once __DIR__ . '/../../include/irme_contact.php';
+
 if (!function_exists('shop_mail_ensure_shop_globals')) {
     function shop_mail_ensure_shop_globals(): void
     {
@@ -334,7 +336,7 @@ function shop_send_customer_payment_pending($conn, $orderId, $resumeUrl) {
             <p style="margin:16px 0 0;font-size:13px;color:#64748b;line-height:1.5;">Payment link (copy if needed):<br><span style="word-break:break-all;color:#3b82f6;">' . htmlspecialchars($resumeUrl) . '</span></p>
         </div>
         <table width="100%" cellpadding="0" cellspacing="0" style="background:#f8fafc;padding:24px 32px;border-top:1px solid #e2e8f0;">
-            <tr><td><p style="margin:0;font-size:14px;color:#64748b;">Questions? Contact us at <a href="mailto:info@irme.in">info@irme.in</a> or WhatsApp <strong>+91 7037444888</strong>.</p></td></tr>
+            <tr><td><p style="margin:0;font-size:14px;color:#64748b;">Questions? Contact us at <a href="mailto:info@irme.in">info@irme.in</a> or WhatsApp <strong>' . htmlspecialchars(irme_whatsapp_display(), ENT_QUOTES, 'UTF-8') . '</strong>.</p></td></tr>
         </table>
     </div>';
     // Customer-only: admin gets shop_send_admin_pending_payment (different template, no BCC).

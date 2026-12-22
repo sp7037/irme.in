@@ -100,7 +100,7 @@ function counsellor_layout_top(string $title, array $counsellor = [], string $ac
         <title><?= counsellor_h($title) ?> · IRME Counsellor</title>
         <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/4.6.2/css/bootstrap.min.css" rel="stylesheet">
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-        <link rel="stylesheet" href="<?= counsellor_h($base) ?>/assets/counsellor.css?v=1">
+        <link rel="stylesheet" href="<?= counsellor_h($base) ?>/assets/counsellor.css?v=3">
     </head>
     <body class="counsellor-app">
     <span id="c-live" class="sr-only" aria-live="polite"></span>
@@ -181,7 +181,7 @@ function counsellor_layout_top(string $title, array $counsellor = [], string $ac
 
             <main class="c-content" id="c-content">
     <?php else: ?>
-    <div class="c-shell"><div class="c-main"><main class="c-content" style="margin:0 auto;max-width:460px;padding-top:8vh;">
+    <div class="c-shell"><div class="c-auth-main"><main class="c-auth-content">
     <?php endif; ?>
     <?php
 }

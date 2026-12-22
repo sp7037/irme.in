@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/seo/includes/bootstrap.php';
 require_once __DIR__ . '/../include/seo_leads_admin_actions.php';
+require_once __DIR__ . '/../include/lead_list_navigation.php';
 require_once __DIR__ . '/../include/lead_counsellor_crm.php';
 
 function seo_leads_build_filters(mysqli $conn, bool $crmReady, array $input, array $leadCols): array
@@ -53,6 +54,12 @@ function seo_leads_build_filters(mysqli $conn, bool $crmReady, array $input, arr
     }
 
     if ($crmReady) {
+        $priority = trim((string) ($input['f_priority'] ?? ''));
+        if ($priority === 'flagged') {
+            $where[] = "sl.priority IN ('high','urgent')";
+        } elseif (isset(lead_crm_priority_labels()[$priority])) {
+            $addEq('sl.priority', $priority);
+        }
         $task = trim((string) ($input['f_task'] ?? ''));
         if ($task === 'first_contact') {
             $where[] = lead_crm_pending_first_contact_condition('sl');
@@ -77,7 +84,7 @@ function seo_leads_build_filters(mysqli $conn, bool $crmReady, array $input, arr
             $where[] = "sl.assigned_counsellor_id IS NULL AND sl.status = 'new'";
         } elseif ($assigned === 'unassigned') {
             $where[] = 'sl.assigned_counsellor_id IS NULL';
-        } elseif ($assigned === '' && $counsellorId < 1 && $task === '') {
+        } elseif ($assigned === '' && $counsellorId < 1 && $task === '' && $priority !== 'flagged' && !isset(lead_crm_priority_labels()[$priority])) {
             $where[] = "sl.assigned_counsellor_id IS NULL AND sl.status = 'new'";
         }
         if (trim((string) ($input['f_overdue'] ?? '')) === '1') {
@@ -135,6 +142,7 @@ if (!$conn) {
 
 seo_leads_install_or_upgrade($conn);
 $crmReady = lead_crm_module_ready($conn);
+$listReturnTo = lead_list_return_url((string) ($_POST['return_to'] ?? $_SERVER['REQUEST_URI'] ?? ''), $admin_base . '/seo_leads.php');
 $csrf = lead_crm_admin_csrf();
 $isSuperAdmin = function_exists('seo_admin_is_super_admin') ? seo_admin_is_super_admin() : ((string) ($_SESSION['type'] ?? '1') === '1');
 $leadCols = [];
@@ -150,18 +158,18 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $_SESSION['seo_leads_admin_flash'] = $result['ok']
             ? ['type' => 'success', 'msg' => 'Lead deleted successfully.']
             : ['type' => 'danger', 'msg' => (string) ($result['error'] ?? 'Lead could not be deleted.')];
-        header('Location: ' . $admin_base . '/seo_leads.php', true, 302);
+        header('Location: ' . $listReturnTo, true, 302);
         exit;
     }
     if ($action === 'bulk_assign') {
         if (!lead_crm_admin_csrf_ok((string) ($_POST['csrf_token'] ?? ''))) {
             $_SESSION['seo_leads_admin_flash'] = ['type' => 'danger', 'msg' => 'Invalid security token.'];
-            header('Location: ' . $admin_base . '/seo_leads.php', true, 302);
+            header('Location: ' . $listReturnTo, true, 302);
             exit;
         }
         if (!$crmReady) {
             $_SESSION['seo_leads_admin_flash'] = ['type' => 'danger', 'msg' => 'Run the counsellor CRM migration before assigning leads.'];
-            header('Location: ' . $admin_base . '/seo_leads.php', true, 302);
+            header('Location: ' . $listReturnTo, true, 302);
             exit;
         }
         $ids = array_map('intval', (array) ($_POST['lead_ids'] ?? []));
@@ -180,7 +188,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $_SESSION['seo_leads_admin_flash'] = empty($errors)
             ? ['type' => 'success', 'msg' => $ok . ' lead(s) assigned.']
             : ['type' => 'danger', 'msg' => $ok . ' assigned. Issues: ' . implode('; ', array_slice($errors, 0, 4))];
-        header('Location: ' . $admin_base . '/seo_leads.php', true, 302);
+        header('Location: ' . $listReturnTo, true, 302);
         exit;
     }
 }
@@ -362,7 +370,9 @@ include __DIR__ . '/seo/includes/layout_top.php';
 
 <?php if ($crmReady): ?>
 <div class="lead-view-tabs mb-3">
-    <a class="btn btn-sm <?= (string) ($_GET['f_assigned'] ?? '') === '' && (string) ($_GET['f_task'] ?? '') === '' && (int) ($_GET['f_counsellor'] ?? 0) < 1 ? 'btn-primary' : 'btn-outline-primary' ?>" href="<?= seo_admin_h($admin_base) ?>/seo_leads.php">New received inquiries</a>
+    <a class="btn btn-sm <?= (string) ($_GET['f_source'] ?? '') === 'contact' ? 'btn-info' : 'btn-outline-info' ?>" href="<?= seo_admin_h($admin_base) ?>/seo_leads.php?f_source=contact&amp;f_assigned=all"><i class="fa fa-envelope" aria-hidden="true"></i> Contact form inquiries</a>
+    <a class="btn btn-sm <?= (string) ($_GET['f_assigned'] ?? '') === '' && (string) ($_GET['f_source'] ?? '') === '' && (string) ($_GET['f_priority'] ?? '') === '' && (string) ($_GET['f_task'] ?? '') === '' && (int) ($_GET['f_counsellor'] ?? 0) < 1 ? 'btn-primary' : 'btn-outline-primary' ?>" href="<?= seo_admin_h($admin_base) ?>/seo_leads.php">New received inquiries</a>
+    <a class="btn btn-sm <?= (string) ($_GET['f_priority'] ?? '') === 'flagged' ? 'btn-warning' : 'btn-outline-warning' ?>" href="<?= seo_admin_h($admin_base) ?>/seo_leads.php?f_priority=flagged&amp;f_assigned=all">Important &amp; urgent</a>
     <a class="btn btn-sm <?= (string) ($_GET['f_task'] ?? '') === 'first_contact' ? 'btn-danger' : 'btn-outline-danger' ?>" href="<?= seo_admin_h($admin_base) ?>/seo_leads.php?f_task=first_contact">First contact pending</a>
     <a class="btn btn-sm <?= (string) ($_GET['f_task'] ?? '') === 'followup_today' ? 'btn-danger' : 'btn-outline-danger' ?>" href="<?= seo_admin_h($admin_base) ?>/seo_leads.php?f_task=followup_today">Follow-ups waiting today</a>
     <a class="btn btn-sm <?= (string) ($_GET['f_task'] ?? '') === 'scheduled_tomorrow' ? 'btn-info' : 'btn-outline-info' ?>" href="<?= seo_admin_h($admin_base) ?>/seo_leads.php?f_task=scheduled_tomorrow">Scheduled tomorrow</a>
@@ -471,6 +481,14 @@ include __DIR__ . '/seo/includes/layout_top.php';
         </div>
         <?php if ($crmReady): ?>
         <div class="col-md-2 mb-2">
+            <label class="small text-muted mb-0" for="f-priority">Priority</label>
+            <select id="f-priority" name="f_priority" class="form-control form-control-sm">
+                <?php foreach (['' => 'All', 'flagged' => 'Important & urgent'] + lead_crm_priority_labels() as $value => $label): ?>
+                    <option value="<?= seo_admin_h($value) ?>"<?= (string) ($_GET['f_priority'] ?? '') === $value ? ' selected' : '' ?>><?= seo_admin_h($label) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="col-md-2 mb-2">
             <label class="small text-muted mb-0">Counsellor</label>
             <select name="f_counsellor" class="form-control form-control-sm">
                 <option value="">All</option>
@@ -519,6 +537,7 @@ include __DIR__ . '/seo/includes/layout_top.php';
 
 <?php if ($crmReady): ?>
 <form method="post" class="card mb-3" id="bulk-assign-form" onsubmit="return confirm('Assign selected leads now? Reassignment reason is required for already-assigned leads.');">
+    <input type="hidden" name="return_to" value="<?= seo_admin_h($listReturnTo) ?>">
     <input type="hidden" name="action" value="bulk_assign">
     <input type="hidden" name="csrf_token" value="<?= seo_admin_h($csrf) ?>">
     <div class="card-body py-2 d-flex flex-wrap align-items-end" style="gap:10px;">
@@ -548,7 +567,8 @@ include __DIR__ . '/seo/includes/layout_top.php';
             $status = (string) ($L['status'] ?? 'new');
             $created = (string) ($L['created_at'] ?? '');
             $isNew = $status === 'new';
-            $isHot = in_array($status, ['new', 'interested', 'follow_up', 'payment_pending'], true);
+            $priority = (string) ($L['priority'] ?? 'normal');
+            $priorityBadge = ['urgent' => 'danger', 'high' => 'warning', 'normal' => 'info', 'low' => 'secondary'][$priority] ?? 'secondary';
             $mobile = preg_replace('/\D+/', '', (string) ($L['mobile'] ?? ''));
             $waUrl = 'https://wa.me/91' . $mobile . '?text=' . rawurlencode('Regarding your enquiry for ' . (string) ($L['course'] ?? ''));
             $nextFollow = (string) ($L['next_follow_up_at'] ?? '');
@@ -560,7 +580,7 @@ include __DIR__ . '/seo/includes/layout_top.php';
                 <?php if ($crmReady): ?><td><input type="checkbox" name="lead_ids[]" value="<?= $id ?>" form="bulk-assign-form"></td><?php endif; ?>
                 <td>
                     <?php if ($isNew): ?><span class="badge badge-primary lead-status">New</span><?php endif; ?>
-                    <?php if ($isHot): ?><span class="badge badge-danger lead-status">Hot</span><?php endif; ?>
+                    <?php if ($crmReady): ?><span class="badge badge-<?= $priorityBadge ?> lead-status"><?= seo_admin_h(lead_crm_priority_labels()[$priority] ?? 'Normal') ?></span><?php endif; ?>
                     <?php if (!empty($L['is_possible_duplicate'])): ?><span class="badge badge-warning lead-status">Duplicate?</span><?php endif; ?>
                     <div class="font-weight-bold"><?= seo_admin_h((string) ($L['name'] ?? '')) ?></div>
                     <div class="small text-muted">Lead #<?= $id ?> Â· <?= seo_admin_h(substr($created, 0, 16)) ?></div>
@@ -585,10 +605,11 @@ include __DIR__ . '/seo/includes/layout_top.php';
                 </td>
                 <td class="lead-actions">
                     <?php if ($crmReady): ?><button type="button" class="btn btn-primary btn-sm btn-block mb-1 js-manage-lead" data-id="<?= $id ?>">Manage Lead</button><?php endif; ?>
-                    <a class="btn btn-outline-primary btn-sm btn-block mb-1" href="<?= seo_admin_h($admin_base) ?>/seo_lead_view.php?id=<?= $id ?>">View Details</a>
+                    <a class="btn btn-outline-primary btn-sm btn-block mb-1" href="<?= seo_admin_h($admin_base) ?>/seo_lead_view.php?id=<?= $id ?>&amp;return_to=<?= rawurlencode($listReturnTo) ?>">View Details</a>
                     <?php if ($crmReady && !empty($L['assigned_counsellor_id'])): ?><button type="button" class="btn btn-outline-secondary btn-sm btn-block mb-1 js-manage-lead" data-id="<?= $id ?>">Reassign</button><?php endif; ?>
                     <?php if ($isSuperAdmin): ?>
                         <form method="post" action="<?= seo_admin_h($admin_base) ?>/seo_leads.php" onsubmit="return confirm('Delete this lead? This cannot be undone.');">
+                            <input type="hidden" name="return_to" value="<?= seo_admin_h($listReturnTo) ?>">
                             <input type="hidden" name="action" value="delete_lead">
                             <input type="hidden" name="csrf_token" value="<?= seo_admin_h($csrf) ?>">
                             <input type="hidden" name="lead_id" value="<?= $id ?>">

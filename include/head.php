@@ -97,7 +97,7 @@ if (!isset($baseFullUrl) || $baseFullUrl === '') {
   irme_async_stylesheet($bu . '/css/navigation.css?v=' . $v);
   irme_async_stylesheet($bu . '/css/style.css?v=' . $v);
   irme_async_stylesheet($bu . '/css/responsive.css?v=' . $v);
-  irme_async_stylesheet($bu . '/css/gov-theme.css?v=' . $v);
+  irme_async_stylesheet($bu . '/css/gov-theme.css?v=' . $v . '-nav3');
   ?>
   <?php if (!$irmeLoadGoogleFonts): ?>
   <?php irme_async_stylesheet($bu . '/css/home-typography.css?v=' . $v); ?>

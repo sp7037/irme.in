@@ -6,8 +6,9 @@
  * only by the central lead capture helper and the guarded form hooks, so it
  * never touches SEO rendering, routing, canonical/meta/schema or sitemaps.
  *
- * Keep CENTRAL_LEAD_CAPTURE_ENABLED = false until local testing begins.
- * While false, every guarded hook is a complete no-op and existing form,
+ * Contact capture uses its own enabled-by-default flag. Other sources use
+ * CENTRAL_LEAD_CAPTURE_ENABLED, which defaults off on production.
+ * While the applicable flag is false, the guarded hook is a no-op. Existing form,
  * email, redirect and SEO behaviour is byte-for-byte unchanged.
  */
 
@@ -47,9 +48,18 @@ if (!defined('CENTRAL_LEAD_DUPLICATE_HOURS')) {
     define('CENTRAL_LEAD_DUPLICATE_HOURS', 24);
 }
 
+// Contact submissions are saved to the existing CRM independently of the
+// broader rollout flag. Hosts can disable this path explicitly if needed.
+if (!defined('CENTRAL_CONTACT_CAPTURE_ENABLED')) {
+    $contactFlag = getenv('CENTRAL_CONTACT_CAPTURE_ENABLED');
+    define('CENTRAL_CONTACT_CAPTURE_ENABLED', $contactFlag === false || $contactFlag === ''
+        || $contactFlag === '1' || strtolower((string) $contactFlag) === 'true');
+}
+
 if (!function_exists('central_lead_capture_enabled')) {
-    function central_lead_capture_enabled(): bool
+    function central_lead_capture_enabled(string $source = ''): bool
     {
-        return defined('CENTRAL_LEAD_CAPTURE_ENABLED') && CENTRAL_LEAD_CAPTURE_ENABLED === true;
+        return (CENTRAL_LEAD_CAPTURE_ENABLED === true)
+            || ($source === 'contact' && CENTRAL_CONTACT_CAPTURE_ENABLED === true);
     }
 }

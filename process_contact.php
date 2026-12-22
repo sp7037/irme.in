@@ -47,14 +47,71 @@ function redirect_back() {
   exit;
 }
 
+function contact_client_ip() {
+  return (string)($_SERVER['REMOTE_ADDR'] ?? 'unknown');
+}
+
+// Silently pretend success so bots don't learn which check tripped.
+function contact_reject_silently($reason) {
+  contact_log("SPAM blocked ($reason) | IP=" . contact_client_ip());
+  unset($_SESSION['cap_a'], $_SESSION['cap_b'], $_SESSION['cap_op'], $_SESSION['contact_form_ts']);
+  flash_success("Thank you! Your message has been sent successfully.");
+  redirect_back();
+}
+
+function contact_looks_like_spam(array $fields) {
+  $all = implode(' ', $fields);
+  if (preg_match('/[\x{0400}-\x{04FF}]/u', $all)) return 'cyrillic';
+  if (preg_match('/share\.google|t\.me\/|bit\.ly|tinyurl|telegra\.ph/i', $all)) return 'spam_link';
+  if (preg_match('/https?:\/\/|www\./i', $fields['name'] . ' ' . $fields['subject'])) return 'url_in_name';
+  if (mb_strlen($fields['name']) > 60) return 'long_name';
+  if (preg_match_all('/https?:\/\//i', $fields['message']) > 1) return 'many_links';
+  return null;
+}
+
+function contact_rate_limited($maxPerHour = 3) {
+  global $LOG_DIR;
+  $file = $LOG_DIR . '/contact_rate.json';
+  $now  = time();
+  $ip   = contact_client_ip();
+  $data = [];
+  if (is_file($file)) {
+    $data = json_decode((string)@file_get_contents($file), true) ?: [];
+  }
+  foreach ($data as $k => $times) {
+    $data[$k] = array_values(array_filter((array)$times, function ($t) use ($now) { return $now - (int)$t < 3600; }));
+    if (!$data[$k]) unset($data[$k]);
+  }
+  $limited = count($data[$ip] ?? []) >= $maxPerHour;
+  if (!$limited) $data[$ip][] = $now;
+  @file_put_contents($file, json_encode($data), LOCK_EX);
+  return $limited;
+}
+
 // Only run on POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+  $_SESSION['contact_form_ts'] = time();
   return;
 }
 
 // Optional: require a hidden flag so we only process this form
 if (empty($_POST['submit_contact'])) {
   return;
+}
+
+// Honeypot: real visitors never see or fill this field
+if (!empty($_POST['website'])) {
+  contact_reject_silently('honeypot');
+}
+
+// Humans need more than a few seconds to fill the form
+$formTs = (int)($_SESSION['contact_form_ts'] ?? 0);
+if ($formTs === 0 || (time() - $formTs) < 4) {
+  contact_reject_silently('too_fast');
+}
+
+if (contact_rate_limited()) {
+  contact_reject_silently('rate_limit');
 }
 
 // CSRF validate
@@ -97,6 +154,13 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
   redirect_back();
 }
 
+$spamReason = contact_looks_like_spam([
+  'name' => $name, 'email' => $email, 'subject' => $subject, 'phone' => $phone, 'message' => $message,
+]);
+if ($spamReason !== null) {
+  contact_reject_silently($spamReason);
+}
+
 // Optional DB save (if $conn exists)
 // if (isset($conn) && $conn && !mysqli_connect_errno()) {
 //   $ne = mysqli_real_escape_string($conn, $name);
@@ -137,12 +201,14 @@ if (isset($conn) && $conn && !mysqli_connect_errno()) {
     }
 }
 
-/* ---- Phase 3A/3B: guarded central lead capture (additive, non-blocking). ----
-   Runs ONLY when CENTRAL_LEAD_CAPTURE_ENABLED is true. Never blocks the email
-   flow below; any failure is swallowed and logged as a safe code only. ---- */
+$leadResult = null;
+
+/* Save contact submissions to the existing CRM. Contact capture is enabled
+   independently by CENTRAL_CONTACT_CAPTURE_ENABLED. Failures are logged while
+   the existing email notification still runs. */
 if (is_file(__DIR__ . '/include/central_lead_capture.php')) {
     require_once __DIR__ . '/include/central_lead_capture.php';
-    if (function_exists('central_lead_capture') && central_lead_capture_enabled()) {
+    if (function_exists('central_lead_capture') && central_lead_capture_enabled('contact')) {
         try {
             $clc_conn = (isset($conn) && $conn instanceof mysqli) ? $conn : null;
             if ($clc_conn === null && is_file(__DIR__ . '/include/config.php')) {
@@ -150,16 +216,21 @@ if (is_file(__DIR__ . '/include/central_lead_capture.php')) {
                 $clc_conn = (isset($conn) && $conn instanceof mysqli) ? $conn : null;
             }
             if ($clc_conn instanceof mysqli) {
-                central_lead_capture($clc_conn, [
+                $leadResult = central_lead_capture($clc_conn, [
                     '_handler' => 'process_contact',
                     'source' => 'contact',
                     'name' => $name,
                     'mobile' => $phone,
                     'email' => $email,
+                    'notes' => "Contact form\nEmail: " . $email . "\nSubject: " . $subject . "\nMessage: " . $message,
                     'inquiry_message' => ($subject !== '' ? '[' . $subject . '] ' : '') . $message,
                     'page_url' => (string) ($_POST['redirect_to'] ?? ($_SERVER['HTTP_REFERER'] ?? '')),
                     'referrer_url' => (string) ($_SERVER['HTTP_REFERER'] ?? ''),
                 ]);
+                if (empty($leadResult['success'])) {
+                    $captureCode = preg_replace('/[^a-z0-9_]/i', '', (string) ($leadResult['error_code'] ?? 'unknown'));
+                    contact_log('CRM save failed | code=' . $captureCode);
+                }
             }
         } catch (\Throwable $clc_e) {
             @error_log('central_lead_capture hook failed safely: process_contact');
@@ -247,40 +318,23 @@ try {
   $adminSent = true;
   contact_log("Admin mail sent OK | from=$email to=$TO_EMAIL");
 
-  // User confirmation email
-  $mail2 = new PHPMailer(true);
-  $mail2->isSMTP();
-  $mail2->Host       = $SMTP_HOST;
-  $mail2->SMTPAuth   = true;
-  $mail2->Username   = $SMTP_USER;
-  $mail2->Password   = $SMTP_PASS;
-  $mail2->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
-  $mail2->Port       = $SMTP_PORT;
-
-  $mail2->setFrom($SMTP_USER, $SITE_NAME);
-  $mail2->addAddress($email, $name);
-
-  $mail2->isHTML(true);
-  $mail2->Subject = "We received your message - $SITE_NAME";
-  $mail2->Body    = $userBody;
-
-  $mail2->send();
+  // No auto-reply to the submitted address: spammers abuse it to relay
+  // their text (placed in the name/message fields) to victims via our SMTP.
   $userSent = true;
-  contact_log("User confirmation sent OK | to=$email");
 
 } catch (Exception $e) {
   contact_log("EMAIL FAIL: " . $e->getMessage());
 }
 
-if ($adminSent) {
-  $msg = "Thank you, $name! Your message has been sent successfully.";
-  if (!$userSent) $msg .= " (Confirmation email could not be delivered.)";
-  flash_success($msg);
+$leadSaved = !empty($leadResult['success']);
+
+if ($adminSent || $leadSaved) {
+  flash_success("Thank you, $name! Your message has been sent successfully.");
 } else {
   flash_error("Sorry, your message could not be sent right now. Please try again later.");
 }
 
 // regenerate captcha after submit
-unset($_SESSION['cap_a'], $_SESSION['cap_b'], $_SESSION['cap_op']);
+unset($_SESSION['cap_a'], $_SESSION['cap_b'], $_SESSION['cap_op'], $_SESSION['contact_form_ts']);
 
 redirect_back();

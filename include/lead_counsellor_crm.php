@@ -61,6 +61,13 @@ if (!function_exists('lead_crm_module_ready')) {
     }
 }
 
+if (!function_exists('lead_crm_priority_labels')) {
+    function lead_crm_priority_labels(): array
+    {
+        return ['normal' => 'Normal', 'high' => 'Important', 'urgent' => 'Urgent', 'low' => 'Low'];
+    }
+}
+
 if (!function_exists('lead_crm_statuses')) {
     /**
      * @return array<string,string>

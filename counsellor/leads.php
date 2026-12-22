@@ -13,6 +13,7 @@ counsellor_require_ready($conn);
 $c = counsellor_require_login($conn);
 $cid = (int) $c['id'];
 $base = counsellor_base_path();
+$listReturnTo = lead_list_return_url((string) ($_SERVER['REQUEST_URI'] ?? ''), $base . '/leads.php');
 
 // ---- read + validate inputs ------------------------------------------------
 $q       = trim((string) ($_GET['q'] ?? ''));
@@ -90,7 +91,7 @@ if ($quick !== '')   { $activeFilters['quick'] = 'View: ' . ucwords(str_replace(
 if ($course !== '')  { $activeFilters['course'] = 'Course: ' . $course; }
 if ($city !== '')    { $activeFilters['city'] = 'City: ' . $city; }
 if ($source !== '')  { $activeFilters['source'] = 'Source: ' . $source; }
-if ($priority !== '') { $activeFilters['priority'] = 'Priority: ' . ucfirst($priority); }
+if ($priority !== '') { $activeFilters['priority'] = 'Priority: ' . (lead_crm_priority_labels()[$priority] ?? $priority); }
 if ($due !== '')     { $activeFilters['due'] = 'Due: ' . ucwords(str_replace('_', ' ', $due)); }
 
 $allParams = array_filter([
@@ -139,7 +140,7 @@ counsellor_layout_top('My Leads', $c, 'leads');
                 <div class="c-field" style="margin:0;">
                     <label for="f-priority">Priority</label>
                     <select id="f-priority" name="priority" class="custom-select custom-select-sm">
-                        <?php foreach (['' => 'Any', 'urgent' => 'Urgent', 'high' => 'High', 'normal' => 'Normal', 'low' => 'Low'] as $v => $l): ?>
+                        <?php foreach (['' => 'Any'] + lead_crm_priority_labels() as $v => $l): ?>
                             <option value="<?= cw_h($v) ?>"<?= $priority === $v ? ' selected' : '' ?>><?= cw_h($l) ?></option>
                         <?php endforeach; ?>
                     </select>
@@ -204,13 +205,13 @@ counsellor_layout_top('My Leads', $c, 'leads');
                 <?php foreach ($leads as $l): $overdue = cw_overdue_text($l['next_follow_up_at'] ?? null); ?>
                     <tr>
                         <td>
-                            <a class="c-rowlink" href="<?= cw_h($base) ?>/lead.php?id=<?= (int) $l['id'] ?>"><?= cw_h((string) $l['name']) ?></a>
+                            <a class="c-rowlink" href="<?= cw_h($base) ?>/lead.php?id=<?= (int) $l['id'] ?>&amp;return_to=<?= rawurlencode($listReturnTo) ?>"><?= cw_h((string) $l['name']) ?></a>
                             <div class="c-small c-muted">#<?= (int) $l['id'] ?><?= !empty($l['reference_no']) ? ' · ' . cw_h((string) $l['reference_no']) : '' ?></div>
                         </td>
                         <td class="c-small"><?= cw_h((string) $l['mobile']) ?><?php if (!empty($l['email'])): ?><div class="c-muted"><?= cw_h((string) $l['email']) ?></div><?php endif; ?></td>
                         <td class="c-small"><?= cw_h((string) $l['course']) ?><div class="c-muted"><?= cw_h(trim((string) ($l['city'] ?? '') . (empty($l['city']) ? '' : ', ') . (string) ($l['state'] ?? ''), ', ')) ?></div></td>
                         <td><span class="c-pill <?= cw_h(cw_status_pill_class((string) $l['status'])) ?>"><?= cw_h(lead_crm_status_label((string) $l['status'])) ?></span></td>
-                        <td><span class="c-prio <?= cw_h(cw_priority_class((string) ($l['priority'] ?? 'normal'))) ?>"><?= cw_h(ucfirst((string) ($l['priority'] ?? 'normal'))) ?></span></td>
+                        <td><span class="c-prio <?= cw_h(cw_priority_class((string) ($l['priority'] ?? 'normal'))) ?>"><?= cw_h(lead_crm_priority_labels()[$l['priority'] ?? 'normal'] ?? 'Normal') ?></span></td>
                         <td class="c-small"><?= $l['next_follow_up_at'] ? cw_h(cw_ist_short((string) $l['next_follow_up_at'])) : '<span class="c-muted">—</span>' ?><?php if ($overdue !== ''): ?><div class="c-overdue"><?= cw_h($overdue) ?></div><?php endif; ?></td>
                         <td class="c-small"><?= $l['last_contacted_at'] ? cw_h(cw_ist_short((string) $l['last_contacted_at'])) : '<span class="c-muted">Never</span>' ?></td>
                         <td><div class="c-lead-actions"><?= cw_lead_actions_html($l, $base) ?></div></td>

@@ -252,7 +252,7 @@ $post = $http->request('POST', $baseUrl . '/whatsapp-counselling.php', [
     'consent' => '1',
 ]);
 $row = smoke_latest($conn, 'whatsapp', $name);
-$redirectHasWa = stripos($post['headers'], 'wa.me/917037444888') !== false || stripos($post['headers'], 'api.whatsapp.com') !== false;
+$redirectHasWa = stripos($post['headers'], 'Location: https://wa.me/917982762202?') !== false;
 $pass = $csrf !== '' && $row !== null && smoke_count($conn) === $before + 1 && (string) $row['ref'] !== '' && (string) $row['wa'] === 'form_redirect' && $redirectHasWa;
 smoke_report('WhatsApp pre-form', $pass, ['http' => $post['status'], 'id' => $row['id'] ?? '', 'source' => $row['src'] ?? '', 'ref' => $row['ref'] ?? '', 'wa' => $row['wa'] ?? '']);
 $tests[] = $pass;

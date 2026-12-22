@@ -52,6 +52,11 @@ include(__DIR__ . '/include/header.php');
           <input type="hidden" name="redirect_to" value="<?= htmlspecialchars($_SERVER['REQUEST_URI']); ?>">
           <input type="hidden" name="submit_contact" value="1">
 
+          <div style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
+            <label for="website">Leave this field empty</label>
+            <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+          </div>
+
           <div class="form-group">
             <label for="name">Name *</label>
             <input type="text" class="form-control" id="name" name="name" required maxlength="80">
@@ -93,10 +98,6 @@ include(__DIR__ . '/include/header.php');
             Send Message
           </button>
         </form>
-
-        <div class="mt-3 text-muted" style="font-size: 0.9rem;">
-          Logs: <b>/logs/contact_mail.log</b>
-        </div>
       </div>
     </div>
 
@@ -105,7 +106,7 @@ include(__DIR__ . '/include/header.php');
         <h4>Contact Information</h4>
         <p><strong>Email:</strong> <a href="mailto:info@irme.in">info@irme.in</a></p>
         <?php require_once __DIR__ . '/include/irme_contact.php'; ?>
-        <p><strong>WhatsApp:</strong> <a href="<?= htmlspecialchars(irme_whatsapp_counselling_url(), ENT_QUOTES, 'UTF-8') ?>">+91 70374 44888</a></p>
+        <p><strong>WhatsApp:</strong> <a href="<?= htmlspecialchars(irme_whatsapp_counselling_url(), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars(irme_whatsapp_display(), ENT_QUOTES, 'UTF-8') ?></a></p>
         <p><strong>Address:</strong> Greencity, Deoband, Saharanpur, U.P.</p>
         <p><strong>Phone:</strong> +91 79827 62202</p>
       </div>

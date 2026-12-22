@@ -5,8 +5,16 @@
 declare(strict_types=1);
 
 if (!defined('IRME_WHATSAPP_E164')) {
-    /** Main admissions WhatsApp: +91 7037444888 */
-    define('IRME_WHATSAPP_E164', '917037444888');
+    /** Main admissions WhatsApp: +91 79827 62202 */
+    define('IRME_WHATSAPP_E164', '917982762202');
+}
+
+if (!function_exists('irme_whatsapp_display')) {
+    function irme_whatsapp_display(): string
+    {
+        $phone = (string) IRME_WHATSAPP_E164;
+        return '+' . substr($phone, 0, 2) . ' ' . substr($phone, 2, 5) . ' ' . substr($phone, 7);
+    }
 }
 
 if (!function_exists('irme_main_whatsapp_url')) {

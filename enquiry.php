@@ -42,7 +42,7 @@ include('include/header.php');
         <div style="opacity:.9;">Submit your details and our counsellor will contact you.</div>
       </div>
       <div class="text-white mt-3 mt-md-0" style="opacity:.9;font-size:.95rem;">
-        WhatsApp: <strong>+91 7037444888</strong>
+        WhatsApp: <strong><?= htmlspecialchars(irme_whatsapp_display(), ENT_QUOTES, 'UTF-8') ?></strong>
       </div>
     </div>
 
@@ -165,7 +165,7 @@ include('include/header.php');
               fees, duration, eligibility, career prospects, and admissions.
             </p>
             <p class="text-muted mb-0">
-              If you need urgent help, WhatsApp us at <strong>+91 7037444888</strong>.
+              If you need urgent help, WhatsApp us at <strong><?= htmlspecialchars(irme_whatsapp_display(), ENT_QUOTES, 'UTF-8') ?></strong>.
             </p>
           </div>
         </div>

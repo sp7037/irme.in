@@ -3316,3 +3316,23 @@ body { overflow-x: hidden; }
     word-break: normal;
   }
 }
+
+
+/* WhatsApp navigation action, including mobile and active states. */
+.gov-navbar .navbar-nav .nav-link.gov-nav-whatsapp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  background: #128c4a;
+  border: 1px solid #128c4a;
+  color: #fff !important;
+}
+.gov-navbar .navbar-nav .nav-link.gov-nav-whatsapp:hover,
+.gov-navbar .navbar-nav .nav-link.gov-nav-whatsapp:focus-visible {
+  background: #0d703b;
+  border-color: #0d703b;
+  color: #fff !important;
+}
+.gov-navbar .navbar-nav .nav-link.gov-nav-whatsapp::after { display: none; }
+.gov-nav-whatsapp .fa-whatsapp { font-size: 1.05em; }

@@ -263,7 +263,7 @@ if (!function_exists('central_lead_capture')) {
     function central_lead_capture(mysqli $conn, array $payload): array
     {
         $handler = trim((string) ($payload['_handler'] ?? $payload['handler'] ?? $payload['source'] ?? 'unknown'));
-        $flagEnabled = central_lead_capture_enabled();
+        $flagEnabled = central_lead_capture_enabled((string) ($payload['source'] ?? ''));
         $fail = function (string $code) use ($handler, $flagEnabled): array {
             central_lead_local_diagnostic_log($handler, true, $flagEnabled, false, $code, null);
 
@@ -284,6 +284,18 @@ if (!function_exists('central_lead_capture')) {
             return $fail('no_db');
         }
 
+        $spamText = implode(' ', [
+            (string) ($payload['name'] ?? ''),
+            (string) ($payload['email'] ?? ''),
+            (string) ($payload['inquiry_message'] ?? ''),
+        ]);
+        if (preg_match('/[\x{0400}-\x{04FF}]/u', $spamText)
+            || preg_match('/share\.google|t\.me\/|telegra\.ph/i', $spamText)
+            || preg_match('/https?:\/\/|www\./i', (string) ($payload['name'] ?? ''))
+        ) {
+            return $fail('spam');
+        }
+
         // --- Normalise (reuse proven helpers where available) ---
         $trunc = static function (string $s, int $n): string {
             return function_exists('lead_capture_trunc') ? lead_capture_trunc($s, $n) : substr(trim($s), 0, $n);
@@ -291,6 +303,8 @@ if (!function_exists('central_lead_capture')) {
 
         $name   = $trunc((string) ($payload['name'] ?? ''), 255);
         $mobile = preg_replace('/\D+/', '', (string) ($payload['mobile'] ?? ''));
+        // Remove an Indian country/trunk prefix only when ten digits follow.
+        $mobile = preg_replace('/^(?:0091|91|0)(?=\d{10}$)/', '', $mobile);
         $email  = $trunc((string) ($payload['email'] ?? ''), 190);
         $source = $trunc((string) ($payload['source'] ?? 'website'), 100);
         $course = $trunc((string) ($payload['course'] ?? ''), 255);

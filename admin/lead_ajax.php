@@ -111,7 +111,7 @@ function lead_ajax_render_detail(mysqli $conn, int $leadId, string $adminBase): 
                 <div class="col-md-4 mb-2">
                     <label class="small text-muted">Priority</label>
                     <select name="priority" class="form-control form-control-sm">
-                        <?php foreach (['low' => 'Low', 'normal' => 'Normal', 'high' => 'High', 'urgent' => 'Urgent'] as $value => $label): ?>
+                        <?php foreach (lead_crm_priority_labels() as $value => $label): ?>
                             <option value="<?= lead_crm_h($value) ?>"<?= (string) ($lead['priority'] ?? 'normal') === $value ? ' selected' : '' ?>><?= lead_crm_h($label) ?></option>
                         <?php endforeach; ?>
                     </select>

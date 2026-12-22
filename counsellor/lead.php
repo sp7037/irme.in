@@ -13,6 +13,8 @@ counsellor_require_ready($conn);
 $c = counsellor_require_login($conn);
 $cid = (int) $c['id'];
 $base = counsellor_base_path();
+$returnTo = lead_list_return_url((string) ($_POST['return_to'] ?? $_GET['return_to'] ?? ''), $base . '/leads.php', [$base . '/followups.php', $base . '/dashboard.php']);
+$returnQuery = '&return_to=' . rawurlencode($returnTo);
 $id = (int) ($_GET['id'] ?? $_POST['lead_id'] ?? 0);
 $csrf = counsellor_csrf();
 $fromQueue = (int) ($_GET['queue'] ?? $_POST['queue'] ?? 0) === 1;
@@ -79,17 +81,17 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     if ($saveAction === 'next') {
                         $nextId = cw_next_actionable_id($conn, $cid, $id);
                         if ($nextId > 0) {
-                            header('Location: ' . $base . '/lead.php?id=' . $nextId . '&queue=1&saved=1', true, 303);
+                            header('Location: ' . $base . '/lead.php?id=' . $nextId . '&queue=1&saved=1' . $returnQuery, true, 303);
                             exit;
                         }
                         header('Location: ' . $base . '/dashboard.php?queue_done=1', true, 303);
                         exit;
                     }
                     if ($saveAction === 'return') {
-                        header('Location: ' . $base . '/leads.php?saved=1', true, 303);
+                        header('Location: ' . $returnTo . (strpos($returnTo, '?') === false ? '?' : '&') . 'saved=1', true, 303);
                         exit;
                     }
-                    header('Location: ' . $base . '/lead.php?id=' . $id . '&saved=1', true, 303);
+                    header('Location: ' . $base . '/lead.php?id=' . $id . '&saved=1' . $returnQuery, true, 303);
                     exit;
                 }
                 $errors[] = (string) ($r['error'] ?? 'Could not save the update.');
@@ -102,7 +104,7 @@ $lead = lead_crm_get_lead_detail($conn, $id, $cid);
 if (!$lead) {
     counsellor_layout_top('Lead', $c, 'leads');
     echo '<div class="c-alert c-alert-danger">Lead not found or not assigned to you.</div>';
-    echo '<a class="c-btn c-mt-3" href="' . cw_h($base) . '/leads.php">&larr; Back to leads</a>';
+    echo '<a class="c-btn c-mt-3" href="' . cw_h($returnTo) . '">&larr; Back to list</a>';
     counsellor_layout_bottom();
     exit;
 }
@@ -119,7 +121,7 @@ $loc = trim((string) ($lead['state'] ?? '') . (empty($lead['city']) ? '' : ', ' 
 
 counsellor_layout_top('Lead · ' . (string) $lead['name'], $c, 'leads');
 ?>
-<a class="c-small c-muted" href="<?= cw_h($base) ?>/leads.php">&larr; Back to leads</a>
+<a class="c-small c-muted" href="<?= cw_h($returnTo) ?>">&larr; Back to filtered list</a>
 
 <?php if ($saved): ?><div class="c-alert c-alert-success c-mt-3" role="status" aria-live="polite"><i class="fa fa-circle-check" aria-hidden="true"></i> Lead updated.</div><?php endif; ?>
 <?php if ($errors): ?>
@@ -135,7 +137,7 @@ counsellor_layout_top('Lead · ' . (string) $lead['name'], $c, 'leads');
             <div>
                 <h2 style="margin:0;font-size:1.2rem;"><?= cw_h((string) $lead['name']) ?>
                     <span class="c-pill <?= cw_h(cw_status_pill_class($status)) ?>"><?= cw_h(lead_crm_status_label($status)) ?></span>
-                    <span class="c-prio <?= cw_h(cw_priority_class((string) ($lead['priority'] ?? 'normal'))) ?>"><i class="fa fa-flag" aria-hidden="true"></i> <?= cw_h(ucfirst((string) ($lead['priority'] ?? 'normal'))) ?></span>
+                    <span class="c-prio <?= cw_h(cw_priority_class((string) ($lead['priority'] ?? 'normal'))) ?>"><i class="fa fa-flag" aria-hidden="true"></i> <?= cw_h(lead_crm_priority_labels()[$lead['priority'] ?? 'normal'] ?? 'Normal') ?></span>
                 </h2>
                 <div class="c-muted c-small">#<?= (int) $lead['id'] ?><?= !empty($lead['reference_no']) ? ' · ' . cw_h((string) $lead['reference_no']) : '' ?> · <?= cw_h((string) $lead['course']) ?><?= $loc !== '' ? ' · ' . cw_h($loc) : '' ?></div>
             </div>
@@ -199,7 +201,7 @@ counsellor_layout_top('Lead · ' . (string) $lead['name'], $c, 'leads');
 
     <!-- Sticky outcome panel -->
     <div class="c-col" style="flex:1 1 380px;order:1;">
-        <form method="post" action="<?= cw_h($base) ?>/lead.php?id=<?= (int) $lead['id'] ?>" class="c-card c-sticky" data-c-guard>
+        <form method="post" action="<?= cw_h($base) ?>/lead.php?id=<?= (int) $lead['id'] ?><?= cw_h($returnQuery) ?>" class="c-card c-sticky" data-c-guard>
             <input type="hidden" name="csrf_token" value="<?= cw_h($csrf) ?>">
             <input type="hidden" name="lead_id" value="<?= (int) $lead['id'] ?>">
             <input type="hidden" name="save_action_value" value="save">
@@ -224,16 +226,20 @@ counsellor_layout_top('Lead · ' . (string) $lead['name'], $c, 'leads');
                         <div class="c-col c-field"><label for="fu-date">Next follow-up date</label><input id="fu-date" type="date" name="followup_date" class="form-control form-control-sm" value="<?= cw_h($fuDate) ?>" data-req-when="follow_up callback" min="<?= date('Y-m-d') ?>"></div>
                         <div class="c-col c-field"><label for="fu-time">Time</label><input id="fu-time" type="time" name="followup_time" class="form-control form-control-sm" value="<?= cw_h($fuTime) ?>"></div>
                     </div>
-                    <div class="c-field" style="margin-bottom:0;">
-                        <label for="fu-prio">Priority</label>
-                        <select id="fu-prio" name="priority" class="custom-select custom-select-sm">
-                            <?php $curPrio = (string) ($old['priority'] ?? ($lead['priority'] ?? 'normal')); ?>
-                            <?php foreach (['normal' => 'Normal', 'high' => 'High', 'urgent' => 'Urgent', 'low' => 'Low'] as $v => $l): ?>
-                                <option value="<?= cw_h($v) ?>"<?= $curPrio === $v ? ' selected' : '' ?>><?= cw_h($l) ?></option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
                 </div>
+
+                <fieldset class="c-field">
+                    <legend class="c-priority-legend">Inquiry priority</legend>
+                    <div class="c-priority-options">
+                        <?php $curPrio = (string) ($old['priority'] ?? ($lead['priority'] ?? 'normal')); ?>
+                        <?php foreach (lead_crm_priority_labels() as $value => $label): ?>
+                            <label class="c-prio <?= cw_h(cw_priority_class($value)) ?>">
+                                <input type="radio" name="priority" value="<?= cw_h($value) ?>"<?= $curPrio === $value ? ' checked' : '' ?>>
+                                <?= cw_h($label) ?>
+                            </label>
+                        <?php endforeach; ?>
+                    </div>
+                </fieldset>
 
                 <!-- Conversion (admission confirmed) -->
                 <div class="c-cond" data-show-for="converted">
