@@ -7,7 +7,11 @@ require_once __DIR__ . '/include/student_application.php';
 require_once __DIR__ . '/include/student_payment_resume.php';
 require_once __DIR__ . '/include/student_form_guard.php';
 
-irme_student_application_ensure_schema($conn);
+try {
+    irme_student_application_ensure_schema($conn);
+} catch (Throwable $e) {
+    error_log('[students.php] schema check failed: ' . $e->getMessage());
+}
 
 $pageTitle = 'Student Registration | IRME Institute';
 $formMessage = '';

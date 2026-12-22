@@ -143,32 +143,49 @@ function irme_student_next_course_id(mysqli $conn): int
  */
 function irme_student_repair_course_ids(mysqli $conn): void
 {
-    $bad = mysqli_query($conn, 'SELECT coursename FROM course WHERE id < 1');
-    if ($bad) {
-        $names = [];
-        while ($row = mysqli_fetch_assoc($bad)) {
-            $names[] = (string) ($row['coursename'] ?? '');
-        }
-        foreach ($names as $name) {
-            if ($name === '') {
-                continue;
+    try {
+        $bad = mysqli_query($conn, 'SELECT coursename FROM course WHERE id < 1');
+        if ($bad) {
+            $names = [];
+            while ($row = mysqli_fetch_assoc($bad)) {
+                $names[] = (string) ($row['coursename'] ?? '');
             }
-            $nextId = irme_student_next_course_id($conn);
-            $esc = mysqli_real_escape_string($conn, $name);
-            mysqli_query($conn, 'UPDATE course SET id = ' . $nextId . ' WHERE id < 1 AND coursename = \'' . $esc . '\' LIMIT 1');
+            foreach ($names as $name) {
+                if ($name === '') {
+                    continue;
+                }
+                $nextId = irme_student_next_course_id($conn);
+                $esc = mysqli_real_escape_string($conn, $name);
+                mysqli_query($conn, 'UPDATE course SET id = ' . $nextId . ' WHERE id < 1 AND coursename = \'' . $esc . '\' LIMIT 1');
+            }
         }
-    }
 
-    $col = mysqli_query($conn, "SHOW COLUMNS FROM course LIKE 'id'");
-    $info = $col ? mysqli_fetch_assoc($col) : null;
-    if (!$info || stripos((string) ($info['Extra'] ?? ''), 'auto_increment') !== false) {
-        return;
+        $col = mysqli_query($conn, "SHOW COLUMNS FROM course LIKE 'id'");
+        $info = $col ? mysqli_fetch_assoc($col) : null;
+        if (!$info || stripos((string) ($info['Extra'] ?? ''), 'auto_increment') !== false) {
+            return;
+        }
+        $dup = mysqli_query($conn, 'SELECT id FROM course GROUP BY id HAVING COUNT(*) > 1 LIMIT 1');
+        if ($dup && mysqli_num_rows($dup) > 0) {
+            return;
+        }
+        $keyed = false;
+        $indexes = mysqli_query($conn, 'SHOW INDEX FROM course');
+        if ($indexes) {
+            while ($idx = mysqli_fetch_assoc($indexes)) {
+                if (($idx['Column_name'] ?? '') === 'id' && (int) ($idx['Non_unique'] ?? 1) === 0) {
+                    $keyed = true;
+                    break;
+                }
+            }
+        }
+        if (!$keyed) {
+            return;
+        }
+        mysqli_query($conn, 'ALTER TABLE course MODIFY id INT(11) NOT NULL AUTO_INCREMENT');
+    } catch (Throwable $e) {
+        error_log('[student_application] course id repair skipped: ' . $e->getMessage());
     }
-    $dup = mysqli_query($conn, 'SELECT id FROM course GROUP BY id HAVING COUNT(*) > 1 LIMIT 1');
-    if ($dup && mysqli_num_rows($dup) > 0) {
-        return;
-    }
-    @mysqli_query($conn, 'ALTER TABLE course MODIFY id INT(11) NOT NULL AUTO_INCREMENT');
 }
 
 /**
