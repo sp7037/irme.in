@@ -31,8 +31,14 @@ if (!isset($baseFullUrl) || $baseFullUrl === '') {
   <meta name="description" content="<?= htmlspecialchars($pageDescription, ENT_QUOTES, 'UTF-8') ?>">
   <meta name="keywords" content="<?= htmlspecialchars($pageKeywords, ENT_QUOTES, 'UTF-8') ?>">
   <link rel="canonical" href="<?= htmlspecialchars($canonicalUrl, ENT_QUOTES, 'UTF-8') ?>">
+  <link rel="icon" href="<?= htmlspecialchars($BASE_URL . '/images/favicon-irme.png', ENT_QUOTES, 'UTF-8') ?>" type="image/png">
+  <link rel="apple-touch-icon" href="<?= htmlspecialchars($BASE_URL . '/images/Irme_New_Logo.png', ENT_QUOTES, 'UTF-8') ?>">
   <?php if (!empty($preloadHeroLcpImage)): ?>
-  <link rel="preload" as="image" href="<?= htmlspecialchars($BASE_URL . '/images/hero/telemedicine-poster.webp', ENT_QUOTES, 'UTF-8') ?>" fetchpriority="high">
+  <?php
+    $heroPreloadFile = dirname(__DIR__) . '/images/hero/IRME-Clinic-Hero.webp';
+    $heroPreloadVer = is_file($heroPreloadFile) ? (string) filemtime($heroPreloadFile) : '1';
+  ?>
+  <link rel="preload" as="image" href="<?= htmlspecialchars($BASE_URL . '/images/hero/IRME-Clinic-Hero.webp?v=' . $heroPreloadVer, ENT_QUOTES, 'UTF-8') ?>" fetchpriority="high">
   <?php endif; ?>
   <?php if (!empty($metaRobots)): ?>
   <meta name="robots" content="<?= htmlspecialchars($metaRobots, ENT_QUOTES, 'UTF-8') ?>">
@@ -40,6 +46,12 @@ if (!isset($baseFullUrl) || $baseFullUrl === '') {
 
   <?php
   $ogImage = seo_effective_og_image_url($pageImage ?? '');
+  $ogImageAlt = trim((string) ($pageImageAlt ?? ''));
+  if ($ogImageAlt === '') {
+    $ogImageAlt = (stripos($ogImage, 'Irme_New_Logo') !== false)
+      ? 'IRME Institute official logo for primary health care and telemedicine education'
+      : $pageTitle;
+  }
   ?>
   <!-- Open Graph -->
   <meta property="og:title" content="<?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?>">
@@ -48,12 +60,14 @@ if (!isset($baseFullUrl) || $baseFullUrl === '') {
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="IRME Institute">
   <meta property="og:image" content="<?= htmlspecialchars($ogImage, ENT_QUOTES, 'UTF-8') ?>">
+  <meta property="og:image:alt" content="<?= htmlspecialchars($ogImageAlt, ENT_QUOTES, 'UTF-8') ?>">
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="<?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?>">
   <meta name="twitter:description" content="<?= htmlspecialchars($pageDescription, ENT_QUOTES, 'UTF-8') ?>">
   <meta name="twitter:image" content="<?= htmlspecialchars($ogImage, ENT_QUOTES, 'UTF-8') ?>">
+  <meta name="twitter:image:alt" content="<?= htmlspecialchars($ogImageAlt, ENT_QUOTES, 'UTF-8') ?>">
 
   <?php irme_print_critical_above_fold_css(); ?>
 
@@ -106,7 +120,7 @@ if (!isset($baseFullUrl) || $baseFullUrl === '') {
   <?php
   // JSON-LD: Organization + EducationalOrganization (all pages)
   $orgUrl = rtrim($baseFullUrl, '/') . '/';
-  $orgLogo = $baseFullUrl . '/images/IRME_New_Logo.webp';
+  $orgLogo = $baseFullUrl . '/images/Irme_New_Logo.png';
   $contactUrl = $baseFullUrl . '/contact.php';
   $schemaSameAs = $schemaSameAs ?? [];
   $orgSchema = [

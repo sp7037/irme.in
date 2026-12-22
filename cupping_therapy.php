@@ -7,6 +7,11 @@ $courseAbbr = 'Cupping Therapy';
 $courseIcon = '❤️';
 $courseDuration = '1 Year';
 $courseDescription = 'Master the therapeutic benefits of traditional cupping treatment methods with comprehensive training in cupping techniques and healing.';
+$courseHeroImage = '/images/home/course-cupping.webp';
+$courseHeroImageAlt = 'Woman cupping therapist in a white vest demonstrating therapy cups to a male trainee';
+$courseHeroImageTitle = 'Cupping therapy course at IRME Institute';
+$pageImage = '/images/home/course-cupping.webp';
+$pageImageAlt = 'Woman cupping therapist in a white vest demonstrating therapy cups to a male trainee';
 include(__DIR__ . '/include/head.php');
 include(__DIR__ . '/include/header.php');
 ?>
@@ -27,6 +32,33 @@ include(__DIR__ . '/include/header.php');
                 <h2><i class="fas fa-spa icon-dark-red"></i> Cupping Therapy Course</h2>
                 <p class="text-muted">IRME Institute’s Cupping Therapy Course offers comprehensive training in the traditional and effective healing practice of cupping. This course covers both the theoretical and practical aspects, enabling students to master this ancient therapeutic technique.</p>
             </div>
+
+            <?php
+            $cuppingHeroFile = __DIR__ . '/images/home/course-cupping.webp';
+            $cuppingHeroVer = is_file($cuppingHeroFile) ? (string) filemtime($cuppingHeroFile) : '1';
+            $cuppingHeroW = 900;
+            $cuppingHeroH = 624;
+            if (is_file($cuppingHeroFile)) {
+                $cuppingHeroSize = @getimagesize($cuppingHeroFile);
+                if (is_array($cuppingHeroSize)) {
+                    $cuppingHeroW = (int) $cuppingHeroSize[0];
+                    $cuppingHeroH = (int) $cuppingHeroSize[1];
+                }
+            }
+            $cuppingHeroBase = isset($BASE_URL) ? $BASE_URL : '';
+            ?>
+            <figure class="course-feature-photo">
+                <img
+                    src="<?= htmlspecialchars($cuppingHeroBase . '/images/home/course-cupping.webp?v=' . $cuppingHeroVer, ENT_QUOTES, 'UTF-8') ?>"
+                    alt="Woman cupping therapist in a white vest demonstrating therapy cups to a male trainee"
+                    title="Cupping therapy practical training at IRME Institute"
+                    width="<?= (int) $cuppingHeroW ?>"
+                    height="<?= (int) $cuppingHeroH ?>"
+                    loading="lazy"
+                    decoding="async"
+                >
+                <figcaption>Cupping therapy demonstration for IRME training</figcaption>
+            </figure>
 
             <!-- Eligibility, Duration, and Fee Structure -->
             <div class="row g-5 section-spacing">

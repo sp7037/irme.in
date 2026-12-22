@@ -1,12 +1,28 @@
 <?php
 // footer.php - Optimized Mobile-Responsive Footer Component
 require_once __DIR__ . '/irme_icons.php';
+require_once __DIR__ . '/irme_contact.php';
 if (!isset($BASE_URL)) {
     $host = $_SERVER['HTTP_HOST'] ?? '';
     $BASE_URL = (stripos($host, 'localhost') !== false || stripos($host, '127.0.0.1') !== false) ? '/irme.in' : '';
 }
 ?>
 <footer id="footer-part" class="site-footer">
+    <div class="footer-brandbar">
+        <div class="container footer-brandbar-inner">
+            <div class="footer-brand-copy">
+                <img src="<?= htmlspecialchars($BASE_URL . '/images/Irme_New_Logo.png', ENT_QUOTES, 'UTF-8') ?>" alt="IRME Institute" title="Institute of Rural Medical Education" width="1254" height="1254" loading="lazy" decoding="async">
+                <div>
+                    <strong>Institute of Rural Medical Education</strong>
+                    <span>Primary Health Care | Skill-Based Training | Telemedicine</span>
+                </div>
+            </div>
+            <div class="footer-brand-actions">
+                <a class="footer-brand-btn footer-brand-btn-gold" href="<?= htmlspecialchars($BASE_URL . '/enquiry.php', ENT_QUOTES, 'UTF-8') ?>">Course Enquiry</a>
+                <a class="footer-brand-btn footer-brand-btn-wa" href="<?= htmlspecialchars(irme_whatsapp_counselling_url(), ENT_QUOTES, 'UTF-8') ?>" onclick="typeof trackWhatsAppClick === 'function' && trackWhatsAppClick('footer_whatsapp')">WhatsApp Counselling</a>
+            </div>
+        </div>
+    </div>
     <div class="footer-top pt-40 pb-70">
         <div class="container">
             <div class="row">

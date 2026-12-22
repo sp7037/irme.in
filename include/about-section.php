@@ -93,6 +93,17 @@ $irmeHomeCourseCards = [
                 </div>
 
                 <div class="about-cont">
+                    <figure class="irme-about-photo">
+                        <img
+                          src="<?= htmlspecialchars($BASE_URL . '/images/home/about-consult.webp', ENT_QUOTES, 'UTF-8') ?>"
+                          alt="Women healthcare trainees practising with a simulation mannequin at IRME Institute"
+                          title="IRME primary health care training for rural healthcare education in India"
+                          width="1000"
+                          height="666"
+                          loading="lazy"
+                          decoding="async"
+                        >
+                    </figure>
                     <p>The Institute of Rural Medical Education (IRME) is a program of the Tarbiyat Sociotech Foundation, established under the Act, 2013 (18 of 2013) and rule 18 of Incorporation Rules, 2014. IRME focuses on providing primary health care education in India, especially in rural areas.</p>
 
                     <p>Our mission is to ensure primary health services are available to every Indian rural citizen. We bridge the gap between urban medical facilities and rural healthcare needs through comprehensive education and training programs.</p>

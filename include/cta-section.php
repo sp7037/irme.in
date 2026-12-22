@@ -34,6 +34,20 @@ $bu = rtrim((string) $BASE_URL, '/');
       </div>
 
       <div class="cta-action-panel" aria-label="Admission actions">
+        <?php
+          $ctaCounsellorFile = dirname(__DIR__) . '/images/home/trust-counsellor.webp';
+          $ctaCounsellorVer = is_file($ctaCounsellorFile) ? (string) filemtime($ctaCounsellorFile) : '1';
+        ?>
+        <img
+          class="cta-counsellor-photo"
+          src="<?= htmlspecialchars($bu . '/images/home/trust-counsellor.webp?v=' . $ctaCounsellorVer, ENT_QUOTES, 'UTF-8') ?>"
+          alt="Indian woman admissions counsellor in a white coat ready to guide IRME applicants on course enquiry"
+          title="IRME admission counselling for 2026 healthcare programmes"
+          width="720"
+          height="1080"
+          loading="lazy"
+          decoding="async"
+        >
         <div class="cta-action-title">Start with a quick enquiry</div>
         <p>Share your preferred course and our counsellor will guide you locally.</p>
         <div class="cta-actions">

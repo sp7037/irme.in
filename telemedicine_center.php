@@ -49,7 +49,7 @@ include __DIR__ . '/include/header.php';
         <div class="row align-items-center g-4 g-lg-5">
             <div class="col-lg-6 order-2 order-lg-1">
                 <img src="<?= htmlspecialchars($tmBrand['logo_horizontal'], ENT_QUOTES, 'UTF-8') ?>"
-                     alt="IRME Telemedicine" class="tm-tmc-hero-logo img-fluid mb-3" width="300" height="60" fetchpriority="high">
+                     alt="IRME Telemedicine logo" title="IRME Telemedicine Center Setup Program" class="tm-tmc-hero-logo img-fluid mb-3" width="300" height="128" fetchpriority="high" decoding="async">
                 <p class="tm-brand-hero-eyebrow mb-2">TMC setup programme</p>
                 <h1 id="tmc-hero-heading" class="course-hero-title h2 mb-3">Telemedicine Center Setup Program</h1>
                 <p class="course-hero-lead mb-4">

@@ -2,6 +2,8 @@
 $pageTitle = "BNYS Course | IRME Institute";
 $pageDescription = "Explore IRME Institute's BNYS (Bachelor in Naturopathy and Yogic Sciences) course. Learn about naturopathy, yoga practices, syllabus, and the promising career opportunities in holistic healthcare.";
 $pageKeywords = "BNYS Course, Naturopathy, Yogic Sciences, Holistic Healing, IRME Institute, Wellness Training, Yoga Therapy, Health and Wellness Careers, Alternative Medicine Education";
+$pageImage = '/images/home/course-bnys.webp';
+$pageImageAlt = 'Woman naturopathy practitioner in a white coat counselling a patient for BNYS training';
 include(__DIR__ . '/include/head.php');
 include(__DIR__ . '/include/header.php');
 ?>
@@ -21,6 +23,9 @@ include(__DIR__ . '/include/header.php');
      $courseIcon = '🧘';
      $courseDuration = '4 Years';
      $courseDescription = 'Comprehensive degree program in natural medicine and wellness sciences with specialized training in naturopathy and yoga therapy.';
+     $courseHeroImage = '/images/home/course-bnys.webp';
+     $courseHeroImageAlt = 'Woman naturopathy practitioner in a white coat counselling a patient for BNYS training';
+     $courseHeroImageTitle = 'BNYS naturopathy and yogic sciences course at IRME Institute';
      include('include/course-hero.php');
      ?>
     <!-- BNYS Course Section -->
@@ -30,6 +35,33 @@ include(__DIR__ . '/include/header.php');
                 <h2><i class="fas fa-leaf icon-dark-red"></i> BNYS Course</h2>
                 <p class="text-muted">The <strong>BNYS (Bachelor in Naturopathy and Yogic Sciences)</strong> program at IRME Institute offers an integrated approach to natural healing, combining ancient yogic practices with naturopathic medicine. This course equips students with the skills needed for a successful career in holistic health and wellness.</p>
             </div>
+
+            <?php
+            $bnysHeroFile = __DIR__ . '/images/home/course-bnys.webp';
+            $bnysHeroVer = is_file($bnysHeroFile) ? (string) filemtime($bnysHeroFile) : '1';
+            $bnysHeroW = 900;
+            $bnysHeroH = 624;
+            if (is_file($bnysHeroFile)) {
+                $bnysHeroSize = @getimagesize($bnysHeroFile);
+                if (is_array($bnysHeroSize)) {
+                    $bnysHeroW = (int) $bnysHeroSize[0];
+                    $bnysHeroH = (int) $bnysHeroSize[1];
+                }
+            }
+            $bnysHeroBase = isset($BASE_URL) ? $BASE_URL : '';
+            ?>
+            <figure class="course-feature-photo">
+                <img
+                    src="<?= htmlspecialchars($bnysHeroBase . '/images/home/course-bnys.webp?v=' . $bnysHeroVer, ENT_QUOTES, 'UTF-8') ?>"
+                    alt="Woman naturopathy practitioner in a white coat counselling a patient for BNYS training"
+                    title="BNYS naturopathy counselling at IRME Institute"
+                    width="<?= (int) $bnysHeroW ?>"
+                    height="<?= (int) $bnysHeroH ?>"
+                    loading="lazy"
+                    decoding="async"
+                >
+                <figcaption>Naturopathy counselling for BNYS training</figcaption>
+            </figure>
 
             <!-- Introduction and Video -->
             <div class="row align-items-center section-spacing">

@@ -2,6 +2,8 @@
 $pageTitle = "BPT Course | IRME Institute";
 $pageDescription = "Explore the Bachelor of Physiotherapy (BPT) course at IRME Institute, designed to train students in physiotherapy practices for healthcare and wellness. Discover the curriculum, career opportunities, and benefits of this program.";
 $pageKeywords = "BPT Course, Bachelor of Physiotherapy, physiotherapy training, healthcare education, IRME Institute, rehabilitation, wellness, physiotherapy career, BPT eligibility, BPT syllabus";
+$pageImage = '/images/home/course-bpt.webp';
+$pageImageAlt = 'Woman physiotherapist assisting an older male patient with arm movement during BPT training';
 include(__DIR__ . '/include/head.php');
 include(__DIR__ . '/include/header.php');
 ?>
@@ -22,6 +24,9 @@ include(__DIR__ . '/include/header.php');
      $courseIcon = '🏥';
      $courseDuration = '4.5 Years';
      $courseDescription = 'Comprehensive undergraduate course in physiotherapy with hands-on training in healthcare, rehabilitation, and wellness sectors.';
+     $courseHeroImage = '/images/home/course-bpt.webp';
+     $courseHeroImageAlt = 'Woman physiotherapist assisting an older male patient with arm movement during BPT training';
+     $courseHeroImageTitle = 'BPT physiotherapy course at IRME Institute';
      include('include/course-hero.php');
      ?>
     <!-- BPT Course Section -->
@@ -31,6 +36,33 @@ include(__DIR__ . '/include/header.php');
                 <h2><i class="fas fa-wheelchair icon-dark-red"></i> Bachelor of Physiotherapy (BPT) Course</h2>
                 <p class="text-muted">The Bachelor of Physiotherapy (BPT) program at IRME Institute is a comprehensive undergraduate course designed to provide students with in-depth knowledge and practical skills in physiotherapy. The course prepares students to excel in healthcare, rehabilitation, and wellness sectors, focusing on patient-centered care and advanced physiotherapy techniques.</p>
             </div>
+
+            <?php
+            $bptHeroFile = __DIR__ . '/images/home/course-bpt.webp';
+            $bptHeroVer = is_file($bptHeroFile) ? (string) filemtime($bptHeroFile) : '1';
+            $bptHeroW = 900;
+            $bptHeroH = 624;
+            if (is_file($bptHeroFile)) {
+                $bptHeroSize = @getimagesize($bptHeroFile);
+                if (is_array($bptHeroSize)) {
+                    $bptHeroW = (int) $bptHeroSize[0];
+                    $bptHeroH = (int) $bptHeroSize[1];
+                }
+            }
+            $bptHeroBase = isset($BASE_URL) ? $BASE_URL : '';
+            ?>
+            <figure class="course-feature-photo">
+                <img
+                    src="<?= htmlspecialchars($bptHeroBase . '/images/home/course-bpt.webp?v=' . $bptHeroVer, ENT_QUOTES, 'UTF-8') ?>"
+                    alt="Woman physiotherapist assisting an older male patient with arm movement during BPT training"
+                    title="BPT physiotherapy practical training at IRME Institute"
+                    width="<?= (int) $bptHeroW ?>"
+                    height="<?= (int) $bptHeroH ?>"
+                    loading="lazy"
+                    decoding="async"
+                >
+                <figcaption>Physiotherapy practical training for BPT students</figcaption>
+            </figure>
 
             <!-- Eligibility, Duration, and Fee Structure -->
             <div class="row g-5 section-spacing">

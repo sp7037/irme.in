@@ -7,6 +7,11 @@ $courseAbbr = 'First Aid';
 $courseIcon = '🩹';
 $courseDuration = '1 Year';
 $courseDescription = 'Become certified in emergency first aid and life-saving techniques with comprehensive training in emergency medical response.';
+$courseHeroImage = '/images/home/course-first-aid.webp';
+$courseHeroImageAlt = 'Woman first-aid trainer wrapping a bandage on a man\'s forearm beside a first-aid kit';
+$courseHeroImageTitle = 'First aid course at IRME Institute';
+$pageImage = '/images/home/course-first-aid.webp';
+$pageImageAlt = 'Woman first-aid trainer wrapping a bandage on a man\'s forearm beside a first-aid kit';
 include(__DIR__ . '/include/head.php');
 include(__DIR__ . '/include/header.php');
 ?>
@@ -27,6 +32,33 @@ include(__DIR__ . '/include/header.php');
                 <h2><i class="fas fa-ambulance icon-dark-red"></i> Diploma in First Aid</h2>
                 <p class="text-muted">The Diploma in First Aid at IRME Institute prepares students with essential life-saving skills, focusing on critical techniques like CPR and emergency response. This course is ideal for individuals passionate about saving lives and improving health outcomes during emergencies.</p>
             </div>
+
+            <?php
+            $firstAidHeroFile = __DIR__ . '/images/home/course-first-aid.webp';
+            $firstAidHeroVer = is_file($firstAidHeroFile) ? (string) filemtime($firstAidHeroFile) : '1';
+            $firstAidHeroW = 900;
+            $firstAidHeroH = 624;
+            if (is_file($firstAidHeroFile)) {
+                $firstAidHeroSize = @getimagesize($firstAidHeroFile);
+                if (is_array($firstAidHeroSize)) {
+                    $firstAidHeroW = (int) $firstAidHeroSize[0];
+                    $firstAidHeroH = (int) $firstAidHeroSize[1];
+                }
+            }
+            $firstAidHeroBase = isset($BASE_URL) ? $BASE_URL : '';
+            ?>
+            <figure class="course-feature-photo">
+                <img
+                    src="<?= htmlspecialchars($firstAidHeroBase . '/images/home/course-first-aid.webp?v=' . $firstAidHeroVer, ENT_QUOTES, 'UTF-8') ?>"
+                    alt="Woman first-aid trainer wrapping a bandage on a man's forearm beside a first-aid kit"
+                    title="First aid practical training at IRME Institute"
+                    width="<?= (int) $firstAidHeroW ?>"
+                    height="<?= (int) $firstAidHeroH ?>"
+                    loading="lazy"
+                    decoding="async"
+                >
+                <figcaption>Bandaging practice for first-aid training</figcaption>
+            </figure>
 
             <!-- Eligibility, Duration, and Fee Structure -->
             <div class="row g-5 section-spacing">

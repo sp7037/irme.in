@@ -5,8 +5,31 @@ if (!isset($BASE_URL)) {
     $BASE_URL = $isLocal ? '/irme.in' : '';
 }
 $bu = rtrim((string) $BASE_URL, '/');
-$imgAthawle = $bu . '/images/Dr.Sudhir_Pawar_with_Ramdas_Athawle_MoS.png';
-$imgPatel = $bu . '/images/Meeting_Presenting_book_to_AnupriyaPatel_MoS.png';
+
+$irmeAboutImage = static function (string $rel) use ($bu): array {
+    $fs = dirname(__DIR__) . $rel;
+    $ver = is_file($fs) ? (string) filemtime($fs) : '1';
+    $w = 900;
+    $h = 600;
+    if (is_file($fs)) {
+        $size = @getimagesize($fs);
+        if (is_array($size)) {
+            $w = (int) $size[0];
+            $h = (int) $size[1];
+        }
+    }
+    $smallRel = preg_replace('/\.webp$/', '-small.webp', $rel);
+    $smallFs = dirname(__DIR__) . $smallRel;
+    return [
+        'src' => $bu . $rel . '?v=' . $ver,
+        'small' => is_file($smallFs) ? ($bu . $smallRel . '?v=' . $ver) : '',
+        'w' => $w,
+        'h' => $h,
+    ];
+};
+
+$imgSolo = $irmeAboutImage('/images/about/director-sudhir-pawar.webp');
+
 $directorLinks = [
     'LinkedIn' => 'https://linkedin.com/in/dr-sudhir-pawar',
     'YouTube' => 'https://youtube.com/@Dr.SS.2025',
@@ -20,45 +43,30 @@ $directorLinks = [
       <h2 id="about-director-heading" class="gov-h2 mb-0">Director &amp; CEO</h2>
     </div>
 
-    <div class="row align-items-start cta-director-row g-4">
-      <div class="col-lg-5">
-        <div class="cta-director-gallery">
-          <figure class="cta-director-figure">
-            <div class="cta-director-imgframe">
-              <img
-                src="<?= htmlspecialchars($imgAthawle, ENT_QUOTES, 'UTF-8') ?>"
-                alt="Dr Sudhir Pawar presenting the INSPIRE Method book to Hon'ble Minister of State Shri Ramdas Athawle, Ministry of Social Justice and Empowerment"
-                class="cta-director-img"
-                width="900"
-                height="600"
-                loading="lazy"
-                decoding="async"
-              >
-            </div>
-            <figcaption class="cta-director-caption">
-              <strong>INSPIRE Method</strong> presented to Hon'ble MoS <strong>Shri Ramdas Athawle</strong> &mdash; Ministry of Social Justice &amp; Empowerment.
-            </figcaption>
-          </figure>
-          <figure class="cta-director-figure">
-            <div class="cta-director-imgframe">
-              <img
-                src="<?= htmlspecialchars($imgPatel, ENT_QUOTES, 'UTF-8') ?>"
-                alt="Dr Sudhir Pawar presenting the INSPIRE Method book to Hon'ble Minister of State Smt. Anupriya Patel"
-                class="cta-director-img"
-                width="900"
-                height="600"
-                loading="lazy"
-                decoding="async"
-              >
-            </div>
-            <figcaption class="cta-director-caption">
-              Meeting with Hon'ble MoS <strong>Smt. Anupriya Patel</strong> &mdash; sharing the <strong>INSPIRE Method</strong> framework.
-            </figcaption>
-          </figure>
-        </div>
+    <div class="row align-items-center cta-director-row g-4 mb-4 mb-lg-5">
+      <div class="col-lg-4">
+        <figure class="cta-director-portrait">
+          <div class="cta-director-portrait-frame">
+            <img
+              src="<?= htmlspecialchars($imgSolo['src'], ENT_QUOTES, 'UTF-8') ?>"
+              <?php if ($imgSolo['small'] !== '') : ?>
+              srcset="<?= htmlspecialchars($imgSolo['small'] . ' 400w, ' . $imgSolo['src'] . ' 640w', ENT_QUOTES, 'UTF-8') ?>"
+              sizes="(max-width: 991px) 280px, 360px"
+              <?php endif; ?>
+              alt="Dr Sudhir Pawar, Director and CEO of IRME Institute"
+              title="Dr Sudhir Pawar, Director and CEO of IRME Institute"
+              class="cta-director-portrait-img"
+              width="<?= (int) $imgSolo['w'] ?>"
+              height="<?= (int) $imgSolo['h'] ?>"
+              loading="lazy"
+              decoding="async"
+            >
+          </div>
+          <figcaption class="cta-director-caption">Dr. Sudhir Pawar, Director &amp; CEO, IRME Institute</figcaption>
+        </figure>
       </div>
 
-      <div class="col-lg-7">
+      <div class="col-lg-8">
         <div class="gov-card cta-director-content h-100">
           <h3 class="gov-h3 mb-1">Dr. Sudhir Pawar</h3>
           <p class="cta-director-role mb-3">Director &amp; CEO, IRME Institute</p>
@@ -96,6 +104,7 @@ $directorLinks = [
       '@type' => 'Person',
       'name' => 'Dr Sudhir Pawar',
       'jobTitle' => 'Director & CEO',
+      'image' => 'https://irme.in/images/about/director-sudhir-pawar.webp',
       'worksFor' => [
           '@type' => 'EducationalOrganization',
           'name' => 'Institute of Rural Medical Education',

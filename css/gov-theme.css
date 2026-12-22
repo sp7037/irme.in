@@ -24,11 +24,12 @@ html, body {
 }
 
 :root{
-  --gov-red: #6b0f1a;     /* dark red */
-  --gov-blue:#0b1f3a;     /* dark blue */
-  --gov-black:#0b0b0f;    /* near black */
-  --gov-gold:#b8860b;     /* dark yellow/gold */
-  --gov-soft:#f6f7f9;     /* light section */
+  --gov-red: #d9480f;     /* IRME logo orange */
+  --gov-blue:#003050;     /* IRME logo navy */
+  --gov-black:#021c2e;    /* deep navy */
+  --gov-gold:#f15a22;     /* logo sun orange */
+  --gov-soft:#f4f7fa;     /* light section */
+  --tm-teal:#13a89e;
 }
 
 .gov-body{ background:#fff; color:#111; }
@@ -55,6 +56,22 @@ html, body {
 .gov-logo{
   height:56px; width:auto; object-fit:contain;
 }
+.gov-logo-lockup{
+  display:none;
+  height:78px;
+  width:auto;
+  max-width:min(460px, 48vw);
+}
+.gov-logo-mark{
+  display:block;
+  height:58px;
+  width:58px;
+}
+@media (min-width: 992px) {
+  .gov-logo-lockup{ display:block; }
+  .gov-logo-mark{ display:none; }
+  .gov-title-main{ display:none; }
+}
 .gov-title-main{
   font-weight:800;
   letter-spacing:.5px;
@@ -69,9 +86,9 @@ html, body {
 }
 
 .gov-navbar{
-  background: linear-gradient(90deg, var(--gov-blue), var(--gov-red));
+  background: linear-gradient(90deg, #003050, #0a4d78);
   border-top: 1px solid rgba(255,255,255,.12);
-  border-bottom: 2px solid var(--gov-gold);
+  border-bottom: 3px solid var(--gov-gold);
 }
 .gov-navbar .nav-link{
   color:#fff !important;
@@ -151,8 +168,8 @@ html, body {
 .gov-hero-overlay{
   position:absolute; inset:0;
   background:
-    linear-gradient(90deg, rgba(11,31,58,.90), rgba(107,15,26,.55)),
-    radial-gradient(circle at 20% 20%, rgba(184,134,11,.20), transparent 45%);
+    linear-gradient(90deg, rgba(0,48,80,.90), rgba(217,72,15,.42)),
+    radial-gradient(circle at 20% 20%, rgba(241,90,34,.20), transparent 45%);
 }
 
 .gov-hero-content{
@@ -261,7 +278,7 @@ body { overflow-x: hidden; }
 }
 
 .irme-breadcrumb a:hover {
-  color: #6b0f1a;
+  color: var(--gov-red);
   text-decoration: underline;
 }
 
@@ -273,8 +290,8 @@ body { overflow-x: hidden; }
 /* HERO video box (government-style rectangle) */
 /* ===== GOV HERO (FULL-WIDTH VIDEO) ===== */
 :root{
-  --gov-black: #111;
-  --gov-yellow: #b8860b; /* dark yellow (government-ish) */
+  --gov-black: #021c2e;
+  --gov-yellow: #f15a22;
 }
 /* ===== GOV HERO – FIXED HEIGHT ===== */
 .gov-hero{
@@ -798,7 +815,7 @@ body { overflow-x: hidden; }
 }
 
 .cta-support-links a:hover {
-  color: #6b0f1a;
+  color: var(--gov-red);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -852,10 +869,49 @@ body { overflow-x: hidden; }
   }
 }
 
-/* Director / INSPIRE gallery (About page) — two photos, readable type */
+/* About page media card */
+.gov-media-card {
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid rgba(0, 48, 80, 0.1);
+  box-shadow: 0 18px 42px rgba(0, 48, 80, 0.1);
+  background: #fff;
+}
+.gov-media-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1000 / 666;
+  object-fit: cover;
+  object-position: center 30%;
+}
+
+/* Director / INSPIRE gallery (About page) — portrait, meetings, readable type */
 .cta-director-section {
   background: linear-gradient(165deg, rgba(246, 247, 249, 0.98) 0%, #fff 55%, rgba(255, 255, 255, 0.96) 100%);
   border-block: 1px solid rgba(11, 31, 58, 0.06);
+}
+.cta-director-portrait {
+  margin: 0 auto;
+  max-width: 360px;
+}
+.cta-director-portrait-frame {
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid rgba(0, 48, 80, 0.1);
+  box-shadow: 0 18px 42px rgba(0, 48, 80, 0.12);
+  background: #fff;
+  aspect-ratio: 1 / 1;
+}
+.cta-director-portrait-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+}
+.cta-director-meetings {
+  margin-top: 0.5rem;
 }
 /* Tighter horizontal gutter than default .row so images sit closer to copy */
 .cta-director-section > .container > .cta-director-row {
@@ -876,24 +932,26 @@ body { overflow-x: hidden; }
   display: grid;
   gap: 1rem;
   grid-template-columns: 1fr;
-  max-width: min(100%, 340px);
-  margin-inline: auto;
+  max-width: 100%;
+  margin-inline: 0;
 }
-@media (min-width: 480px) {
+@media (min-width: 768px) {
   .cta-director-gallery {
     grid-template-columns: 1fr 1fr;
-    gap: 0.75rem;
-    max-width: min(100%, 400px);
+    gap: 1rem;
+  }
+  .cta-director-figure--portrait {
+    grid-column: 1 / -1;
+    max-width: 420px;
+    margin-inline: auto;
+    width: 100%;
   }
 }
 @media (min-width: 992px) {
   .cta-director-gallery {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1.15fr 1.15fr 0.85fr;
     gap: 1rem;
-    /* Fill the column — avoids a wide empty strip between photos and text */
-    max-width: 100%;
-    width: 100%;
-    margin-inline: 0;
+    align-items: start;
   }
 }
 .cta-director-figure {
@@ -908,10 +966,18 @@ body { overflow-x: hidden; }
   aspect-ratio: 3 / 2;
   transition: transform 0.32s ease, box-shadow 0.32s ease, border-color 0.32s ease;
 }
+.cta-director-imgframe--portrait {
+  aspect-ratio: 770 / 1024;
+  background: #fff;
+}
+.cta-director-img--contain {
+  object-fit: contain;
+  background: #fff;
+}
 .cta-director-figure:hover .cta-director-imgframe {
   transform: translateY(-6px);
-  box-shadow: 0 18px 44px rgba(11, 31, 58, 0.22), 0 0 0 1px rgba(184, 134, 11, 0.2);
-  border-color: rgba(184, 134, 11, 0.5);
+  box-shadow: 0 18px 44px rgba(11, 31, 58, 0.22), 0 0 0 1px rgba(217, 72, 15, 0.2);
+  border-color: rgba(217, 72, 15, 0.5);
 }
 .cta-director-img {
   width: 100%;
@@ -1462,7 +1528,7 @@ body { overflow-x: hidden; }
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 90% 70% at 12% 18%, rgba(184, 134, 11, 0.22), transparent 58%),
+    radial-gradient(ellipse 90% 70% at 12% 18%, rgba(217, 72, 15, 0.22), transparent 58%),
     radial-gradient(ellipse 75% 55% at 92% 82%, rgba(107, 15, 26, 0.45), transparent 52%),
     radial-gradient(ellipse 50% 40% at 70% 12%, rgba(255, 255, 255, 0.06), transparent 45%);
 }
@@ -1526,7 +1592,7 @@ body { overflow-x: hidden; }
   color: #fff !important;
 }
 .membership-hero-badge--accent {
-  background: rgba(184, 134, 11, 0.28) !important;
+  background: rgba(217, 72, 15, 0.28) !important;
   border-color: rgba(255, 214, 120, 0.45);
 }
 .membership-hero-card.card {
@@ -1619,7 +1685,7 @@ body { overflow-x: hidden; }
   color: #084298;
 }
 .irme-courses-run--irme {
-  background: rgba(184, 134, 11, 0.18);
+  background: rgba(217, 72, 15, 0.18);
   color: #5c4307;
 }
 .irme-courses-new {
@@ -1748,7 +1814,7 @@ body { overflow-x: hidden; }
 }
 .irme-popular-2026__card:hover,
 .irme-popular-2026__card:focus-visible {
-  border-color: rgba(184, 134, 11, 0.45);
+  border-color: rgba(217, 72, 15, 0.45);
   box-shadow: 0 8px 22px rgba(11, 31, 58, 0.08);
   outline: none;
 }
@@ -1829,7 +1895,7 @@ body { overflow-x: hidden; }
 .irme-popular-2026__hub-link:hover,
 .irme-popular-2026__hub-link:focus-visible {
   color: var(--gov-red);
-  background: rgba(184, 134, 11, 0.08);
+  background: rgba(217, 72, 15, 0.08);
   outline: none;
 }
 .irme-popular-2026__hub-label {
@@ -1952,11 +2018,11 @@ body { overflow-x: hidden; }
 
 .gov-nav-apply {
   background: var(--gov-gold);
-  color: #111 !important;
+  color: #fff !important;
 }
 
 .gov-nav-apply:hover {
-  color: #111 !important;
+  color: #fff !important;
   filter: brightness(0.96);
 }
 
@@ -2079,7 +2145,7 @@ body { overflow-x: hidden; }
 
 .irme-course-card:hover {
   transform: translateY(-4px);
-  border-color: rgba(184, 134, 11, 0.42);
+  border-color: rgba(217, 72, 15, 0.42);
   box-shadow: 0 16px 36px rgba(11, 31, 58, 0.12);
 }
 
@@ -2124,7 +2190,7 @@ body { overflow-x: hidden; }
 }
 
 .irme-course-meta .is-highlight {
-  background: rgba(184, 134, 11, 0.18);
+  background: rgba(217, 72, 15, 0.18);
   color: #6f4c00;
 }
 
@@ -2256,8 +2322,8 @@ body { overflow-x: hidden; }
 .admission-hubs-home__link:hover,
 .admission-hubs-home__link:focus-visible {
   color: var(--gov-red);
-  border-color: rgba(184, 134, 11, 0.42);
-  outline: 3px solid rgba(184, 134, 11, 0.22);
+  border-color: rgba(217, 72, 15, 0.42);
+  outline: 3px solid rgba(217, 72, 15, 0.22);
   outline-offset: 2px;
 }
 
@@ -2321,10 +2387,10 @@ body { overflow-x: hidden; }
 .irme-course-quick-card:hover,
 .irme-course-quick-card:focus-visible {
   color: var(--gov-red);
-  border-color: rgba(184, 134, 11, 0.48);
+  border-color: rgba(217, 72, 15, 0.48);
   box-shadow: 0 10px 24px rgba(11, 31, 58, 0.1);
   transform: translateY(-2px);
-  outline: 3px solid rgba(184, 134, 11, 0.24);
+  outline: 3px solid rgba(217, 72, 15, 0.24);
   outline-offset: 2px;
 }
 
@@ -2345,7 +2411,7 @@ body { overflow-x: hidden; }
 }
 
 .irme-course-quick-card:nth-child(3n) .irme-course-quick-icon {
-  background: rgba(184, 134, 11, 0.14);
+  background: rgba(217, 72, 15, 0.14);
   color: #6f4c00;
 }
 
@@ -2452,7 +2518,7 @@ body { overflow-x: hidden; }
 }
 
 #footer-part {
-  background: linear-gradient(135deg, #101827 0%, #17335c 58%, #6b0f1a 100%);
+  background: linear-gradient(135deg, #021c2e 0%, #003050 62%, #0a4d78 100%);
   color: #fff;
   margin-top: 4rem;
   contain: layout style;
@@ -2686,6 +2752,59 @@ body { overflow-x: hidden; }
   font-size: 1rem;
   line-height: 1.7;
   color: #4a5568 !important;
+}
+
+.cms-ed-feature-photo {
+  grid-column: 1 / -1;
+  margin: 0 0 0.35rem;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid rgba(0, 48, 80, 0.1);
+  background: #fff;
+  box-shadow: 0 18px 42px rgba(0, 48, 80, 0.1);
+}
+
+.cms-ed-feature-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 900 / 624;
+  object-fit: cover;
+  object-position: center 28%;
+}
+
+.cms-ed-feature-photo figcaption {
+  padding: 0.75rem 1rem 0.9rem;
+  color: var(--gov-blue);
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.course-feature-photo {
+  margin: 0 0 2rem;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid rgba(0, 48, 80, 0.1);
+  background: #fff;
+  box-shadow: 0 18px 42px rgba(0, 48, 80, 0.1);
+}
+
+.course-feature-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 900 / 624;
+  object-fit: cover;
+  object-position: center 28%;
+}
+
+.course-feature-photo figcaption {
+  padding: 0.75rem 1rem 0.9rem;
+  color: var(--gov-blue);
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-align: center;
 }
 
 .cms-ed-modern > .container > .row.section-spacing {
@@ -2942,9 +3061,11 @@ body { overflow-x: hidden; }
   }
 }
 
-/* Homepage hero video visibility: no dark wash; use transparent glass panels for readability. */
+/* Homepage hero: keep the clinician visible, with a dark left wash for readable text. */
 .gov-hero::after {
-  background: transparent !important;
+  background:
+    linear-gradient(90deg, rgba(5, 13, 26, 0.88) 0%, rgba(11, 31, 58, 0.72) 38%, rgba(11, 31, 58, 0.18) 68%, rgba(11, 31, 58, 0.08) 100%),
+    linear-gradient(0deg, rgba(5, 13, 26, 0.42), rgba(5, 13, 26, 0.08) 46%, rgba(5, 13, 26, 0.18)) !important;
 }
 
 .gov-hero-overlay {
@@ -2959,72 +3080,72 @@ body { overflow-x: hidden; }
 .gov-hero .gov-hero-copy {
   max-width: 780px;
   padding: clamp(1rem, 2vw, 1.45rem);
-  color: #0b1f3a;
-  background: rgba(255, 255, 255, 0.18);
-  border: 1px solid rgba(255, 255, 255, 0.46);
+  color: #fff;
+  background: rgba(5, 13, 26, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 8px;
-  box-shadow: 0 18px 44px rgba(11, 31, 58, 0.12);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.22);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 
 .gov-hero .gov-hero-kicker {
-  color: #0b1f3a;
-  background: rgba(255, 255, 255, 0.58);
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
   border-left-color: var(--gov-gold);
 }
 
 .gov-hero .gov-hero-title {
-  color: #0b1f3a;
-  text-shadow: 0 1px 1px rgba(255, 255, 255, 0.55);
+  color: #fff;
+  text-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
 }
 
 .gov-hero .gov-hero-subtitle {
-  color: #203047;
-  text-shadow: none;
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
 }
 
 .gov-hero .gov-btn-outline {
-  color: #0b1f3a;
-  border-color: rgba(11, 31, 58, 0.38);
-  background: rgba(255, 255, 255, 0.34);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.86);
+  background: rgba(5, 13, 26, 0.38);
 }
 
 .gov-hero .gov-btn-outline:hover {
-  color: #0b1f3a;
-  background: rgba(255, 255, 255, 0.82);
+  color: #111;
+  background: #fff;
 }
 
 .gov-hero .gov-hero-programs .tag {
-  color: #0b1f3a;
-  background: rgba(255, 255, 255, 0.34);
-  border-color: rgba(11, 31, 58, 0.18);
+  color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.28);
 }
 
 .gov-hero .gov-hero-trust-panel {
-  color: #0b1f3a;
-  background: rgba(255, 255, 255, 0.18);
-  border-color: rgba(255, 255, 255, 0.46);
-  box-shadow: 0 16px 36px rgba(11, 31, 58, 0.12);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+  color: #fff;
+  background: rgba(5, 13, 26, 0.62);
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.24);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 
 .gov-hero .gov-hero-trust-panel > div {
-  border-bottom-color: rgba(11, 31, 58, 0.13);
+  border-bottom-color: rgba(255, 255, 255, 0.16);
 }
 
 .gov-hero .gov-hero-trust-panel strong {
-  color: #0b1f3a;
+  color: #fff;
 }
 
 .gov-hero .gov-hero-trust-panel span {
-  color: #31445f;
+  color: rgba(255, 255, 255, 0.82);
 }
 
 @media (max-width: 991.98px) {
   .gov-hero .gov-hero-trust-panel > div {
-    border-right-color: rgba(11, 31, 58, 0.13);
+    border-right-color: rgba(255, 255, 255, 0.16);
   }
 }
 
@@ -3093,7 +3214,7 @@ body { overflow-x: hidden; }
 
   .gov-hero .gov-hero-trust-panel > div {
     border-bottom: 0;
-    border-right: 1px solid rgba(11, 31, 58, 0.13);
+    border-right: 1px solid rgba(255, 255, 255, 0.16);
   }
 
   .gov-hero .gov-hero-trust-panel > div:last-child {
@@ -3137,8 +3258,8 @@ body { overflow-x: hidden; }
   .gov-hero .gov-hero-title {
     width: 100%;
     max-width: 100%;
-    font-size: 1.24rem;
-    line-height: 1.1;
+    font-size: 1.85rem;
+    line-height: 1.08;
   }
 
   .gov-hero .gov-hero-subtitle {
@@ -3194,7 +3315,7 @@ body { overflow-x: hidden; }
 .gov-navbar .gov-mega-link:focus,
 .gov-navbar .gov-student-dropdown .dropdown-item:hover,
 .gov-navbar .gov-student-dropdown .dropdown-item:focus {
-  color: #6b0f1a !important;
+  color: var(--gov-red) !important;
   background: rgba(11, 31, 58, 0.08) !important;
   text-decoration: none;
 }
@@ -3336,3 +3457,841 @@ body { overflow-x: hidden; }
 }
 .gov-navbar .navbar-nav .nav-link.gov-nav-whatsapp::after { display: none; }
 .gov-nav-whatsapp .fa-whatsapp { font-size: 1.05em; }
+
+/* ===== Homepage / header / footer refresh 2026-12-22 ===== */
+.gov-nav-mobilebar {
+  display: none;
+}
+
+.gov-nav-mobile-cta {
+  display: none;
+}
+
+.gov-hero-lcp,
+.gov-hero-video {
+  object-position: 72% center;
+}
+
+@media (max-width: 991.98px) and (min-width: 576px) {
+  .gov-hero-lcp,
+  .gov-hero-video {
+    object-position: 32% center;
+  }
+}
+
+.gov-hero::after {
+  background:
+    linear-gradient(90deg, rgba(5, 13, 26, 0.94) 0%, rgba(11, 31, 58, 0.82) 42%, rgba(11, 31, 58, 0.28) 100%),
+    linear-gradient(0deg, rgba(5, 13, 26, 0.55), rgba(5, 13, 26, 0.08) 48%, rgba(5, 13, 26, 0.28));
+}
+
+.gov-btn-outline {
+  background: rgba(5, 13, 26, 0.42);
+  border-color: rgba(255, 255, 255, 0.88);
+}
+
+.irme-trust-strip {
+  padding: 2.4rem 0 1.2rem;
+  background: #fff;
+}
+
+.irme-trust-strip__head {
+  max-width: 760px;
+  margin: 0 auto 1.5rem;
+  text-align: center;
+}
+
+.irme-trust-strip__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.irme-trust-card {
+  overflow: hidden;
+  border: 1px solid rgba(11, 31, 58, 0.1);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 12px 28px rgba(11, 31, 58, 0.08);
+}
+
+.irme-trust-card img {
+  display: block;
+  width: 100%;
+  height: 240px;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.irme-trust-card__body {
+  padding: 0.95rem 1rem 1.1rem;
+}
+
+.irme-trust-card__body h3 {
+  margin: 0 0 0.3rem;
+  color: var(--gov-blue);
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.irme-trust-card__body p {
+  margin: 0;
+  color: #536070;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.irme-about-photo {
+  margin: 0 0 1.1rem;
+  overflow: hidden;
+  border-radius: 12px;
+  box-shadow: 0 14px 32px rgba(11, 31, 58, 0.1);
+}
+
+.irme-about-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cta-counsellor-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  margin-bottom: 0.9rem;
+  object-fit: cover;
+  object-position: center 12%;
+  border-radius: 10px;
+}
+
+@media (max-width: 991.98px) {
+  .cta-counsellor-photo {
+    max-width: 420px;
+    max-height: 520px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .cta-counsellor-photo {
+    max-width: 100%;
+    max-height: 420px;
+  }
+}
+
+.irme-home-videos .video-wrapper {
+  overflow: hidden;
+  border: 1px solid rgba(11, 31, 58, 0.1);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.footer-brandbar {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.footer-brandbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.15rem 12px;
+}
+
+.footer-brand-copy {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.footer-brand-copy img {
+  height: 56px;
+  width: 56px;
+  object-fit: contain;
+  background: #fff;
+  border-radius: 10px;
+  padding: 0.2rem;
+}
+
+.footer-brand-copy strong,
+.footer-brand-copy span {
+  display: block;
+}
+
+.footer-brand-copy strong {
+  color: #fff;
+  font-size: 0.98rem;
+}
+
+.footer-brand-copy span {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.82rem;
+}
+
+.footer-brand-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.footer-brand-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0.55rem 0.95rem;
+  border-radius: 8px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.footer-brand-btn-gold {
+  background: var(--gov-gold);
+  color: #111;
+}
+
+.footer-brand-btn-gold:hover {
+  color: #111;
+  filter: brightness(0.96);
+}
+
+.footer-brand-btn-wa {
+  background: #128c4a;
+  color: #fff;
+}
+
+.footer-brand-btn-wa:hover {
+  color: #fff;
+  background: #0d703b;
+}
+
+@media (max-width: 991.98px) {
+  .gov-nav-mobilebar {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .gov-nav-mobile-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.5rem 0.95rem;
+    border-radius: 8px;
+    background: var(--gov-gold);
+    color: #fff !important;
+    font-weight: 800;
+    text-decoration: none;
+  }
+
+  .irme-trust-strip__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .footer-brandbar-inner {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+
+  .footer-brand-copy {
+    justify-content: center;
+  }
+
+  .footer-brand-actions {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .gov-logo {
+    height: 44px;
+  }
+
+  .gov-title-trust,
+  .gov-title-sub {
+    display: none;
+  }
+
+  .gov-title-main {
+    font-size: 13px;
+    line-height: 1.25;
+  }
+
+  .gov-brandbar .container {
+    padding-top: 0.4rem !important;
+    padding-bottom: 0.4rem !important;
+  }
+}
+
+@media (max-width: 576px) {
+  .gov-hero-lcp,
+  .gov-hero-video {
+    object-position: 78% center;
+  }
+
+  .gov-hero-subtitle {
+    color: #fff;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  }
+
+  .irme-trust-strip__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .irme-trust-card img {
+    height: 280px;
+  }
+
+  .footer-brand-btn {
+    width: 100%;
+  }
+}
+
+/* Mobile homepage hero: keep the clinician photo visible above the copy. */
+@media (max-width: 575.98px) {
+  .gov-hero {
+    display: flex;
+    flex-direction: column;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+  }
+
+  .gov-hero-bg {
+    position: relative;
+    inset: auto;
+    height: 248px;
+  }
+
+  .gov-hero-lcp,
+  .gov-hero-video {
+    object-position: 70% 28%;
+  }
+
+  .gov-hero::after {
+    inset: 0 0 auto 0;
+    height: 248px;
+    background: linear-gradient(180deg, rgba(5, 13, 26, 0.08), rgba(5, 13, 26, 0.28)) !important;
+  }
+
+  .gov-hero-overlay {
+    position: relative;
+    inset: auto;
+    display: block;
+    background: #0b1f3a !important;
+  }
+
+  .gov-hero .gov-hero-inner {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+    min-height: 0;
+    padding: 1rem 0 1.15rem;
+  }
+
+  .gov-hero .gov-hero-copy {
+    width: auto;
+    max-width: none;
+    padding: 0 1rem;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .gov-hero .gov-hero-trust-panel {
+    margin: 0 1rem;
+  }
+}
+
+/* Logo-matched theme and homepage telemedicine refresh */
+.gov-title-main { color: var(--gov-blue); }
+.gov-btn-primary,
+.gov-nav-mobile-cta {
+  background: var(--gov-gold);
+  color: #fff !important;
+}
+.footer-brand-btn-gold {
+  background: var(--gov-gold);
+  color: #fff;
+}
+.footer-brand-btn-gold:hover { color: #fff; }
+
+#telemedicine-section.irme-tm-home {
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+}
+
+.irme-tm-home {
+  padding: 1.5rem 1.15rem 1.35rem;
+  border: 1px solid rgba(0, 48, 80, 0.1);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 14px 32px rgba(0, 48, 80, 0.08);
+}
+.irme-tm-home__head {
+  max-width: 760px;
+  margin: 0 auto 1.25rem;
+  text-align: center;
+}
+.irme-tm-home__logo {
+  display: block;
+  margin: 0 auto 0.85rem;
+  object-fit: contain;
+}
+.irme-tm-home__logo--wide {
+  width: min(280px, 78vw);
+  height: auto;
+}
+.irme-tm-home__logo--stack { display: none; }
+.irme-tm-home .telemedicine-title {
+  margin: 0 0 0.7rem;
+  color: var(--gov-blue);
+  font-size: clamp(1.45rem, 3vw, 2.1rem);
+  font-weight: 800;
+  line-height: 1.2;
+}
+.irme-tm-home .telemedicine-subtitle {
+  margin: 0 auto;
+  color: #405064;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.irme-tm-home .features-horizontal {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+.irme-tm-home .feature-card {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid rgba(0, 48, 80, 0.1);
+  border-radius: 10px;
+  background: #f7fafc;
+}
+.irme-tm-home .feature-title {
+  margin: 0 0 0.65rem;
+  color: var(--gov-blue);
+  font-size: 1rem;
+  font-weight: 800;
+}
+.irme-tm-home .feature-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.irme-tm-home .feature-list li {
+  position: relative;
+  padding: 0.28rem 0 0.28rem 1.15rem;
+  color: #405064;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+.irme-tm-home .feature-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.62rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--tm-teal);
+}
+.irme-tm-home__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.7rem;
+  margin-top: 1.2rem;
+}
+.irme-tm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  font-weight: 800;
+  text-decoration: none;
+}
+.irme-tm-btn--primary { background: var(--gov-blue); color: #fff; }
+.irme-tm-btn--portal { background: var(--tm-teal); color: #fff; }
+.irme-tm-btn--ghost {
+  border: 1px solid rgba(0, 48, 80, 0.2);
+  color: var(--gov-blue);
+  background: #fff;
+}
+.irme-tm-btn:hover { filter: brightness(0.96); color: inherit; }
+.irme-tm-btn--primary:hover,
+.irme-tm-btn--portal:hover { color: #fff; }
+
+.telemedicine-portal-cta {
+  display: grid;
+  grid-template-columns: minmax(160px, 240px) 1fr;
+  gap: 1.2rem;
+  align-items: center;
+  margin-top: 1rem;
+  padding: 1.15rem;
+  border-radius: 14px;
+  background: #003050;
+  color: #fff;
+}
+.telemedicine-portal-cta__media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  min-height: 110px;
+  padding: 0.7rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.telemedicine-portal-cta__media img {
+  display: block;
+  width: min(100%, 220px);
+  height: auto;
+}
+.telemedicine-portal-cta__eyebrow {
+  display: inline-flex;
+  margin-bottom: 0.4rem;
+  color: #7ee0d8;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.telemedicine-portal-cta__title {
+  margin: 0 0 0.45rem;
+  color: #fff;
+  font-size: clamp(1.2rem, 2.2vw, 1.55rem);
+  font-weight: 800;
+}
+.telemedicine-portal-cta__copy {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.88);
+  line-height: 1.55;
+}
+.telemedicine-portal-cta__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 0.95rem;
+}
+.telemedicine-portal-cta__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0.55rem 0.95rem;
+  border-radius: 8px;
+  background: var(--tm-teal);
+  color: #fff;
+  font-weight: 800;
+  text-decoration: none;
+}
+.telemedicine-portal-cta__btn--secondary {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  color: #fff;
+}
+.telemedicine-portal-cta__btn:hover { color: #fff; filter: brightness(1.05); }
+
+@media (max-width: 991.98px) {
+  .irme-tm-home .features-horizontal {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .telemedicine-portal-cta {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+  .telemedicine-portal-cta__actions {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .irme-tm-home { padding: 1.1rem 0.85rem; }
+  .irme-tm-home__logo--wide { display: none; }
+  .irme-tm-home__logo--stack {
+    display: block;
+    width: min(148px, 46vw);
+    height: auto;
+  }
+  .irme-tm-home .features-horizontal {
+    grid-template-columns: 1fr;
+  }
+  .irme-tm-home__actions,
+  .telemedicine-portal-cta__actions {
+    flex-direction: column;
+  }
+  .irme-tm-btn,
+  .telemedicine-portal-cta__btn {
+    width: 100%;
+  }
+}
+
+/* Homepage approvals, registration and verification */
+.irme-approvals-section,
+.irme-registration-section {
+  padding: 3.4rem 0;
+}
+.irme-approvals-section {
+  background: linear-gradient(180deg, #f4f7fa 0%, #fff 100%);
+}
+.irme-registration-section {
+  background: #fff;
+}
+.irme-approvals-head {
+  max-width: 760px;
+  margin: 0 auto 1.8rem;
+  text-align: center;
+}
+#approvals-affiliations .irme-section-kicker,
+#approvals-section .irme-section-kicker {
+  color: var(--gov-gold);
+  text-align: center;
+  margin-top: 0;
+}
+#approvals-affiliations .irme-section-title,
+#approvals-section .irme-section-title {
+  color: var(--gov-blue);
+  text-align: center;
+}
+#approvals-affiliations .irme-section-lede,
+#approvals-section .irme-section-lede {
+  color: #4a5568;
+  text-align: center;
+  margin-top: 0;
+}
+#approvals-affiliations .university-card.irme-approval-card,
+#approvals-affiliations .irme-approval-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.35rem 1.2rem 1.2rem;
+  border: 1px solid rgba(0, 48, 80, 0.1);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 12px 28px rgba(0, 48, 80, 0.07);
+}
+#approvals-affiliations .irme-approval-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(217, 72, 15, 0.35);
+  box-shadow: 0 16px 34px rgba(0, 48, 80, 0.12);
+}
+#approvals-affiliations .logo-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 108px;
+}
+#approvals-affiliations .affiliation-logo {
+  width: auto;
+  max-width: 108px;
+  max-height: 92px;
+  height: auto;
+  object-fit: contain;
+}
+#approvals-affiliations .irme-approval-card h5,
+#approvals-affiliations .university-link h5 {
+  margin: 0 0 0.7rem;
+  color: var(--gov-blue);
+  font-size: 1.08rem;
+  font-weight: 800;
+  line-height: 1.35;
+}
+#approvals-affiliations .university-link {
+  color: inherit;
+  text-decoration: none;
+}
+#approvals-affiliations .university-link:hover h5 {
+  color: var(--gov-red);
+}
+#approvals-affiliations .irme-approval-card p {
+  flex: 1;
+  margin: 0 0 1rem;
+  color: #4a5568;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  text-align: center;
+}
+.irme-approval-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+.irme-approval-badge--navy {
+  background: rgba(0, 48, 80, 0.08);
+  color: var(--gov-blue);
+}
+.irme-approval-badge--teal {
+  background: rgba(19, 168, 158, 0.12);
+  color: #0f7f78;
+}
+.irme-approval-badge--orange {
+  background: rgba(217, 72, 15, 0.1);
+  color: var(--gov-red);
+}
+.irme-stat-card {
+  height: 100%;
+  padding: 1.2rem 1rem;
+  border: 1px solid rgba(0, 48, 80, 0.1);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 10px 24px rgba(0, 48, 80, 0.06);
+}
+.irme-stat-card .stat-icon,
+.irme-stat-card .irme-stat-ico,
+#approvals-affiliations .irme-stat-ico,
+#approvals-section .irme-approval-ico {
+  color: var(--gov-blue) !important;
+}
+#approvals-affiliations .col-md-3:nth-child(2) .irme-stat-ico { color: #0f7f78 !important; }
+#approvals-affiliations .col-md-3:nth-child(3) .irme-stat-ico { color: var(--gov-red) !important; }
+#approvals-affiliations .col-md-3:nth-child(4) .irme-stat-ico { color: #0a4d78 !important; }
+#approvals-section .irme-guidance-icon--teal .irme-approval-ico { color: #0f7f78 !important; }
+#approvals-section .irme-guidance-icon--orange .irme-approval-ico { color: var(--gov-red) !important; }
+.irme-stat-card h3 {
+  margin: 0 0 0.3rem;
+  color: var(--gov-blue);
+  font-size: 1.45rem;
+  font-weight: 900;
+}
+.irme-stat-card p {
+  margin: 0;
+  color: #4a5568;
+  font-size: 0.9rem;
+}
+.irme-guidance-card {
+  padding: 1.3rem 1.2rem;
+  border: 1px solid rgba(0, 48, 80, 0.1);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 12px 28px rgba(0, 48, 80, 0.07);
+}
+.irme-guidance-card__top {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-bottom: 0.85rem;
+}
+.irme-guidance-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  flex: 0 0 46px;
+}
+.irme-guidance-icon--navy { background: rgba(0, 48, 80, 0.08); color: var(--gov-blue); }
+.irme-guidance-icon--teal { background: rgba(19, 168, 158, 0.12); color: #0f7f78; }
+.irme-guidance-icon--orange { background: rgba(217, 72, 15, 0.1); color: var(--gov-red); }
+.irme-guidance-card h5 {
+  margin: 0;
+  color: var(--gov-blue);
+  font-size: 1.02rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.irme-guidance-card p {
+  margin: 0 0 0.95rem;
+  color: #4a5568;
+  font-size: 0.93rem;
+  line-height: 1.55;
+}
+.irme-guidance-card .approval-features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.irme-guidance-card .feature-item {
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  background: #f4f7fa;
+  color: var(--gov-blue);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.irme-verify-banner {
+  display: grid;
+  grid-template-columns: minmax(180px, 280px) 1fr;
+  gap: 0;
+  margin-top: 1.6rem;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #003050;
+  color: #fff;
+  box-shadow: 0 16px 36px rgba(0, 48, 80, 0.16);
+}
+.irme-verify-banner__media {
+  margin: 0;
+  min-height: 240px;
+  background: #021c2e;
+}
+.irme-verify-banner__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 12%;
+}
+.irme-verify-banner__body {
+  padding: 1.5rem 1.5rem 1.45rem;
+}
+#approvals-section .irme-verify-banner .irme-section-kicker {
+  color: #f15a22;
+  text-align: left;
+}
+.irme-verify-banner h6 {
+  margin: 0 0 0.55rem;
+  color: #fff;
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+.irme-verify-banner p {
+  margin: 0 0 1rem;
+  color: rgba(255, 255, 255, 0.88);
+  line-height: 1.55;
+}
+.irme-verify-banner__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.55rem 1rem;
+  border-radius: 8px;
+  background: var(--gov-gold);
+  color: #fff;
+  font-weight: 800;
+  text-decoration: none;
+}
+.irme-verify-banner__btn:hover {
+  color: #fff;
+  filter: brightness(0.96);
+}
+@media (max-width: 767.98px) {
+  .irme-verify-banner {
+    grid-template-columns: 1fr;
+  }
+  .irme-verify-banner__media {
+    min-height: 0;
+    aspect-ratio: 16 / 10;
+  }
+  .irme-verify-banner__body {
+    padding: 1.2rem 1.1rem 1.25rem;
+  }
+}

@@ -9,8 +9,8 @@ $courseCards = [
   [
     'title' => 'Primary Health Care (CMS ED)',
     'desc' => 'Essential practical skills for primary healthcare service in rural and semi-urban communities.',
-    'img' => '/images/course/CMS_ED.webp',
-    'alt' => 'Primary Health Care CMS ED',
+    'img' => '/images/home/course-cms-ed.webp',
+    'alt' => 'Woman primary-care clinician in a white coat counselling a male patient for CMS ED training',
     'href' => '/cms_ed.php',
     'duration' => '3 Semesters',
     'eligibility' => '10th',
@@ -20,8 +20,8 @@ $courseCards = [
   [
     'title' => 'Diploma in Naturopathy (DNYS)',
     'desc' => 'Training in naturopathy, yogic science, wellness practice, and holistic care basics.',
-    'img' => '/images/course/DNYS.webp',
-    'alt' => 'Diploma in Naturopathy DNYS',
+    'img' => '/images/home/course-dnys.webp',
+    'alt' => 'Woman yoga and naturopathy practitioner in a white coat with namaste greeting for DNYS training',
     'href' => '/dnys.php',
     'duration' => '1 Year',
     'eligibility' => '10th',
@@ -31,8 +31,8 @@ $courseCards = [
   [
     'title' => 'Bachelor of Physiotherapy (BPT)',
     'desc' => 'Professional physiotherapy pathway with anatomy, rehabilitation, and clinical exposure.',
-    'img' => '/images/course/BPT.webp',
-    'alt' => 'Bachelor of Physiotherapy BPT',
+    'img' => '/images/home/course-bpt.webp',
+    'alt' => 'Woman physiotherapist assisting an older male patient with arm movement during BPT training',
     'href' => '/bpt.php',
     'duration' => '4.5 Years',
     'eligibility' => '12th PCB',
@@ -42,8 +42,8 @@ $courseCards = [
   [
     'title' => 'Bachelor of Naturopathy (BNYS)',
     'desc' => 'Naturopathy and yogic sciences for preventive health, lifestyle care, and wellness practice.',
-    'img' => '/images/course/BNYS.webp',
-    'alt' => 'Bachelor of Naturopathy BNYS',
+    'img' => '/images/home/course-bnys.webp',
+    'alt' => 'Woman naturopathy practitioner in a white coat counselling a patient for BNYS training',
     'href' => '/bnys.php',
     'duration' => '4.5 Years',
     'eligibility' => '12th PCB',
@@ -53,8 +53,8 @@ $courseCards = [
   [
     'title' => 'Bachelor in Electropathy (BEMS)',
     'desc' => 'Alternative medicine studies focused on plant-based systems and community care.',
-    'img' => '/images/course/BEMS.webp',
-    'alt' => 'Bachelor in Electropathy BEMS',
+    'img' => '/images/home/course-bems.webp',
+    'alt' => 'Hands preparing plant-based herbs for BEMS electropathy study',
     'href' => '/bems.php',
     'duration' => '4.5 Years',
     'eligibility' => '12th PCB',
@@ -64,8 +64,8 @@ $courseCards = [
   [
     'title' => 'Bachelor in Alternative Medicine (BAMS)',
     'desc' => 'Preventive and holistic healthcare approaches for alternative medicine learners.',
-    'img' => '/images/course/BAMS.webp',
-    'alt' => 'Bachelor in Alternative Medicine BAMS',
+    'img' => '/images/home/course-bams.webp',
+    'alt' => 'Traditional herbal practitioner preparing remedies for BAMS study',
     'href' => '/bams.php',
     'duration' => '4.5 Years',
     'eligibility' => '12th PCB',
@@ -75,8 +75,8 @@ $courseCards = [
   [
     'title' => 'Diploma in Cupping Therapy',
     'desc' => 'Traditional cupping and hijama therapy training with practical wellness orientation.',
-    'img' => '/images/course/Cupping_Therapy.webp',
-    'alt' => 'Diploma in Cupping Therapy',
+    'img' => '/images/home/course-cupping.webp',
+    'alt' => 'Woman cupping therapist in a white vest demonstrating therapy cups to a male trainee',
     'href' => '/cupping_therapy.php',
     'duration' => '1 Year',
     'eligibility' => '10th',
@@ -86,8 +86,8 @@ $courseCards = [
   [
     'title' => 'Diploma in First Aid',
     'desc' => 'Emergency first response, basic life-saving care, and workplace-ready first-aid skills.',
-    'img' => '/images/course/First_Aid.webp',
-    'alt' => 'Diploma in First Aid',
+    'img' => '/images/home/course-first-aid.webp',
+    'alt' => 'Woman first-aid trainer wrapping a bandage on a man\'s forearm beside a first-aid kit',
     'href' => '/first-aid.php',
     'duration' => '6 Months',
     'eligibility' => '10th',
@@ -97,8 +97,8 @@ $courseCards = [
   [
     'title' => 'Emergency Medical Technician (EMT)',
     'desc' => 'Pre-hospital emergency care training for ambulance, clinic, and response settings.',
-    'img' => '/images/course/EMT.webp',
-    'alt' => 'Emergency Medical Technician EMT',
+    'img' => '/images/home/course-emt.webp',
+    'alt' => 'Woman emergency medical technician with a stethoscope holding a medical bag beside an ambulance',
     'href' => '/emt.php',
     'duration' => '1 Year',
     'eligibility' => '12th PCB',
@@ -122,15 +122,27 @@ $courseCards = [
     <div class="row g-4">
       <?php foreach ($courseCards as $course) :
         $courseHref = $BASE_URL . $course['href'];
+        $courseFile = dirname(__DIR__) . $course['img'];
+        $courseVer = is_file($courseFile) ? (string) filemtime($courseFile) : '1';
+        $courseW = 900;
+        $courseH = 600;
+        if (is_file($courseFile)) {
+          $courseSize = @getimagesize($courseFile);
+          if (is_array($courseSize)) {
+            $courseW = (int) $courseSize[0];
+            $courseH = (int) $courseSize[1];
+          }
+        }
         ?>
       <div class="col-lg-4 col-md-6">
         <article class="course-card irme-course-card h-100">
           <a class="irme-course-media" href="<?= htmlspecialchars($courseHref, ENT_QUOTES, 'UTF-8') ?>" aria-label="<?= htmlspecialchars($course['title'], ENT_QUOTES, 'UTF-8') ?>">
             <img
-              src="<?= htmlspecialchars($BASE_URL . $course['img'], ENT_QUOTES, 'UTF-8') ?>"
+              src="<?= htmlspecialchars($BASE_URL . $course['img'] . '?v=' . $courseVer, ENT_QUOTES, 'UTF-8') ?>"
               alt="<?= htmlspecialchars($course['alt'], ENT_QUOTES, 'UTF-8') ?>"
-              width="370"
-              height="251"
+              title="<?= htmlspecialchars($course['title'] . ' at IRME Institute', ENT_QUOTES, 'UTF-8') ?>"
+              width="<?= $courseW ?>"
+              height="<?= $courseH ?>"
               loading="lazy"
               decoding="async"
             >

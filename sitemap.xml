@@ -6,39 +6,129 @@
     <!-- Homepage -->
     <url>
         <loc>https://irme.in/</loc>
-        <lastmod>2025-12-08</lastmod>
+        <lastmod>2026-12-22</lastmod>
         <changefreq>weekly</changefreq>
         <priority>1.0</priority>
+        <image:image>
+            <image:loc>https://irme.in/images/hero/IRME-Clinic-Hero.webp</image:loc>
+            <image:title>IRME Institute clinic consultation</image:title>
+            <image:caption>Indian woman doctor consulting a patient at IRME Institute for primary health care and telemedicine admissions.</image:caption>
+        </image:image>
+        <image:image>
+            <image:loc>https://irme.in/images/home/trust-counsellor.webp</image:loc>
+            <image:title>IRME admissions counsellor</image:title>
+            <image:caption>Indian woman admissions counsellor in a white coat at IRME Institute.</image:caption>
+        </image:image>
+        <image:image>
+            <image:loc>https://irme.in/images/home/trust-trainer.webp</image:loc>
+            <image:title>IRME clinical trainer</image:title>
+            <image:caption>Indian woman clinical trainer wearing a white coat and stethoscope at IRME Institute.</image:caption>
+        </image:image>
+        <image:image>
+            <image:loc>https://irme.in/images/home/trust-faculty.webp</image:loc>
+            <image:title>IRME programme faculty</image:title>
+            <image:caption>Indian woman programme faculty doctor holding a clipboard at IRME Institute.</image:caption>
+        </image:image>
+        <image:image>
+            <image:loc>https://irme.in/images/home/trust-graduate.webp</image:loc>
+            <image:title>IRME graduate pathway</image:title>
+            <image:caption>Woman and man healthcare graduates in white coats holding certificates after IRME training and verification support.</image:caption>
+        </image:image>
+        <image:image>
+            <image:loc>https://irme.in/images/home/course-cms-ed.webp</image:loc>
+            <image:title>CMS ED primary health care course</image:title>
+            <image:caption>Woman primary-care clinician in a white coat counselling a male patient for CMS ED training.</image:caption>
+        </image:image>
+        <image:image>
+            <image:loc>https://irme.in/images/home/course-bnys.webp</image:loc>
+            <image:title>BNYS naturopathy and yogic sciences course</image:title>
+            <image:caption>Woman naturopathy practitioner in a white coat counselling a patient for BNYS training.</image:caption>
+        </image:image>
+        <image:image>
+            <image:loc>https://irme.in/images/home/course-dnys.webp</image:loc>
+            <image:title>DNYS naturopathy and yogic sciences course</image:title>
+            <image:caption>Woman yoga and naturopathy practitioner in a white coat with namaste greeting for DNYS training.</image:caption>
+        </image:image>
+        <image:image>
+            <image:loc>https://irme.in/images/home/course-bpt.webp</image:loc>
+            <image:title>BPT physiotherapy course</image:title>
+            <image:caption>Woman physiotherapist assisting an older male patient with arm movement during BPT training.</image:caption>
+        </image:image>
+        <image:image>
+            <image:loc>https://irme.in/images/home/course-cupping.webp</image:loc>
+            <image:title>Cupping therapy course</image:title>
+            <image:caption>Woman cupping therapist in a white vest demonstrating therapy cups to a male trainee.</image:caption>
+        </image:image>
+        <image:image>
+            <image:loc>https://irme.in/images/home/course-first-aid.webp</image:loc>
+            <image:title>First aid course</image:title>
+            <image:caption>Woman first-aid trainer wrapping a bandage on a man's forearm beside a first-aid kit.</image:caption>
+        </image:image>
+        <image:image>
+            <image:loc>https://irme.in/images/home/course-emt.webp</image:loc>
+            <image:title>EMT emergency medical technician course</image:title>
+            <image:caption>Woman emergency medical technician with a stethoscope holding a medical bag beside an ambulance.</image:caption>
+        </image:image>
+        <image:image>
+            <image:loc>https://irme.in/images/home/about-consult.webp</image:loc>
+            <image:title>IRME healthcare training</image:title>
+            <image:caption>Women healthcare trainees practising with a simulation mannequin at IRME Institute.</image:caption>
+        </image:image>
     </url>
     
     <!-- About Page -->
     <url>
         <loc>https://irme.in/about.php</loc>
-        <lastmod>2025-12-08</lastmod>
+        <lastmod>2026-12-22</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.9</priority>
+        <image:image>
+            <image:loc>https://irme.in/images/about/about-irme-v3.webp</image:loc>
+            <image:title>IRME primary health care training</image:title>
+            <image:caption>Woman doctor checking blood pressure of an older rural patient while IRME healthcare trainees observe.</image:caption>
+        </image:image>
+        <image:image>
+            <image:loc>https://irme.in/images/about/director-sudhir-pawar.webp</image:loc>
+            <image:title>Dr Sudhir Pawar, Director and CEO</image:title>
+            <image:caption>Portrait of Dr Sudhir Pawar, Director and CEO of the Institute of Rural Medical Education.</image:caption>
+        </image:image>
     </url>
     
     <!-- Courses -->
     <url>
         <loc>https://irme.in/cms_ed.php</loc>
-        <lastmod>2025-12-08</lastmod>
+        <lastmod>2026-12-22</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.9</priority>
+        <image:image>
+            <image:loc>https://irme.in/images/home/course-cms-ed.webp</image:loc>
+            <image:title>CMS ED primary health care course</image:title>
+            <image:caption>Woman primary-care clinician in a white coat counselling a male patient for CMS ED training.</image:caption>
+        </image:image>
     </url>
     
     <url>
         <loc>https://irme.in/bnys.php</loc>
-        <lastmod>2025-12-08</lastmod>
+        <lastmod>2026-12-22</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.9</priority>
+        <image:image>
+            <image:loc>https://irme.in/images/home/course-bnys.webp</image:loc>
+            <image:title>BNYS naturopathy and yogic sciences course</image:title>
+            <image:caption>Woman naturopathy practitioner in a white coat counselling a patient for BNYS training.</image:caption>
+        </image:image>
     </url>
     
     <url>
         <loc>https://irme.in/bpt.php</loc>
-        <lastmod>2025-12-08</lastmod>
+        <lastmod>2026-12-22</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.9</priority>
+        <image:image>
+            <image:loc>https://irme.in/images/home/course-bpt.webp</image:loc>
+            <image:title>BPT physiotherapy course</image:title>
+            <image:caption>Woman physiotherapist assisting an older male patient with arm movement during BPT training.</image:caption>
+        </image:image>
     </url>
     
     <url>
@@ -57,30 +147,50 @@
     
     <url>
         <loc>https://irme.in/dnys.php</loc>
-        <lastmod>2025-12-08</lastmod>
+        <lastmod>2026-12-22</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.9</priority>
+        <image:image>
+            <image:loc>https://irme.in/images/home/course-dnys.webp</image:loc>
+            <image:title>DNYS naturopathy and yogic sciences course</image:title>
+            <image:caption>Woman yoga and naturopathy practitioner in a white coat with namaste greeting for DNYS training.</image:caption>
+        </image:image>
     </url>
     
     <url>
         <loc>https://irme.in/emt.php</loc>
-        <lastmod>2025-12-08</lastmod>
+        <lastmod>2026-12-22</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
+        <image:image>
+            <image:loc>https://irme.in/images/home/course-emt.webp</image:loc>
+            <image:title>EMT emergency medical technician course</image:title>
+            <image:caption>Woman emergency medical technician with a stethoscope holding a medical bag beside an ambulance.</image:caption>
+        </image:image>
     </url>
     
     <url>
         <loc>https://irme.in/first-aid.php</loc>
-        <lastmod>2025-12-08</lastmod>
+        <lastmod>2026-12-22</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
+        <image:image>
+            <image:loc>https://irme.in/images/home/course-first-aid.webp</image:loc>
+            <image:title>First aid course</image:title>
+            <image:caption>Woman first-aid trainer wrapping a bandage on a man's forearm beside a first-aid kit.</image:caption>
+        </image:image>
     </url>
     
     <url>
         <loc>https://irme.in/cupping_therapy.php</loc>
-        <lastmod>2025-12-08</lastmod>
+        <lastmod>2026-12-22</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
+        <image:image>
+            <image:loc>https://irme.in/images/home/course-cupping.webp</image:loc>
+            <image:title>Cupping therapy course</image:title>
+            <image:caption>Woman cupping therapist in a white vest demonstrating therapy cups to a male trainee.</image:caption>
+        </image:image>
     </url>
     
     <url>

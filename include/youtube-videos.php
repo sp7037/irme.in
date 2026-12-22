@@ -1,6 +1,7 @@
-<section id="about-part" class="pt-65 pb-65 bg-light">
+<section id="about-part" class="irme-home-videos pt-65 pb-65 bg-light">
     <div class="container">
         <div class="text-center mb-4">
+            <p class="irme-section-kicker">Graduate voices</p>
             <h2>Our Successful Candidates</h2>
             <p class="text-muted">Watch testimonials from our students who have completed our courses and are now contributing to healthcare in rural areas.</p>
         </div>

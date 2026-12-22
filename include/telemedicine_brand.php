@@ -20,8 +20,9 @@ if (!function_exists('irme_telemedicine_brand_paths')) {
             : (is_file($dir . '/Hero_Image_TMC.png') ? $heroPng : $heroWebp);
 
         return [
-            'logo'            => $bu . '/images/telemedicine/irme_telemedicine_logo.png',
-            'logo_horizontal' => $bu . '/images/telemedicine/irme_horizontal_logo.png',
+            'logo'            => $bu . '/images/logo-stacked.png',
+            'logo_horizontal' => $bu . '/images/logo-horizontal-dark.png',
+            'logo_light'      => $bu . '/images/telemedicine-logo.svg',
             'hero'            => $heroWebp,
             'hero_fallback'   => is_file($dir . '/Hero_Image_TMC.png') ? $heroPng : $heroFallback,
         ];
@@ -42,6 +43,7 @@ if (!function_exists('tm_render_hero_picture')) {
         }
         $class = trim((string) ($opts['class'] ?? 'tm-hero-banner img-fluid w-100'));
         $alt = (string) ($opts['alt'] ?? 'IRME Telemedicine Center — assisted consultation');
+        $title = (string) ($opts['title'] ?? 'IRME Telemedicine Center assisted consultation');
         $width = (int) ($opts['width'] ?? 1200);
         $height = (int) ($opts['height'] ?? 675);
         $loading = (string) ($opts['loading'] ?? 'lazy');
@@ -54,6 +56,7 @@ if (!function_exists('tm_render_hero_picture')) {
         <?php endif; ?>
   <img src="<?= htmlspecialchars($fallback, ENT_QUOTES, 'UTF-8') ?>"
        alt="<?= htmlspecialchars($alt, ENT_QUOTES, 'UTF-8') ?>"
+       title="<?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?>"
        class="<?= htmlspecialchars($class, ENT_QUOTES, 'UTF-8') ?>"
        width="<?= $width ?>"
        height="<?= $height ?>"

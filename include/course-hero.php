@@ -15,11 +15,31 @@ $courseDescription = $courseDescription ?? 'Explore our comprehensive healthcare
 $courseHeroConversionEnhanced = $courseHeroConversionEnhanced ?? false;
 $courseTrustGuidanceName        = $courseTrustGuidanceName ?? $courseAbbr;
 $courseHeroUrgencyLine          = $courseHeroUrgencyLine ?? 'Limited seats for 2026 admission – Get guidance before deadlines close.';
+$courseHeroImage                = trim((string) ($courseHeroImage ?? ''));
+$courseHeroImageAlt             = trim((string) ($courseHeroImageAlt ?? $courseName));
+$courseHeroImageTitle           = trim((string) ($courseHeroImageTitle ?? $courseName));
+$courseHeroHasImage             = $courseHeroImage !== '';
+$courseHeroImageW               = 900;
+$courseHeroImageH               = 624;
+$courseHeroImageSrc             = '';
 
 // Base URL (same logic you use elsewhere)
 if (!isset($BASE_URL)) {
     $host = $_SERVER['HTTP_HOST'] ?? '';
     $BASE_URL = (stripos($host,'localhost') !== false || stripos($host,'127.0.0.1') !== false) ? '/irme.in' : '';
+}
+
+if ($courseHeroHasImage) {
+    $courseHeroImageFs = dirname(__DIR__) . (strpos($courseHeroImage, '/') === 0 ? $courseHeroImage : '/' . $courseHeroImage);
+    $courseHeroImageVer = is_file($courseHeroImageFs) ? (string) filemtime($courseHeroImageFs) : '1';
+    if (is_file($courseHeroImageFs)) {
+        $courseHeroImageSize = @getimagesize($courseHeroImageFs);
+        if (is_array($courseHeroImageSize)) {
+            $courseHeroImageW = (int) $courseHeroImageSize[0];
+            $courseHeroImageH = (int) $courseHeroImageSize[1];
+        }
+    }
+    $courseHeroImageSrc = $BASE_URL . $courseHeroImage . '?v=' . $courseHeroImageVer;
 }
 ?>
 
@@ -28,7 +48,7 @@ if (!isset($BASE_URL)) {
         <div class="row align-items-center">
 
             <!-- Left Column -->
-            <div class="col-lg-8">
+            <div class="<?php echo $courseHeroHasImage ? 'col-lg-7' : 'col-lg-8'; ?>">
                 <div class="course-hero-content">
 
                     <div class="course-hero-chip mb-3">
@@ -39,6 +59,21 @@ if (!isset($BASE_URL)) {
                     <h1 class="course-hero-title mb-3">
                         <?php echo htmlspecialchars($courseName); ?>
                     </h1>
+
+                    <?php if ($courseHeroHasImage) : ?>
+                    <figure class="course-hero-photo course-hero-photo--mobile d-lg-none">
+                        <img
+                            src="<?php echo htmlspecialchars($courseHeroImageSrc, ENT_QUOTES, 'UTF-8'); ?>"
+                            alt="<?php echo htmlspecialchars($courseHeroImageAlt, ENT_QUOTES, 'UTF-8'); ?>"
+                            title="<?php echo htmlspecialchars($courseHeroImageTitle, ENT_QUOTES, 'UTF-8'); ?>"
+                            width="<?php echo (int) $courseHeroImageW; ?>"
+                            height="<?php echo (int) $courseHeroImageH; ?>"
+                            loading="eager"
+                            decoding="async"
+                            fetchpriority="high"
+                        >
+                    </figure>
+                    <?php endif; ?>
 
                     <?php
                     $showAtfConversionBlock = $showAtfConversionBlock ?? true;
@@ -146,13 +181,30 @@ if (!isset($BASE_URL)) {
                 </div>
             </div>
 
-            <!-- Right Column (Gov watermark style) -->
+            <!-- Right Column -->
+            <?php if ($courseHeroHasImage) : ?>
+            <div class="col-lg-5 d-none d-lg-block">
+                <figure class="course-hero-photo course-hero-photo--desktop">
+                    <img
+                        src="<?php echo htmlspecialchars($courseHeroImageSrc, ENT_QUOTES, 'UTF-8'); ?>"
+                        alt="<?php echo htmlspecialchars($courseHeroImageAlt, ENT_QUOTES, 'UTF-8'); ?>"
+                        title="<?php echo htmlspecialchars($courseHeroImageTitle, ENT_QUOTES, 'UTF-8'); ?>"
+                        width="<?php echo (int) $courseHeroImageW; ?>"
+                        height="<?php echo (int) $courseHeroImageH; ?>"
+                        loading="eager"
+                        decoding="async"
+                        fetchpriority="high"
+                    >
+                </figure>
+            </div>
+            <?php else : ?>
             <div class="col-lg-4 d-none d-lg-block text-center">
                 <div class="course-hero-visual">
                     <div class="watermark-icon"><?php echo htmlspecialchars($courseIcon); ?></div>
                     <div class="watermark-seal">IRME</div>
                 </div>
             </div>
+            <?php endif; ?>
 
         </div>
     </div>
@@ -414,5 +466,39 @@ if (!isset($BASE_URL)) {
 .watermark-seal {
     border-color: rgba(184, 134, 11, 0.45);
     color: rgba(11, 31, 58, 0.65);
+}
+
+.course-hero-photo {
+    margin: 0 0 1.15rem;
+    overflow: hidden;
+    border-radius: 14px;
+    border: 1px solid rgba(0, 48, 80, 0.1);
+    box-shadow: 0 18px 42px rgba(0, 48, 80, 0.12);
+    background: #fff;
+}
+.course-hero-photo img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 900 / 624;
+    object-fit: cover;
+    object-position: center 28%;
+}
+.course-hero-photo--desktop {
+    margin: 0;
+}
+.course-hero-photo--desktop img {
+    min-height: 320px;
+    max-height: 430px;
+}
+@media (max-width: 991.98px) {
+    .course-hero-photo--mobile img {
+        max-height: 420px;
+    }
+}
+@media (max-width: 575.98px) {
+    .course-hero-photo--mobile img {
+        max-height: 240px;
+    }
 }
 </style>

@@ -287,13 +287,20 @@ ul, ol {
     font-size: 1.2rem;
 }
 
-#video-header,
-#telemedicine-section {
+#video-header {
     position: relative;
     height: 100vh;
     margin: 0;
     padding: 0;
     overflow: hidden;
+}
+
+#telemedicine-section {
+    position: relative;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
 }
 
 .video-background {
