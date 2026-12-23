@@ -17,8 +17,8 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
 $pageTitle       = "IRME Institute - Primary Health Care & Telemedicine Education";
 $pageDescription = "IRME Institute offers practical courses like CMS ED, BNYS, and Telemedicine for rural and semi-urban healthcare professionals.";
 $pageKeywords    = "IRME Institute, primary health care, CMS ED, BNYS, telemedicine course, paramedical institute, rural healthcare, health education India";
-$pageImage       = "/images/hero/IRME-Clinic-Hero.webp";
-$pageImageAlt    = "Indian woman doctor consulting a patient at IRME Institute for primary health care and telemedicine admissions";
+$pageImage       = "/images/hero/IRME-BNYS-Hero.webp";
+$pageImageAlt    = "Woman naturopathy practitioner in a white coat counselling a patient at IRME Institute";
 
 /** Homepage only: hint LCP hero poster in &lt;head&gt; for early fetch */
 $preloadHeroLcpImage = true;
@@ -31,10 +31,10 @@ $homeImageSchema = [
   'image' => [
     [
       '@type' => 'ImageObject',
-      'contentUrl' => 'https://irme.in/images/hero/IRME-Clinic-Hero.webp',
-      'name' => 'IRME Institute clinic consultation',
-      'description' => 'Indian woman doctor consulting a patient at IRME Institute for primary health care and telemedicine admissions.',
-      'caption' => 'IRME Institute primary health care and telemedicine clinic consultation',
+      'contentUrl' => 'https://irme.in/images/hero/IRME-BNYS-Hero.webp',
+      'name' => 'IRME Institute BNYS counselling',
+      'description' => 'Woman naturopathy practitioner in a white coat counselling a patient at IRME Institute.',
+      'caption' => 'IRME Institute BNYS naturopathy counselling',
     ],
     [
       '@type' => 'ImageObject',
@@ -45,24 +45,10 @@ $homeImageSchema = [
     ],
     [
       '@type' => 'ImageObject',
-      'contentUrl' => 'https://irme.in/images/home/trust-trainer.webp',
-      'name' => 'IRME clinical trainer',
-      'description' => 'Indian woman clinical trainer wearing a white coat and stethoscope at IRME Institute.',
-      'caption' => 'IRME clinical trainer for practical primary-care and skill teaching',
-    ],
-    [
-      '@type' => 'ImageObject',
       'contentUrl' => 'https://irme.in/images/home/trust-faculty.webp',
       'name' => 'IRME programme faculty',
       'description' => 'Indian woman programme faculty doctor holding a clipboard at IRME Institute.',
       'caption' => 'IRME programme faculty for classroom and clinic-oriented learning',
-    ],
-    [
-      '@type' => 'ImageObject',
-      'contentUrl' => 'https://irme.in/images/home/trust-graduate.webp',
-      'name' => 'IRME graduate pathway',
-      'description' => 'Woman and man healthcare graduates in white coats holding certificates after IRME training and verification support.',
-      'caption' => 'IRME graduate pathway support after training and verification',
     ],
     [
       '@type' => 'ImageObject',
@@ -123,9 +109,9 @@ $homeImageSchema = [
     [
       '@type' => 'ImageObject',
       'contentUrl' => 'https://irme.in/images/home/about-consult.webp',
-      'name' => 'IRME healthcare training',
-      'description' => 'Women healthcare trainees practising with a simulation mannequin at IRME Institute.',
-      'caption' => 'IRME primary health care training for rural healthcare education in India',
+      'name' => 'IRME primary health care consultation',
+      'description' => 'Clinician in blue scrubs checking a patient\'s pulse during an IRME primary health care consultation.',
+      'caption' => 'IRME primary health care consultation for rural healthcare education in India',
     ],
   ],
 ];
@@ -148,7 +134,7 @@ include __DIR__ . '/include/header.php';   // top strip + logos row + centered m
 
   <?php include __DIR__ . '/include/hero.php'; ?>
 
-  <?php include __DIR__ . '/include/home-trust-strip.php'; ?>
+  <?php include __DIR__ . '/include/home-learning-modes.php'; ?>
 
   <section class="section-pad section-pad-cta">
     <?php include __DIR__ . '/include/cta-section.php'; ?>

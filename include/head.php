@@ -35,10 +35,10 @@ if (!isset($baseFullUrl) || $baseFullUrl === '') {
   <link rel="apple-touch-icon" href="<?= htmlspecialchars($BASE_URL . '/images/Irme_New_Logo.png', ENT_QUOTES, 'UTF-8') ?>">
   <?php if (!empty($preloadHeroLcpImage)): ?>
   <?php
-    $heroPreloadFile = dirname(__DIR__) . '/images/hero/IRME-Clinic-Hero.webp';
+    $heroPreloadFile = dirname(__DIR__) . '/images/hero/IRME-BNYS-Hero.webp';
     $heroPreloadVer = is_file($heroPreloadFile) ? (string) filemtime($heroPreloadFile) : '1';
   ?>
-  <link rel="preload" as="image" href="<?= htmlspecialchars($BASE_URL . '/images/hero/IRME-Clinic-Hero.webp?v=' . $heroPreloadVer, ENT_QUOTES, 'UTF-8') ?>" fetchpriority="high">
+  <link rel="preload" as="image" href="<?= htmlspecialchars($BASE_URL . '/images/hero/IRME-BNYS-Hero.webp?v=' . $heroPreloadVer, ENT_QUOTES, 'UTF-8') ?>" fetchpriority="high">
   <?php endif; ?>
   <?php if (!empty($metaRobots)): ?>
   <meta name="robots" content="<?= htmlspecialchars($metaRobots, ENT_QUOTES, 'UTF-8') ?>">

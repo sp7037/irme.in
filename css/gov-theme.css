@@ -3469,13 +3469,13 @@ body { overflow-x: hidden; }
 
 .gov-hero-lcp,
 .gov-hero-video {
-  object-position: 72% center;
+  object-position: 70% 18%;
 }
 
 @media (max-width: 991.98px) and (min-width: 576px) {
   .gov-hero-lcp,
   .gov-hero-video {
-    object-position: 32% center;
+    object-position: 70% 18%;
   }
 }
 
@@ -3490,55 +3490,69 @@ body { overflow-x: hidden; }
   border-color: rgba(255, 255, 255, 0.88);
 }
 
-.irme-trust-strip {
-  padding: 2.4rem 0 1.2rem;
+.irme-modes-strip {
+  padding: 2.4rem 0 1.6rem;
   background: #fff;
 }
 
-.irme-trust-strip__head {
+.irme-modes-strip__head {
   max-width: 760px;
   margin: 0 auto 1.5rem;
   text-align: center;
 }
 
-.irme-trust-strip__grid {
+.irme-modes-strip__grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem;
 }
 
-.irme-trust-card {
-  overflow: hidden;
+.irme-mode-card {
+  padding: 1.15rem 1.15rem 1.2rem;
   border: 1px solid rgba(11, 31, 58, 0.1);
   border-radius: 12px;
   background: #fff;
   box-shadow: 0 12px 28px rgba(11, 31, 58, 0.08);
 }
 
-.irme-trust-card img {
-  display: block;
-  width: 100%;
-  height: 240px;
-  object-fit: cover;
-  object-position: center top;
+.irme-mode-card__label {
+  display: inline-block;
+  margin: 0 0 0.55rem;
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(232, 119, 34, 0.12);
+  color: #9a4b10;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
-.irme-trust-card__body {
-  padding: 0.95rem 1rem 1.1rem;
-}
-
-.irme-trust-card__body h3 {
-  margin: 0 0 0.3rem;
+.irme-mode-card h3 {
+  margin: 0 0 0.4rem;
   color: var(--gov-blue);
-  font-size: 1rem;
+  font-size: 1.05rem;
   font-weight: 800;
 }
 
-.irme-trust-card__body p {
+.irme-mode-card p {
   margin: 0;
   color: #536070;
-  font-size: 0.88rem;
-  line-height: 1.45;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.irme-modes-strip__cta {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.25rem;
+}
+
+.irme-modes-strip__cta .gov-btn-primary {
+  min-height: 44px;
+  padding: 0.7rem 1.2rem;
+  background: var(--gov-gold);
+  color: #fff;
 }
 
 .irme-about-photo {
@@ -3691,8 +3705,8 @@ body { overflow-x: hidden; }
     text-decoration: none;
   }
 
-  .irme-trust-strip__grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .irme-modes-strip__grid {
+    grid-template-columns: 1fr;
   }
 
   .footer-brandbar-inner {
@@ -3734,7 +3748,7 @@ body { overflow-x: hidden; }
 @media (max-width: 576px) {
   .gov-hero-lcp,
   .gov-hero-video {
-    object-position: 78% center;
+    object-position: 70% 18%;
   }
 
   .gov-hero-subtitle {
@@ -3742,21 +3756,13 @@ body { overflow-x: hidden; }
     text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
   }
 
-  .irme-trust-strip__grid {
-    grid-template-columns: 1fr;
-  }
-
-  .irme-trust-card img {
-    height: 280px;
-  }
-
   .footer-brand-btn {
     width: 100%;
   }
 }
 
-/* Mobile homepage hero: keep the clinician photo visible above the copy. */
-@media (max-width: 575.98px) {
+/* Tablet and mobile homepage hero: keep the BNYS counselling photo visible above the copy. */
+@media (max-width: 991.98px) {
   .gov-hero {
     display: flex;
     flex-direction: column;
@@ -3768,17 +3774,17 @@ body { overflow-x: hidden; }
   .gov-hero-bg {
     position: relative;
     inset: auto;
-    height: 248px;
+    height: 340px;
   }
 
   .gov-hero-lcp,
   .gov-hero-video {
-    object-position: 70% 28%;
+    object-position: 70% 18%;
   }
 
   .gov-hero::after {
     inset: 0 0 auto 0;
-    height: 248px;
+    height: 340px;
     background: linear-gradient(180deg, rgba(5, 13, 26, 0.08), rgba(5, 13, 26, 0.28)) !important;
   }
 
@@ -3810,6 +3816,13 @@ body { overflow-x: hidden; }
 
   .gov-hero .gov-hero-trust-panel {
     margin: 0 1rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .gov-hero-bg,
+  .gov-hero::after {
+    height: 248px;
   }
 }
 
