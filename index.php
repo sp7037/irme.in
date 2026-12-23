@@ -17,8 +17,8 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
 $pageTitle       = "IRME Institute - Primary Health Care & Telemedicine Education";
 $pageDescription = "IRME Institute offers practical courses like CMS ED, BNYS, and Telemedicine for rural and semi-urban healthcare professionals.";
 $pageKeywords    = "IRME Institute, primary health care, CMS ED, BNYS, telemedicine course, paramedical institute, rural healthcare, health education India";
-$pageImage       = "/images/hero/IRME-Clinic-Hero.webp";
-$pageImageAlt    = "Indian woman doctor consulting a patient at IRME Institute for primary health care and telemedicine admissions";
+$pageImage       = "/images/hero/IRME-BNYS-Hero.webp";
+$pageImageAlt    = "Woman naturopathy practitioner in a white coat counselling a patient at IRME Institute";
 
 /** Homepage only: hint LCP hero poster in &lt;head&gt; for early fetch */
 $preloadHeroLcpImage = true;
@@ -31,10 +31,10 @@ $homeImageSchema = [
   'image' => [
     [
       '@type' => 'ImageObject',
-      'contentUrl' => 'https://irme.in/images/hero/IRME-Clinic-Hero.webp',
-      'name' => 'IRME Institute clinic consultation',
-      'description' => 'Indian woman doctor consulting a patient at IRME Institute for primary health care and telemedicine admissions.',
-      'caption' => 'IRME Institute primary health care and telemedicine clinic consultation',
+      'contentUrl' => 'https://irme.in/images/hero/IRME-BNYS-Hero.webp',
+      'name' => 'IRME Institute BNYS counselling',
+      'description' => 'Woman naturopathy practitioner in a white coat counselling a patient at IRME Institute.',
+      'caption' => 'IRME Institute BNYS naturopathy counselling',
     ],
     [
       '@type' => 'ImageObject',

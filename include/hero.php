@@ -5,9 +5,9 @@ if (!isset($BASE_URL)) {
         ? '/irme.in'
         : '';
 }
-$heroPosterFile = dirname(__DIR__) . '/images/hero/IRME-Clinic-Hero.webp';
+$heroPosterFile = dirname(__DIR__) . '/images/hero/IRME-BNYS-Hero.webp';
 $heroPosterVer = is_file($heroPosterFile) ? (string) filemtime($heroPosterFile) : '1';
-$heroPoster = $BASE_URL . '/images/hero/IRME-Clinic-Hero.webp?v=' . $heroPosterVer;
+$heroPoster = $BASE_URL . '/images/hero/IRME-BNYS-Hero.webp?v=' . $heroPosterVer;
 ?>
 
 <section id="hero" class="gov-hero gov-hero-poster-only" role="banner" aria-label="IRME Institute hero banner">
@@ -16,10 +16,10 @@ $heroPoster = $BASE_URL . '/images/hero/IRME-Clinic-Hero.webp?v=' . $heroPosterV
     <img
       class="gov-hero-lcp"
       src="<?= htmlspecialchars($heroPoster, ENT_QUOTES, 'UTF-8') ?>"
-      alt="Indian woman doctor in a white coat and stethoscope consulting a patient at IRME Institute"
-      title="IRME Institute primary health care and telemedicine clinic consultation"
-      width="1664"
-      height="936"
+      alt="Woman naturopathy practitioner in a white coat counselling a patient at IRME Institute"
+      title="IRME Institute BNYS naturopathy counselling"
+      width="1800"
+      height="1248"
       fetchpriority="high"
       decoding="sync"
       sizes="100vw"

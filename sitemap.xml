@@ -6,13 +6,13 @@
     <!-- Homepage -->
     <url>
         <loc>https://irme.in/</loc>
-        <lastmod>2026-12-22</lastmod>
+        <lastmod>2026-12-23</lastmod>
         <changefreq>weekly</changefreq>
         <priority>1.0</priority>
         <image:image>
-            <image:loc>https://irme.in/images/hero/IRME-Clinic-Hero.webp</image:loc>
-            <image:title>IRME Institute clinic consultation</image:title>
-            <image:caption>Indian woman doctor consulting a patient at IRME Institute for primary health care and telemedicine admissions.</image:caption>
+            <image:loc>https://irme.in/images/hero/IRME-BNYS-Hero.webp</image:loc>
+            <image:title>IRME Institute BNYS counselling</image:title>
+            <image:caption>Woman naturopathy practitioner in a white coat counselling a patient at IRME Institute.</image:caption>
         </image:image>
         <image:image>
             <image:loc>https://irme.in/images/home/trust-counsellor.webp</image:loc>
