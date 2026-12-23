@@ -20,19 +20,9 @@
             <image:caption>Indian woman admissions counsellor in a white coat at IRME Institute.</image:caption>
         </image:image>
         <image:image>
-            <image:loc>https://irme.in/images/home/trust-trainer.webp</image:loc>
-            <image:title>IRME clinical trainer</image:title>
-            <image:caption>Indian woman clinical trainer wearing a white coat and stethoscope at IRME Institute.</image:caption>
-        </image:image>
-        <image:image>
             <image:loc>https://irme.in/images/home/trust-faculty.webp</image:loc>
             <image:title>IRME programme faculty</image:title>
             <image:caption>Indian woman programme faculty doctor holding a clipboard at IRME Institute.</image:caption>
-        </image:image>
-        <image:image>
-            <image:loc>https://irme.in/images/home/trust-graduate.webp</image:loc>
-            <image:title>IRME graduate pathway</image:title>
-            <image:caption>Woman and man healthcare graduates in white coats holding certificates after IRME training and verification support.</image:caption>
         </image:image>
         <image:image>
             <image:loc>https://irme.in/images/home/course-cms-ed.webp</image:loc>
@@ -71,8 +61,8 @@
         </image:image>
         <image:image>
             <image:loc>https://irme.in/images/home/about-consult.webp</image:loc>
-            <image:title>IRME healthcare training</image:title>
-            <image:caption>Women healthcare trainees practising with a simulation mannequin at IRME Institute.</image:caption>
+            <image:title>IRME primary health care consultation</image:title>
+            <image:caption>Clinician in blue scrubs checking a patient's pulse during an IRME primary health care consultation.</image:caption>
         </image:image>
     </url>
     

@@ -93,13 +93,17 @@ $irmeHomeCourseCards = [
                 </div>
 
                 <div class="about-cont">
+                    <?php
+                      $aboutConsultFile = dirname(__DIR__) . '/images/home/about-consult.webp';
+                      $aboutConsultVer = is_file($aboutConsultFile) ? (string) filemtime($aboutConsultFile) : '1';
+                    ?>
                     <figure class="irme-about-photo">
                         <img
-                          src="<?= htmlspecialchars($BASE_URL . '/images/home/about-consult.webp', ENT_QUOTES, 'UTF-8') ?>"
-                          alt="Women healthcare trainees practising with a simulation mannequin at IRME Institute"
-                          title="IRME primary health care training for rural healthcare education in India"
-                          width="1000"
-                          height="666"
+                          src="<?= htmlspecialchars($BASE_URL . '/images/home/about-consult.webp?v=' . $aboutConsultVer, ENT_QUOTES, 'UTF-8') ?>"
+                          alt="Clinician in blue scrubs checking a patient's pulse during an IRME primary health care consultation"
+                          title="IRME primary health care consultation for rural healthcare education in India"
+                          width="1024"
+                          height="682"
                           loading="lazy"
                           decoding="async"
                         >
