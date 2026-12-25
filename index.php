@@ -164,5 +164,6 @@ include __DIR__ . '/include/header.php';   // top strip + logos row + centered m
 
 </main>
 
+<?php include __DIR__ . '/include/admission-card.php'; ?>
 <?php include __DIR__ . '/include/footer.php'; ?>
 <?php include __DIR__ . '/include/foot.php'; // JS end-of-body ?>

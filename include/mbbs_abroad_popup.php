@@ -327,7 +327,9 @@ $renderedAt = (string) time();
     statusBox.appendChild(link);
   }
   showTab();
-  window.setTimeout(function(){ showPromo({ autoHide: true }); }, autoPeekDelay);
+  if (!document.getElementById('irme-admission')) {
+    window.setTimeout(function(){ showPromo({ autoHide: true }); }, autoPeekDelay);
+  }
   promo.querySelector('[data-mbbs-close-card]').addEventListener('click', closePromo);
   if (tabButton) tabButton.addEventListener('click', function(){ showPromo({ autoHide: false }); });
   promo.querySelector('[data-mbbs-open-form]').addEventListener('click', function(){ clearAutoHide(); fillContext(); openModal(); });
